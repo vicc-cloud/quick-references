@@ -159,6 +159,33 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 .source{margin:14px 0 0}
 
+/* ---- time zone prompt (shadcn-style dialog) ---- */
+.tz-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  padding:16px;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);animation:tz-fade .15s ease-out}
+.tz-overlay[hidden]{display:none}
+.tz-dialog{position:relative;width:min(440px,100%);background:var(--surface);
+  border:1px solid var(--border);border-radius:12px;padding:24px;
+  box-shadow:0 20px 50px rgba(0,0,0,.28);animation:tz-zoom .15s ease-out}
+@keyframes tz-fade{from{opacity:0}}
+@keyframes tz-zoom{from{opacity:0;transform:scale(.96) translateY(4px)}}
+.tz-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:0 32px 6px 0}
+.tz-dialog .tz-desc{color:var(--muted);font-size:14px;margin:0 0 18px}
+.tz-close{position:absolute;top:14px;right:14px;width:28px;height:28px;border:none;
+  border-radius:7px;background:transparent;color:var(--muted);font-size:16px;
+  line-height:1;cursor:pointer;display:grid;place-items:center;opacity:.75}
+.tz-close:hover{background:var(--hover);color:var(--text);opacity:1}
+.tz-dialog label{font-size:13px;font-weight:600;display:block;margin-bottom:7px}
+.tz-quick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.tz-quick button{height:32px;padding:0 13px;border-radius:8px;border:1px solid var(--input);
+  background:var(--surface);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;
+  box-shadow:var(--shadow);transition:background .12s,color .12s,border-color .12s}
+.tz-quick button:hover{background:var(--hover)}
+.tz-quick button.active{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.tz-confirm{width:100%;height:40px;border:none;border-radius:8px;background:var(--primary);
+  color:var(--primary-fg);font-size:14px;font-weight:600;cursor:pointer;transition:opacity .12s}
+.tz-confirm:hover{opacity:.9}
+
 /* smaller widths: sidebar stacks on top, desktop stays the priority */
 @media (max-width:1100px){
   .month-layout{grid-template-columns:minmax(0,1fr) 280px}
@@ -215,7 +242,7 @@ a:hover{text-decoration:underline}
       <label for="tz">Time zone</label>
       <select id="tz" aria-label="Time zone"></select>
       <div class="nowline" id="nowline"></div>
-      <p class="foot-note">Standalone page — no account, nothing saved. Times follow the time zone picked here.</p>
+      <p class="foot-note">Standalone page — no account. Your time zone choice is saved on this device.</p>
     </div>
   </aside>
 
@@ -275,10 +302,34 @@ a:hover{text-decoration:underline}
   </div>
 </div>
 
+<div class="tz-overlay" id="tzModal" hidden>
+  <div class="tz-dialog" role="dialog" aria-modal="true" aria-labelledby="tzModalTitle">
+    <button class="tz-close" id="tzModalClose" aria-label="Close">✕</button>
+    <h2 id="tzModalTitle">Select your time zone</h2>
+    <p class="tz-desc">All event times on this page will be shown in the time zone you pick. You can change it later in the sidebar.</p>
+    <label for="tzModalSelect">Time zone</label>
+    <select id="tzModalSelect" aria-label="Time zone"></select>
+    <div class="tz-quick" role="group" aria-label="Quick picks">
+      <button type="button" data-tz="Europe/Stockholm">Stockholm</button>
+      <button type="button" data-tz="America/Sao_Paulo">São Paulo</button>
+      <button type="button" data-tz="America/New_York">New York</button>
+      <button type="button" data-tz="Europe/London">London</button>
+      <button type="button" data-tz="Asia/Tokyo">Tokyo</button>
+    </div>
+    <button class="tz-confirm" id="tzModalConfirm">Use this time zone</button>
+  </div>
+</div>
+
 <script>
 "use strict";
 /* ---------- time zone helpers ---------- */
-let TZ = "Europe/Stockholm";
+const TZ_STORAGE_KEY = "events-calendar-tz";
+let savedTZ = null;
+try{
+  const v = localStorage.getItem(TZ_STORAGE_KEY);
+  if(v){ new Intl.DateTimeFormat("en-GB",{timeZone:v}); savedTZ = v; }
+}catch(e){ savedTZ = null; }
+let TZ = savedTZ || "Europe/Stockholm";
 const COMMON_TZ = ["Europe/Stockholm","America/Sao_Paulo","America/New_York","Europe/London",
   "Asia/Tokyo","UTC","Europe/Berlin","America/Chicago","America/Los_Angeles","Asia/Shanghai",
   "Australia/Sydney","Asia/Kolkata"];
@@ -543,17 +594,46 @@ fetchFeed("https://nfs.faireconomy.media/ff_calendar_thisweek.json")
 
 /* ---------- shell: time zone picker, tabs, tick ---------- */
 const tzSelect=document.getElementById("tz");
-tzSelect.innerHTML=allZones().map(z=>'<option value="'+z+'"'+
+const tzOptions=allZones().map(z=>'<option value="'+z+'"'+
   (z===TZ?" selected":"")+">"+z.replace(/_/g," ")+"</option>").join("");
+tzSelect.innerHTML=tzOptions;
 function renderNow(){
   const now=new Date();
   document.getElementById("nowline").textContent=
     "Now in "+TZ.replace(/_/g," ")+": "+fmtDate(now,TZ)+" · "+fmtTime(now,TZ);
 }
-tzSelect.addEventListener("change",()=>{
-  TZ=tzSelect.value; monthCursor=null; weekDay=null;
+function setTimeZone(zone){
+  TZ=zone; tzSelect.value=zone; monthCursor=null; weekDay=null;
+  try{ localStorage.setItem(TZ_STORAGE_KEY,zone); }catch(e){}
   renderNow(); renderMonth(); renderWeek();
+}
+tzSelect.addEventListener("change",()=>setTimeZone(tzSelect.value));
+
+/* ---------- time zone prompt on first visit ---------- */
+const tzModal=document.getElementById("tzModal");
+const tzModalSelect=document.getElementById("tzModalSelect");
+tzModalSelect.innerHTML=tzOptions;
+const tzQuickBtns=Array.from(tzModal.querySelectorAll(".tz-quick button"));
+function syncQuickPicks(){
+  tzQuickBtns.forEach(b=>b.classList.toggle("active",b.dataset.tz===tzModalSelect.value));
+}
+tzQuickBtns.forEach(b=>b.addEventListener("click",()=>{
+  tzModalSelect.value=b.dataset.tz; syncQuickPicks();
+}));
+tzModalSelect.addEventListener("change",syncQuickPicks);
+function closeTzModal(){ tzModal.hidden=true; }
+document.getElementById("tzModalConfirm").addEventListener("click",()=>{
+  setTimeZone(tzModalSelect.value); closeTzModal();
 });
+document.getElementById("tzModalClose").addEventListener("click",closeTzModal);
+tzModal.addEventListener("click",e=>{ if(e.target===tzModal) closeTzModal(); });
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && !tzModal.hidden) closeTzModal();
+});
+if(!savedTZ){
+  tzModalSelect.value=TZ; syncQuickPicks(); tzModal.hidden=false;
+  tzModalSelect.focus();
+}
 ["month","week"].forEach(name=>{
   document.getElementById("tab-"+name).addEventListener("click",()=>{
     ["month","week"].forEach(n=>{
