@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Events Calendar</title>
-<meta name="description" content="FOMC, CPI, options expiry, Forex Factory week and market sessions clock.">
+<meta name="description" content="FOMC, CPI, options expiry and Forex Factory week.">
 <style>
 :root{
   --bg:#f4f6f7; --surface:#ffffff; --surface2:#eef2f3; --text:#17242a; --muted:#5b6d76;
@@ -125,38 +125,17 @@ select:hover{border-color:var(--accent)}
 a{color:var(--accent)}
 a:hover{text-decoration:underline}
 
-/* ---- Sessions: clock left, market columns right ---- */
-.sessions-layout{display:grid;grid-template-columns:minmax(480px,1fr) minmax(440px,1.15fr);
-  gap:20px;align-items:start}
-.clockcard{position:sticky;top:20px;text-align:center}
-.clockcard .legend{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-bottom:10px}
-.clockwrap svg{max-width:640px;width:100%;height:auto}
-.digital{font-size:24px;font-weight:700;margin-top:6px}
-.openline{font-size:15.5px;margin:10px 0 2px}
-#marketList{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mkt{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;
-  padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);
-  color:var(--text);cursor:pointer;font-size:14.5px;transition:background .1s,border-color .1s}
-.mkt:hover{background:var(--hover);border-color:var(--accent)}
-.mkt.sel{outline:2.5px solid var(--accent);outline-offset:-2.5px;background:var(--accent-soft)}
-.mkt .st{font-size:12px;font-weight:800}
-.st.open{color:var(--orange)}.st.lunch{color:var(--amber)}.st.closed{color:var(--muted)}
-.mkt .meta{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
 footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
 
 /* graceful stacking on smaller screens (desktop is the priority) */
-@media (max-width:1100px){
-  .sessions-layout{grid-template-columns:minmax(400px,1fr) minmax(360px,1fr)}
-  #marketList{grid-template-columns:1fr}
-}
 @media (max-width:900px){
   .wrap{padding:18px 16px 40px}
   .topbar{flex-direction:column;align-items:stretch;gap:14px}
   .tzbox{min-width:0}.nowline{text-align:left}
   h1{font-size:26px}
   .tabs button{flex:1;padding:11px 6px;font-size:15px}
-  .month-layout,.sessions-layout{grid-template-columns:1fr}
-  .month-side,.clockcard{position:static}
+  .month-layout{grid-template-columns:1fr}
+  .month-side{position:static}
   .day{min-height:64px}
   #weekEvents{grid-template-columns:1fr}
   .week-toolbar{flex-direction:column;align-items:stretch}
@@ -168,7 +147,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
   <header class="topbar">
     <div>
       <h1>Events Calendar</h1>
-      <p class="sub">FOMC · CPI · options expiry · economic week · market sessions</p>
+      <p class="sub">FOMC · CPI · options expiry · economic week</p>
     </div>
     <div class="tzbox">
       <div class="tzrow">
@@ -182,7 +161,6 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
   <div class="tabs" role="tablist">
     <button id="tab-month" class="active">Month</button>
     <button id="tab-week">This week</button>
-    <!-- Sessions tab removed for now --><button id="tab-sessions" hidden>Sessions</button>
   </div>
 
   <section class="panel active" id="panel-month">
@@ -226,26 +204,6 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
     </div>
   </section>
 
-  <section class="panel" id="panel-sessions">
-    <div class="sessions-layout">
-      <div class="card clockcard">
-        <div class="legend">
-          <span><i class="sw" style="background:#ef7d1a"></i>Open now</span>
-          <span><i class="sw" style="background:#f5c542"></i>Lunch break</span>
-          <span><i class="sw" style="background:#8a9aa3"></i>Closed</span>
-          <span><i class="sw" style="background:transparent;border:2px solid var(--accent)"></i>Selected</span>
-        </div>
-        <div class="clockwrap" id="clock"></div>
-        <div class="digital" id="digital"></div>
-        <div class="openline" id="openLine"></div>
-      </div>
-      <div class="card">
-        <h3 class="sidehead">Markets</h3>
-        <div id="marketList"></div>
-        <p class="muted">Regular session hours; local holidays (other than New York) are not applied.</p>
-      </div>
-    </div>
-  </section>
 
   <footer>Standalone page — no account, nothing saved. Times follow the time zone picked above.</footer>
 </div>
@@ -516,148 +474,7 @@ fetchFeed("https://nfs.faireconomy.media/ff_calendar_thisweek.json")
   .then(data=>{ ffEvents=Array.isArray(data)?data:[]; renderWeek(); })
   .catch(()=>{ ffError=true; renderWeek(); });
 
-/* ---------- Sessions tab ---------- */
-/* Regular hours, local time. days: 0=Sun..6=Sat. lunch:[start,end] optional. */
-const MARKETS=[
- {city:"Wellington",ex:"NZX",tz:"Pacific/Auckland",open:"10:00",close:"16:45",days:[1,2,3,4,5]},
- {city:"Sydney",ex:"ASX",tz:"Australia/Sydney",open:"10:00",close:"16:00",days:[1,2,3,4,5]},
- {city:"Tokyo",ex:"JPX",tz:"Asia/Tokyo",open:"09:00",close:"15:30",lunch:["11:30","12:30"],days:[1,2,3,4,5]},
- {city:"Singapore",ex:"SGX",tz:"Asia/Singapore",open:"09:00",close:"17:00",lunch:["12:00","13:00"],days:[1,2,3,4,5]},
- {city:"Hong Kong",ex:"HKEx",tz:"Asia/Hong_Kong",open:"09:30",close:"16:00",lunch:["12:00","13:00"],days:[1,2,3,4,5]},
- {city:"Shanghai",ex:"SSE",tz:"Asia/Shanghai",open:"09:30",close:"15:00",lunch:["11:30","13:00"],days:[1,2,3,4,5]},
- {city:"Mumbai",ex:"NSE",tz:"Asia/Kolkata",open:"09:15",close:"15:30",days:[1,2,3,4,5]},
- {city:"Dubai",ex:"DFM",tz:"Asia/Dubai",open:"10:00",close:"14:00",days:[1,2,3,4,5]},
- {city:"Johannesburg",ex:"JSE",tz:"Africa/Johannesburg",open:"09:00",close:"17:00",days:[1,2,3,4,5]},
- {city:"Moscow",ex:"MOEX",tz:"Europe/Moscow",open:"10:00",close:"18:50",days:[1,2,3,4,5]},
- {city:"Riyadh",ex:"Tadawul",tz:"Asia/Riyadh",open:"10:00",close:"15:00",days:[0,1,2,3,4]},
- {city:"London",ex:"LSE",tz:"Europe/London",open:"08:00",close:"16:30",days:[1,2,3,4,5]},
- {city:"Zurich",ex:"SIX",tz:"Europe/Zurich",open:"09:00",close:"17:30",days:[1,2,3,4,5]},
- {city:"Frankfurt",ex:"FWB",tz:"Europe/Berlin",open:"09:00",close:"17:30",days:[1,2,3,4,5]},
- {city:"Sao Paulo",ex:"B3",tz:"America/Sao_Paulo",open:"10:00",close:"17:00",days:[1,2,3,4,5]},
- {city:"New York",ex:"NYSE",tz:"America/New_York",open:"09:30",close:"16:00",days:[1,2,3,4,5]},
- {city:"Toronto",ex:"TSX",tz:"America/Toronto",open:"09:30",close:"16:00",days:[1,2,3,4,5]},
- {city:"Chicago",ex:"NYSE Chicago",tz:"America/Chicago",open:"08:30",close:"15:00",days:[1,2,3,4,5]}
-];
-let selectedMarket="New York";
-function hm(s){ const a=s.split(":").map(Number); return a[0]*60+a[1]; }
-function marketClose(m,dateKey){
-  if(m.city==="New York" && isEarlyClose(dateKey)) return "13:00";
-  if(m.city==="Sao Paulo"){ /* B3 extends while New York is on daylight time */
-    const p=parseKey(dateKey);
-    const ny=parts(zonedToUtc(p.y,p.m,p.d,12,0,"America/Sao_Paulo"),"America/New_York");
-    if(ny.H===11) return "18:00"; /* 12:00 Sao Paulo = 11:00 EDT */
-  }
-  return m.close;
-}
-function sessionOn(m,y,mo,d){ /* {start,end,lunchStart,lunchEnd} Dates or null */
-  if(!m.days.includes(dowOf(y,mo,d))) return null;
-  const k=key(y,mo,d);
-  if(m.city==="New York" && holidayName(k)) return null;
-  const o=hm(m.open), c=hm(marketClose(m,k));
-  const out={start:zonedToUtc(y,mo,d,Math.floor(o/60),o%60,m.tz),
-             end:zonedToUtc(y,mo,d,Math.floor(c/60),c%60,m.tz),
-             lunchStart:null,lunchEnd:null};
-  if(m.lunch){ const a=hm(m.lunch[0]),b=hm(m.lunch[1]);
-    out.lunchStart=zonedToUtc(y,mo,d,Math.floor(a/60),a%60,m.tz);
-    out.lunchEnd=zonedToUtc(y,mo,d,Math.floor(b/60),b%60,m.tz); }
-  return out;
-}
-function marketState(m,now){
-  const p=parts(now,m.tz);
-  for(let off=-1;off<=8;off++){
-    const d=addDays(p.y,p.m,p.d,off), s=sessionOn(m,d.y,d.m,d.d);
-    if(!s) continue;
-    if(now>=s.start && now<s.end){
-      if(s.lunchStart && now>=s.lunchStart && now<s.lunchEnd)
-        return {status:"lunch",session:s,until:s.lunchEnd,label:"lunch ends"};
-      return {status:"open",session:s,until:s.end,label:"closes"};
-    }
-    if(now<s.start) return {status:"closed",session:s,until:s.start,label:"opens"};
-  }
-  return {status:"closed",session:null,until:null,label:"opens"};
-}
-function inTzMinutes(date){ const p=parts(date,TZ); return p.H*60+p.Min; }
-function arcPath(cx,cy,r,startMin,endMin){
-  /* 24h clock: 00:00 at top, clockwise */
-  let span=endMin-startMin; if(span<=0) span+=1440;
-  const a0=(startMin/1440)*2*Math.PI-Math.PI/2, a1=a0+(span/1440)*2*Math.PI;
-  const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
-  return {d:"M"+x0.toFixed(1)+" "+y0.toFixed(1)+" A"+r+" "+r+" 0 "+(span>720?1:0)+
-    " 1 "+x1.toFixed(1)+" "+y1.toFixed(1), mid:(a0+a1)/2};
-}
-function renderSessions(){
-  const now=new Date(), cx=260, cy=260;
-  const states=MARKETS.map(m=>({m:m,st:marketState(m,now)}));
-  let svg='<svg viewBox="0 0 520 520" role="img" aria-label="Market sessions clock">';
-  svg+='<circle cx="'+cx+'" cy="'+cy+'" r="252" fill="none" stroke="var(--border)"/>';
-  for(let h=0;h<24;h++){
-    const a=(h/24)*2*Math.PI-Math.PI/2;
-    const x=cx+238*Math.cos(a), y=cy+238*Math.sin(a);
-    svg+='<text x="'+x.toFixed(1)+'" y="'+(y+3).toFixed(1)+
-      '" font-size="10" text-anchor="middle" fill="var(--muted)">'+pad(h)+"</text>";
-  }
-  states.forEach(({m,st},i)=>{
-    const r=222-i*11;
-    svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--border)" stroke-width="1" opacity=".5"/>';
-    if(!st.session) return;
-    const s=st.session;
-    const arc=arcPath(cx,cy,r,inTzMinutes(s.start),inTzMinutes(s.end));
-    const color=st.status==="open"?"#ef7d1a":"#8a9aa3";
-    svg+='<path d="'+arc.d+'" fill="none" stroke="'+color+'" stroke-width="'+
-      (m.city===selectedMarket?10:8)+'" stroke-linecap="round" opacity="'+
-      (st.status==="open"?"1":".75")+'"/>';
-    if(m.city===selectedMarket)
-      svg+='<path d="'+arc.d+'" fill="none" stroke="var(--accent)" stroke-width="12" opacity=".35" stroke-linecap="round"/>';
-    if(s.lunchStart){
-      const la=arcPath(cx,cy,r,inTzMinutes(s.lunchStart),inTzMinutes(s.lunchEnd));
-      svg+='<path d="'+la.d+'" fill="none" stroke="#f5c542" stroke-width="8"/>';
-    }
-    /* city label tangent at arc midpoint */
-    const lx=cx+r*Math.cos(arc.mid), ly=cy+r*Math.sin(arc.mid);
-    let deg=arc.mid*180/Math.PI+90;
-    if(deg>90&&deg<270) deg+=180;
-    svg+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="8.5" font-weight="700" '+
-      'text-anchor="middle" dominant-baseline="middle" fill="'+
-      (st.status==="open"?"#fff":"var(--muted)")+'" transform="rotate('+deg.toFixed(1)+" "+
-      lx.toFixed(1)+" "+ly.toFixed(1)+')">'+escapeHtml(m.city)+"</text>";
-  });
-  const p=parts(now,TZ), mins=p.H*60+p.Min+p.S/60;
-  const ha=(mins/1440)*2*Math.PI-Math.PI/2, ma=((p.Min+p.S/60)/60)*2*Math.PI-Math.PI/2;
-  svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+150*Math.cos(ha)).toFixed(1)+'" y2="'+
-    (cy+150*Math.sin(ha)).toFixed(1)+'" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>';
-  svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+52*Math.cos(ma)).toFixed(1)+'" y2="'+
-    (cy+52*Math.sin(ma)).toFixed(1)+'" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>';
-  svg+='<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="var(--text)"/></svg>';
-  document.getElementById("clock").innerHTML=svg;
-  document.getElementById("digital").textContent=
-    fmtDate(now,TZ)+" · "+fmtTime(now,TZ)+" "+TZ.replace(/_/g," ");
-  const open=states.filter(x=>x.st.status==="open").map(x=>x.m.city);
-  document.getElementById("openLine").innerHTML=open.length
-    ? "<strong>Open now:</strong> "+open.map(escapeHtml).join(", ")
-    : "<strong>Open now:</strong> none";
-  const rank={open:0,lunch:1,closed:2};
-  const sorted=states.slice().sort((a,b)=>
-    rank[a.st.status]-rank[b.st.status] ||
-    ((a.st.until||0)-(b.st.until||0)));
-  document.getElementById("marketList").innerHTML=sorted.map(({m,st})=>{
-    const s=st.session;
-    const sess=s?fmtTime(s.start,TZ)+"–"+fmtTime(s.end,TZ):"—";
-    const local=fmtTime(now,m.tz)+" local";
-    let cd="";
-    if(st.until){ const diff=Math.max(0,Math.round((st.until-now)/60000));
-      cd=st.label+" in "+(diff>=60?Math.floor(diff/60)+"h "+pad(diff%60)+"m":diff+"m")+
-        " ("+fmtDate(st.until,TZ)+" "+fmtTime(st.until,TZ)+")"; }
-    return '<button class="mkt'+(m.city===selectedMarket?" sel":"")+'" data-city="'+
-      escapeHtml(m.city)+'"><span><strong>'+escapeHtml(m.city)+"</strong> "+
-      '<span class="muted">'+escapeHtml(m.ex)+'</span><br><span class="st '+st.status+'">'+
-      st.status.toUpperCase()+'</span> <span class="muted">'+cd+'</span></span>'+
-      '<span class="meta">'+sess+"<br>"+local+"</span></button>";
-  }).join("");
-  document.querySelectorAll(".mkt").forEach(el=>el.addEventListener("click",()=>{
-    selectedMarket=el.dataset.city; renderSessions(); }));
-}
-
-/* ---------- shell: time zone picker, tabs, clock tick ---------- */
+/* ---------- shell: time zone picker, tabs, tick ---------- */
 const tzSelect=document.getElementById("tz");
 tzSelect.innerHTML=allZones().map(z=>'<option value="'+z+'"'+
   (z===TZ?" selected":"")+">"+z.replace(/_/g," ")+"</option>").join("");
@@ -668,20 +485,19 @@ function renderNow(){
 }
 tzSelect.addEventListener("change",()=>{
   TZ=tzSelect.value; monthCursor=null; weekDay=null;
-  renderNow(); renderMonth(); renderWeek(); renderSessions();
+  renderNow(); renderMonth(); renderWeek();
 });
-["month","week","sessions"].forEach(name=>{
+["month","week"].forEach(name=>{
   document.getElementById("tab-"+name).addEventListener("click",()=>{
-    ["month","week","sessions"].forEach(n=>{
+    ["month","week"].forEach(n=>{
       document.getElementById("tab-"+n).classList.toggle("active",n===name);
       document.getElementById("panel-"+n).classList.toggle("active",n===name);
     });
-    if(name==="sessions") renderSessions();
     if(name==="week") renderWeek();
   });
 });
-renderNow(); renderMonth(); renderWeek(); renderSessions();
-setInterval(()=>{ renderNow(); renderSessions(); },30000);
+renderNow(); renderMonth(); renderWeek();
+setInterval(()=>{ renderNow(); },30000);
 </script>
 </body>
 </html>
