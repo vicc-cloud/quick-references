@@ -7,115 +7,177 @@
 <meta name="description" content="FOMC, CPI, options expiry, Forex Factory week and market sessions clock.">
 <style>
 :root{
-  --bg:#f4f6f7; --surface:#ffffff; --surface2:#eef2f3; --text:#17242a; --muted:#64757e;
-  --border:#d7e0e4; --accent:#0f766e; --accent-soft:rgba(15,118,110,.14);
-  --red:#c62828; --orange:#ef7d1a; --yellow:#c9a227; --slate:#64748b; --amber:#d97706;
-  --shadow:0 1px 4px rgba(15,40,50,.08);
+  --bg:#f4f6f7; --surface:#ffffff; --surface2:#eef2f3; --text:#17242a; --muted:#5b6d76;
+  --border:#d7e0e4; --accent:#0f766e; --accent-soft:rgba(15,118,110,.13);
+  --red:#c62828; --orange:#ef7d1a; --yellow:#b8911f; --slate:#64748b; --amber:#d97706;
+  --shadow:0 1px 4px rgba(15,40,50,.08); --hover:#e3ecee;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0d1417;--surface:#162126;--surface2:#1c2b31;--text:#e8f0f2;--muted:#93a7af;
+  :root{--bg:#0d1417;--surface:#162126;--surface2:#1c2b31;--text:#e8f0f2;--muted:#9db2ba;
     --border:#2a3c43;--accent:#2dd4bf;--accent-soft:rgba(45,212,191,.16);--red:#ef5350;
-    --slate:#7d8fa3;--shadow:none;}
+    --slate:#7d8fa3;--shadow:none;--hover:#24363e;}
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
-.wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:22px;margin:4px 0 2px}
-.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:1340px;margin:0 auto;padding:26px 32px 48px}
+button,select{font:inherit}
+button:focus-visible,select:focus-visible,a:focus-visible,.day:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px}
+
+/* header bar: title left, time zone picker right */
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;
+  padding-bottom:18px;border-bottom:2px solid var(--border);margin-bottom:20px}
+h1{font-size:32px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:15px;margin:5px 0 0}
+.tzbox{display:flex;flex-direction:column;gap:6px;min-width:340px}
+.tzrow{display:flex;gap:10px;align-items:center}
+.tzrow label{font-weight:700;font-size:14px;white-space:nowrap}
+select{flex:1;padding:10px 12px;border-radius:9px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font-size:15px;cursor:pointer}
+select:hover{border-color:var(--accent)}
+.nowline{color:var(--muted);font-size:13.5px;text-align:right}
+
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
-  padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
-.tzrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tzrow label{font-weight:600;font-size:13px}
-select{flex:1;min-width:200px;padding:9px 10px;border-radius:9px;border:1px solid var(--border);
-  background:var(--surface2);color:var(--text);font-size:14px}
-.nowline{color:var(--muted);font-size:13px;margin-top:8px}
-.tabs{display:flex;gap:6px;margin-bottom:14px}
-.tabs button{flex:1;padding:10px 4px;border-radius:10px;border:1px solid var(--border);
-  background:var(--surface);color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card h3.sidehead{margin:0 0 12px;font-size:14px;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+
+/* tabs: prominent, left-aligned, desktop sized */
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{padding:12px 34px;border-radius:11px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);font-size:16px;font-weight:700;cursor:pointer;
+  transition:background .12s,color .12s,border-color .12s}
+.tabs button:hover{background:var(--hover);color:var(--text)}
 .tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (prefers-color-scheme:dark){.tabs button.active{color:#06251f}}
 .panel{display:none}.panel.active{display:block}
-.monthhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.monthhead h2{font-size:18px;margin:0}
-.navbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
-  background:var(--surface2);color:var(--text);font-size:17px;cursor:pointer}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:12px}
-.legend span{display:inline-flex;align-items:center;gap:5px}
-.sw{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--border)}
+
+/* ---- Month: grid left, detail + legend right ---- */
+.month-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,.95fr);
+  gap:20px;align-items:start}
+.month-side{display:flex;flex-direction:column;gap:20px;position:sticky;top:20px}
+.monthhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.monthhead h2{font-size:24px;margin:0}
+.navbtn{width:42px;height:42px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-size:20px;cursor:pointer}
+.navbtn:hover{background:var(--hover);border-color:var(--accent)}
+.legend{display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid var(--border);flex:none}
 .sw.exp{background:#0f766e}.sw.wexp{background:rgba(15,118,110,.25)}
 .sw.fomc,.sw.cpi{background:var(--red)}.sw.hol{background:var(--slate)}
 .sw.early{background:transparent;border:2px solid #b6c2c9;border-radius:50%}
 .sw.tw{background:#0f766e;border:2px solid var(--amber);border-radius:50%}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.dow{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:2px 0}
-.day{min-height:58px;border:1px solid var(--border);border-radius:9px;padding:4px;
-  background:var(--surface2);cursor:pointer;position:relative}
-.day.out{opacity:.35}.day .num{font-size:13px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.dow{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);
+  padding:4px 0;text-transform:uppercase;letter-spacing:.06em}
+.day{min-height:96px;border:1px solid var(--border);border-radius:10px;padding:7px 8px;
+  background:var(--surface2);cursor:pointer;position:relative;transition:background .1s,border-color .1s}
+.day:hover{background:var(--hover);border-color:var(--accent)}
+.day.out{opacity:.35}.day .num{font-size:15px;font-weight:700}
 .day.today{box-shadow:inset 0 0 0 2px var(--text)}
-.day.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.day.sel{outline:2.5px solid var(--accent);outline-offset:-2.5px;background:var(--accent-soft)}
 .day.holiday{background:color-mix(in srgb,var(--slate) 30%,var(--surface2))}
 .day.earlyclose{box-shadow:inset 0 0 0 2px #b6c2c9}
 .day.today.earlyclose{box-shadow:inset 0 0 0 2px var(--text),inset 0 0 0 4px #b6c2c9}
-.tags{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
-.tag{font-size:9px;font-weight:800;letter-spacing:.02em;padding:1px 4px;border-radius:4px;color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.tag{font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:2px 6px;border-radius:4px;color:#fff}
 .tag.exp{background:#0f766e}.tag.wexp{background:rgba(15,118,110,.35);color:var(--text)}
 .tag.fomc,.tag.cpi{background:var(--red)}.tag.hol{background:var(--slate)}
 .tag.tw{box-shadow:0 0 0 2px var(--amber)}
-.detail{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;font-size:14px}
-.detail h3{margin:0 0 6px;font-size:15px}
-.detail ul{margin:0;padding-left:18px}.detail li{margin:3px 0}
-.muted{color:var(--muted);font-size:13px}
-.weekrow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
-.wday{border:1px solid var(--border);border-radius:10px;background:var(--surface2);
-  padding:7px 2px;text-align:center;cursor:pointer;color:var(--text)}
-.wday .wd{font-size:11px;font-weight:700;color:var(--muted)}
-.wday .dn{font-size:17px;font-weight:700}
-.wday.past{opacity:.45}.wday.today{box-shadow:inset 0 0 0 2px var(--text)}
-.wday.sel{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
-.counts{font-size:10px;font-weight:700;min-height:14px}
-.counts .r{color:var(--red)}.counts .o{color:var(--orange)}.counts .y{color:var(--yellow)}
-.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.filters button{padding:7px 12px;border-radius:999px;border:1px solid var(--border);
-  background:var(--surface2);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.detail{font-size:15px}
+.detail h3{margin:0 0 8px;font-size:18px}
+.detail ul{margin:0;padding-left:20px}.detail li{margin:5px 0}
+.muted{color:var(--muted);font-size:13.5px}
+
+/* ---- This week: full-width day row, wide two-column events ---- */
+.week-toolbar{display:flex;justify-content:space-between;align-items:center;gap:24px;
+  flex-wrap:wrap;margin-bottom:18px}
+.nextup{background:var(--accent-soft);border-radius:10px;padding:11px 16px;font-size:15.5px;flex:1;min-width:320px}
+.filters{display:flex;flex-wrap:wrap;gap:7px}
+.filters button{padding:9px 16px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
+.filters button:hover{background:var(--hover);color:var(--text)}
 .filters button.active{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (prefers-color-scheme:dark){.filters button.active{color:#06251f}}
-.nextup{background:var(--accent-soft);border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:12px}
-.ev{display:flex;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);align-items:baseline}
-.ev:last-child{border-bottom:none}
-.ev .time{font-weight:700;min-width:48px}
-.ev .cur{font-weight:800;font-size:12px;min-width:34px}
-.dot{width:10px;height:10px;border-radius:50%;flex:none;align-self:center}
+.weekrow{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:8px}
+.wday{border:1px solid var(--border);border-radius:12px;background:var(--surface2);
+  padding:14px 6px 12px;text-align:center;cursor:pointer;color:var(--text);
+  transition:background .1s,border-color .1s}
+.wday:hover{background:var(--hover);border-color:var(--accent)}
+.wday .wd{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.wday .dn{font-size:26px;font-weight:700;line-height:1.2}
+.wday.past{opacity:.45}.wday.today{box-shadow:inset 0 0 0 2px var(--text)}
+.wday.sel{outline:2.5px solid var(--accent);outline-offset:-2.5px;background:var(--accent-soft)}
+.counts{font-size:12px;font-weight:700;min-height:17px}
+.counts .r{color:var(--red)}.counts .o{color:var(--orange)}.counts .y{color:var(--yellow)}
+#weekEvents{display:grid;grid-template-columns:1fr 1fr;column-gap:44px;margin-top:10px}
+#weekEvents>.muted{grid-column:1/-1}
+.ev{display:flex;gap:12px;padding:10px 4px;border-bottom:1px solid var(--border);align-items:baseline}
+.ev:hover{background:var(--surface2)}
+.ev .time{font-weight:700;min-width:52px;font-variant-numeric:tabular-nums}
+.ev .cur{font-weight:800;font-size:12.5px;min-width:38px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;align-self:center}
 .dot.High{background:var(--red)}.dot.Medium{background:var(--orange)}.dot.Low{background:var(--yellow)}
 .dot.Holiday{background:var(--slate)}
-.ev .meta{color:var(--muted);font-size:12px}
+.ev .meta{color:var(--muted);font-size:12.5px}
 a{color:var(--accent)}
-.clockwrap{text-align:center}
-.clockwrap svg{max-width:min(92vw,520px);width:100%;height:auto}
-.digital{font-size:20px;font-weight:700;margin-top:4px}
-.openline{font-size:14px;margin:8px 0 12px}
-.mkt{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;
-  padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);
-  color:var(--text);margin-bottom:6px;cursor:pointer;font-size:14px}
-.mkt.sel{outline:2px solid var(--accent);outline-offset:-2px}
+a:hover{text-decoration:underline}
+
+/* ---- Sessions: clock left, market columns right ---- */
+.sessions-layout{display:grid;grid-template-columns:minmax(480px,1fr) minmax(440px,1.15fr);
+  gap:20px;align-items:start}
+.clockcard{position:sticky;top:20px;text-align:center}
+.clockcard .legend{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-bottom:10px}
+.clockwrap svg{max-width:640px;width:100%;height:auto}
+.digital{font-size:24px;font-weight:700;margin-top:6px}
+.openline{font-size:15.5px;margin:10px 0 2px}
+#marketList{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mkt{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;
+  padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);
+  color:var(--text);cursor:pointer;font-size:14.5px;transition:background .1s,border-color .1s}
+.mkt:hover{background:var(--hover);border-color:var(--accent)}
+.mkt.sel{outline:2.5px solid var(--accent);outline-offset:-2.5px;background:var(--accent-soft)}
 .mkt .st{font-size:12px;font-weight:800}
 .st.open{color:var(--orange)}.st.lunch{color:var(--amber)}.st.closed{color:var(--muted)}
-.mkt .meta{color:var(--muted);font-size:12px;text-align:right}
-footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+.mkt .meta{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+
+/* graceful stacking on smaller screens (desktop is the priority) */
+@media (max-width:1100px){
+  .sessions-layout{grid-template-columns:minmax(400px,1fr) minmax(360px,1fr)}
+  #marketList{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .wrap{padding:18px 16px 40px}
+  .topbar{flex-direction:column;align-items:stretch;gap:14px}
+  .tzbox{min-width:0}.nowline{text-align:left}
+  h1{font-size:26px}
+  .tabs button{flex:1;padding:11px 6px;font-size:15px}
+  .month-layout,.sessions-layout{grid-template-columns:1fr}
+  .month-side,.clockcard{position:static}
+  .day{min-height:64px}
+  #weekEvents{grid-template-columns:1fr}
+  .week-toolbar{flex-direction:column;align-items:stretch}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Events Calendar</h1>
-  <p class="sub">FOMC · CPI · options expiry · economic week · market sessions</p>
-
-  <div class="card">
-    <div class="tzrow">
-      <label for="tz">Time zone</label>
-      <select id="tz" aria-label="Time zone"></select>
+  <header class="topbar">
+    <div>
+      <h1>Events Calendar</h1>
+      <p class="sub">FOMC · CPI · options expiry · economic week · market sessions</p>
     </div>
-    <div class="nowline" id="nowline"></div>
-  </div>
+    <div class="tzbox">
+      <div class="tzrow">
+        <label for="tz">Time zone</label>
+        <select id="tz" aria-label="Time zone"></select>
+      </div>
+      <div class="nowline" id="nowline"></div>
+    </div>
+  </header>
 
   <div class="tabs" role="tablist">
     <button id="tab-month" class="active">Month</button>
@@ -124,26 +186,38 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
   </div>
 
   <section class="panel active" id="panel-month">
-    <div class="card">
-      <div class="monthhead">
-        <button class="navbtn" id="prevMonth" aria-label="Previous month">‹</button>
-        <h2 id="monthTitle"></h2>
-        <button class="navbtn" id="nextMonth" aria-label="Next month">›</button>
+    <div class="month-layout">
+      <div class="card">
+        <div class="monthhead">
+          <button class="navbtn" id="prevMonth" aria-label="Previous month">‹</button>
+          <h2 id="monthTitle"></h2>
+          <button class="navbtn" id="nextMonth" aria-label="Next month">›</button>
+        </div>
+        <div class="grid" id="monthGrid"></div>
       </div>
-      <div class="legend" id="monthLegend"></div>
-      <div class="grid" id="monthGrid"></div>
-      <div class="detail" id="monthDetail"></div>
+      <div class="month-side">
+        <div class="card">
+          <h3 class="sidehead">Day detail</h3>
+          <div class="detail" id="monthDetail"></div>
+        </div>
+        <div class="card">
+          <h3 class="sidehead">Legend</h3>
+          <div class="legend" id="monthLegend"></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="panel" id="panel-week">
     <div class="card">
-      <div class="nextup" id="nextUp">Loading Forex Factory week…</div>
-      <div class="filters">
-        <button id="fRed" class="active">Red only</button>
-        <button id="fOrange">Orange &amp; yellow</button>
-        <button id="fUsd" class="active">USD only</button>
-        <button id="fAll">All currencies</button>
+      <div class="week-toolbar">
+        <div class="nextup" id="nextUp">Loading Forex Factory week…</div>
+        <div class="filters">
+          <button id="fRed" class="active">Red only</button>
+          <button id="fOrange">Orange &amp; yellow</button>
+          <button id="fUsd" class="active">USD only</button>
+          <button id="fAll">All currencies</button>
+        </div>
       </div>
       <div class="weekrow" id="weekRow"></div>
       <div id="weekEvents"></div>
@@ -153,19 +227,23 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
   </section>
 
   <section class="panel" id="panel-sessions">
-    <div class="card clockwrap">
-      <div class="legend" style="justify-content:center">
-        <span><i class="sw" style="background:#ef7d1a"></i>Open now</span>
-        <span><i class="sw" style="background:#f5c542"></i>Lunch break</span>
-        <span><i class="sw" style="background:#8a9aa3"></i>Closed</span>
-        <span><i class="sw" style="background:transparent;border:2px solid var(--accent)"></i>Selected</span>
+    <div class="sessions-layout">
+      <div class="card clockcard">
+        <div class="legend">
+          <span><i class="sw" style="background:#ef7d1a"></i>Open now</span>
+          <span><i class="sw" style="background:#f5c542"></i>Lunch break</span>
+          <span><i class="sw" style="background:#8a9aa3"></i>Closed</span>
+          <span><i class="sw" style="background:transparent;border:2px solid var(--accent)"></i>Selected</span>
+        </div>
+        <div class="clockwrap" id="clock"></div>
+        <div class="digital" id="digital"></div>
+        <div class="openline" id="openLine"></div>
       </div>
-      <div id="clock"></div>
-      <div class="digital" id="digital"></div>
-      <div class="openline" id="openLine"></div>
-    </div>
-    <div class="card"><div id="marketList"></div>
-      <p class="muted">Regular session hours; local holidays (other than New York) are not applied.</p>
+      <div class="card">
+        <h3 class="sidehead">Markets</h3>
+        <div id="marketList"></div>
+        <p class="muted">Regular session hours; local holidays (other than New York) are not applied.</p>
+      </div>
     </div>
   </section>
 
