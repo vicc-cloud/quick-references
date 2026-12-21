@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events Calendar</title>
+<meta name="description" content="FOMC, CPI, options expiry, Forex Factory week and market sessions clock.">
+<style>
+:root{
+  --bg:#f4f6f7; --surface:#ffffff; --surface2:#eef2f3; --text:#17242a; --muted:#64757e;
+  --border:#d7e0e4; --accent:#0f766e; --accent-soft:rgba(15,118,110,.14);
+  --red:#c62828; --orange:#ef7d1a; --yellow:#c9a227; --slate:#64748b; --amber:#d97706;
+  --shadow:0 1px 4px rgba(15,40,50,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1417;--surface:#162126;--surface2:#1c2b31;--text:#e8f0f2;--muted:#93a7af;
+    --border:#2a3c43;--accent:#2dd4bf;--accent-soft:rgba(45,212,191,.16);--red:#ef5350;
+    --slate:#7d8fa3;--shadow:none;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.tzrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tzrow label{font-weight:600;font-size:13px}
+select{flex:1;min-width:200px;padding:9px 10px;border-radius:9px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-size:14px}
+.nowline{color:var(--muted);font-size:13px;margin-top:8px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px 4px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}
+.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.tabs button.active{color:#06251f}}
+.panel{display:none}.panel.active{display:block}
+.monthhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.monthhead h2{font-size:18px;margin:0}
+.navbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-size:17px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--border)}
+.sw.exp{background:#0f766e}.sw.wexp{background:rgba(15,118,110,.25)}
+.sw.fomc,.sw.cpi{background:var(--red)}.sw.hol{background:var(--slate)}
+.sw.early{background:transparent;border:2px solid #b6c2c9;border-radius:50%}
+.sw.tw{background:#0f766e;border:2px solid var(--amber);border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:2px 0}
+.day{min-height:58px;border:1px solid var(--border);border-radius:9px;padding:4px;
+  background:var(--surface2);cursor:pointer;position:relative}
+.day.out{opacity:.35}.day .num{font-size:13px;font-weight:600}
+.day.today{box-shadow:inset 0 0 0 2px var(--text)}
+.day.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.day.holiday{background:color-mix(in srgb,var(--slate) 30%,var(--surface2))}
+.day.earlyclose{box-shadow:inset 0 0 0 2px #b6c2c9}
+.day.today.earlyclose{box-shadow:inset 0 0 0 2px var(--text),inset 0 0 0 4px #b6c2c9}
+.tags{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+.tag{font-size:9px;font-weight:800;letter-spacing:.02em;padding:1px 4px;border-radius:4px;color:#fff}
+.tag.exp{background:#0f766e}.tag.wexp{background:rgba(15,118,110,.35);color:var(--text)}
+.tag.fomc,.tag.cpi{background:var(--red)}.tag.hol{background:var(--slate)}
+.tag.tw{box-shadow:0 0 0 2px var(--amber)}
+.detail{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;font-size:14px}
+.detail h3{margin:0 0 6px;font-size:15px}
+.detail ul{margin:0;padding-left:18px}.detail li{margin:3px 0}
+.muted{color:var(--muted);font-size:13px}
+.weekrow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+.wday{border:1px solid var(--border);border-radius:10px;background:var(--surface2);
+  padding:7px 2px;text-align:center;cursor:pointer;color:var(--text)}
+.wday .wd{font-size:11px;font-weight:700;color:var(--muted)}
+.wday .dn{font-size:17px;font-weight:700}
+.wday.past{opacity:.45}.wday.today{box-shadow:inset 0 0 0 2px var(--text)}
+.wday.sel{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.counts{font-size:10px;font-weight:700;min-height:14px}
+.counts .r{color:var(--red)}.counts .o{color:var(--orange)}.counts .y{color:var(--yellow)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filters button{padding:7px 12px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.filters button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.filters button.active{color:#06251f}}
+.nextup{background:var(--accent-soft);border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:12px}
+.ev{display:flex;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);align-items:baseline}
+.ev:last-child{border-bottom:none}
+.ev .time{font-weight:700;min-width:48px}
+.ev .cur{font-weight:800;font-size:12px;min-width:34px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;align-self:center}
+.dot.High{background:var(--red)}.dot.Medium{background:var(--orange)}.dot.Low{background:var(--yellow)}
+.dot.Holiday{background:var(--slate)}
+.ev .meta{color:var(--muted);font-size:12px}
+a{color:var(--accent)}
+.clockwrap{text-align:center}
+.clockwrap svg{max-width:min(92vw,520px);width:100%;height:auto}
+.digital{font-size:20px;font-weight:700;margin-top:4px}
+.openline{font-size:14px;margin:8px 0 12px}
+.mkt{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;
+  padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);
+  color:var(--text);margin-bottom:6px;cursor:pointer;font-size:14px}
+.mkt.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.mkt .st{font-size:12px;font-weight:800}
+.st.open{color:var(--orange)}.st.lunch{color:var(--amber)}.st.closed{color:var(--muted)}
+.mkt .meta{color:var(--muted);font-size:12px;text-align:right}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Events Calendar</h1>
+  <p class="sub">FOMC · CPI · options expiry · economic week · market sessions</p>
+
+  <div class="card">
+    <div class="tzrow">
+      <label for="tz">Time zone</label>
+      <select id="tz" aria-label="Time zone"></select>
+    </div>
+    <div class="nowline" id="nowline"></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button id="tab-month" class="active">Month</button>
+    <button id="tab-week">This week</button>
+    <button id="tab-sessions">Sessions</button>
+  </div>
+
+  <section class="panel active" id="panel-month">
+    <div class="card">
+      <div class="monthhead">
+        <button class="navbtn" id="prevMonth" aria-label="Previous month">‹</button>
+        <h2 id="monthTitle"></h2>
+        <button class="navbtn" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+      <div class="legend" id="monthLegend"></div>
+      <div class="grid" id="monthGrid"></div>
+      <div class="detail" id="monthDetail"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-week">
+    <div class="card">
+      <div class="nextup" id="nextUp">Loading Forex Factory week…</div>
+      <div class="filters">
+        <button id="fRed" class="active">Red only</button>
+        <button id="fOrange">Orange &amp; yellow</button>
+        <button id="fUsd" class="active">USD only</button>
+        <button id="fAll">All currencies</button>
+      </div>
+      <div class="weekrow" id="weekRow"></div>
+      <div id="weekEvents"></div>
+      <p class="muted">Source: Forex Factory weekly feed. Full calendar:
+        <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">forexfactory.com/calendar</a></p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-sessions">
+    <div class="card clockwrap">
+      <div class="legend" style="justify-content:center">
+        <span><i class="sw" style="background:#ef7d1a"></i>Open now</span>
+        <span><i class="sw" style="background:#f5c542"></i>Lunch break</span>
+        <span><i class="sw" style="background:#8a9aa3"></i>Closed</span>
+        <span><i class="sw" style="background:transparent;border:2px solid var(--accent)"></i>Selected</span>
+      </div>
+      <div id="clock"></div>
+      <div class="digital" id="digital"></div>
+      <div class="openline" id="openLine"></div>
+    </div>
+    <div class="card"><div id="marketList"></div>
+      <p class="muted">Regular session hours; local holidays (other than New York) are not applied.</p>
+    </div>
+  </section>
+
+  <footer>Standalone page — no account, nothing saved. Times follow the time zone picked above.</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- time zone helpers ---------- */
+let TZ = "Europe/Stockholm";
+const COMMON_TZ = ["Europe/Stockholm","America/Sao_Paulo","America/New_York","Europe/London",
+  "Asia/Tokyo","UTC","Europe/Berlin","America/Chicago","America/Los_Angeles","Asia/Shanghai",
+  "Australia/Sydney","Asia/Kolkata"];
+function allZones(){
+  let z=[]; try{ z = Intl.supportedValuesOf("timeZone"); }catch(e){}
+  if(!z.length) z = COMMON_TZ.slice();
+  const rest = z.filter(x=>!COMMON_TZ.includes(x));
+  return COMMON_TZ.concat(rest);
+}
+const dtfCache={};
+function dtf(tz,opts){ const k=tz+JSON.stringify(opts);
+  if(!dtfCache[k]) dtfCache[k]=new Intl.DateTimeFormat("en-GB",Object.assign({timeZone:tz},opts));
+  return dtfCache[k]; }
+function parts(date,tz){
+  const o={}; dtf(tz,{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",
+    minute:"2-digit",second:"2-digit",hourCycle:"h23",weekday:"short"})
+    .formatToParts(date).forEach(p=>o[p.type]=p.value);
+  return {y:+o.year,m:+o.month,d:+o.day,H:+o.hour%24,Min:+o.minute,S:+o.second,wd:o.weekday};
+}
+function fmtTime(date,tz){ return dtf(tz,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date); }
+function fmtDate(date,tz){ return dtf(tz,{weekday:"short",day:"numeric",month:"short"}).format(date); }
+/* UTC instant for a wall-clock time in a zone (iterative offset fix) */
+function zonedToUtc(y,m,d,H,Min,tz){
+  let guess = Date.UTC(y,m-1,d,H,Min,0);
+  for(let i=0;i<3;i++){
+    const p = parts(new Date(guess),tz);
+    const asUtc = Date.UTC(p.y,p.m-1,p.d,p.H,p.Min,p.S);
+    const diff = Date.UTC(y,m-1,d,H,Min,0) - asUtc;
+    if(diff===0) break; guess += diff;
+  }
+  return new Date(guess);
+}
+function pad(n){ return String(n).padStart(2,"0"); }
+function key(y,m,d){ return y+"-"+pad(m)+"-"+pad(d); }
+function parseKey(k){ const a=k.split("-").map(Number); return {y:a[0],m:a[1],d:a[2]}; }
+function addDays(y,m,d,n){ const t=new Date(Date.UTC(y,m-1,d+n));
+  return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}; }
+function dowOf(y,m,d){ return new Date(Date.UTC(y,m-1,d)).getUTCDay(); } /* 0 Sun */
+
+/* ---------- embedded FOMC / CPI dates (decision / release day, ET) ---------- */
+/* FOMC: Federal Reserve calendar. Oct 26-27 2027 is a strategy meeting, no decision, omitted. */
+const FOMC = new Set(["2026-01-28","2026-03-18","2026-04-29","2026-06-17","2026-07-29",
+  "2026-09-16","2026-10-28","2026-12-09",
+  "2027-01-27","2027-03-17","2027-04-28","2027-06-09","2027-07-28","2027-09-15","2027-11-17"]);
+/* CPI: BLS release schedule, 08:30 ET. */
+const CPI = new Set(["2026-01-13","2026-02-13","2026-03-11","2026-04-10","2026-05-12",
+  "2026-06-10","2026-07-14","2026-08-12","2026-09-11","2026-10-14","2026-11-10","2026-12-10",
+  "2027-01-13","2027-02-11","2027-03-10","2027-04-13","2027-05-12","2027-06-10","2027-07-14",
+  "2027-08-11","2027-09-14","2027-10-14","2027-11-10","2027-12-10"]);
+
+/* ---------- NYSE holidays & early closes (computed) ---------- */
+function nthDow(y,m,dow,n){ let d=1; while(dowOf(y,m,d)!==dow) d++; return d+(n-1)*7; }
+function lastDow(y,m,dow){ let d=new Date(Date.UTC(y,m,0)).getUTCDate();
+  while(dowOf(y,m,d)!==dow) d--; return d; }
+function goodFriday(y){ /* computus */
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,
+    f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+    i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,mm=Math.floor((a+11*h+22*l)/451),
+    month=Math.floor((h+l-7*mm+114)/31),day=((h+l-7*mm+114)%31)+1;
+  return addDays(y,month,day,-2);
+}
+function observed(y,m,d){ const w=dowOf(y,m,d);
+  if(w===6) return addDays(y,m,d,-1); if(w===0) return addDays(y,m,d,1);
+  return {y:y,m:m,d:d}; }
+function nyseHolidays(y){
+  const map=new Map();
+  const put=(o,name)=>map.set(key(o.y,o.m,o.d),name);
+  put(observed(y,1,1),"New Year's Day");
+  put(observed(y+1,1,1),"New Year's Day (observed)"); /* may fall Dec 31 */
+  put({y:y,m:1,d:nthDow(y,1,1,3)},"Martin Luther King Jr. Day");
+  put({y:y,m:2,d:nthDow(y,2,1,3)},"Washington's Birthday");
+  put(goodFriday(y),"Good Friday");
+  put({y:y,m:5,d:lastDow(y,5,1)},"Memorial Day");
+  put(observed(y,6,19),"Juneteenth");
+  put(observed(y,7,4),"Independence Day");
+  put({y:y,m:9,d:nthDow(y,9,1,1)},"Labor Day");
+  put({y:y,m:11,d:nthDow(y,11,4,4)},"Thanksgiving");
+  put(observed(y,12,25),"Christmas Day");
+  return map;
+}
+const holCache={};
+function holidayName(k){ const y=parseKey(k).y;
+  if(!holCache[y]) holCache[y]=nyseHolidays(y);
+  if(!holCache[y-1]) holCache[y-1]=nyseHolidays(y-1);
+  return holCache[y].get(k) || holCache[y-1].get(k) || null; }
+function isEarlyClose(k){
+  const p=parseKey(k), w=dowOf(p.y,p.m,p.d);
+  if(w===0||w===6||holidayName(k)) return false;
+  if(p.m===11 && p.d===nthDow(p.y,11,4,4)+1) return true;      /* day after Thanksgiving */
+  if(p.m===12 && p.d===24) return true;                          /* Christmas Eve */
+  if(p.m===7 && p.d===3) return true;                            /* before Independence Day */
+  return false;
+}
+/* options expiry for a date key: "EXP", "EXP·TW", "WEXP" or null */
+function expiryTag(k){
+  const p=parseKey(k), w=dowOf(p.y,p.m,p.d);
+  const thirdFri = nthDow(p.y,p.m,5,3);
+  const monthlyDay = holidayName(key(p.y,p.m,thirdFri)) ? thirdFri-1 : thirdFri;
+  if(p.d===monthlyDay && (w===5||w===4))
+    return [3,6,9,12].includes(p.m) ? "EXP·TW" : "EXP";
+  if(w===4){ /* Thursday: weekly expiry only when Friday is a holiday */
+    const fri=addDays(p.y,p.m,p.d,1);
+    if(holidayName(key(fri.y,fri.m,fri.d)) && fri.d!==thirdFri) return "WEXP";
+    if(holidayName(key(fri.y,fri.m,fri.d)) && fri.d===thirdFri && p.d!==monthlyDay) return "WEXP";
+  }
+  return null;
+}
+function etTimeInTz(k,H,Min){ const p=parseKey(k);
+  const utc=zonedToUtc(p.y,p.m,p.d,H,Min,"America/New_York");
+  const here=parts(utc,TZ);
+  const shift = key(here.y,here.m,here.d)!==k;
+  return fmtTime(utc,TZ) + (shift ? " ("+fmtDate(utc,TZ)+")" : "");
+}
+
+/* ---------- Month tab ---------- */
+let monthCursor=null, selectedDay=null;
+function renderMonth(){
+  const nowP=parts(new Date(),TZ);
+  if(!monthCursor) monthCursor={y:nowP.y,m:nowP.m};
+  const {y,m}=monthCursor;
+  document.getElementById("monthTitle").textContent =
+    dtf("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,1)));
+  document.getElementById("monthLegend").innerHTML =
+    '<span><i class="sw exp"></i>Monthly expiry</span>'+
+    '<span><i class="sw tw"></i>Triple witching</span>'+
+    '<span><i class="sw wexp"></i>Weekly expiry (holiday shift)</span>'+
+    '<span><i class="sw fomc"></i>FOMC '+etTimeInTz(key(y,m,15),14,0)+'</span>'+
+    '<span><i class="sw cpi"></i>CPI '+etTimeInTz(key(y,m,15),8,30)+'</span>'+
+    '<span><i class="sw hol"></i>US holiday</span>'+
+    '<span><i class="sw early"></i>Early close '+etTimeInTz(key(y,m,15),13,0)+'</span>';
+  const firstDow=(dowOf(y,m,1)+6)%7; /* Mon=0 */
+  const start=addDays(y,m,1,-firstDow);
+  const todayK=key(nowP.y,nowP.m,nowP.d);
+  let html=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<div class="dow">'+d+"</div>").join("");
+  for(let i=0;i<42;i++){
+    const c=addDays(start.y,start.m,start.d,i), k=key(c.y,c.m,c.d);
+    const hol=holidayName(k), exp=expiryTag(k), early=isEarlyClose(k);
+    let tags="";
+    if(exp) tags+='<span class="tag '+(exp==="WEXP"?"wexp":exp==="EXP·TW"?"exp tw":"exp")+'">'+exp+"</span>";
+    if(FOMC.has(k)) tags+='<span class="tag fomc">FOMC</span>';
+    if(CPI.has(k)) tags+='<span class="tag cpi">CPI</span>';
+    if(hol) tags+='<span class="tag hol">HOL</span>';
+    html+='<div class="day'+(c.m!==m?" out":"")+(k===todayK?" today":"")+
+      (hol?" holiday":"")+(early?" earlyclose":"")+(k===selectedDay?" sel":"")+
+      '" data-k="'+k+'"><span class="num">'+c.d+'</span><div class="tags">'+tags+"</div></div>";
+  }
+  const grid=document.getElementById("monthGrid");
+  grid.innerHTML=html;
+  grid.querySelectorAll(".day").forEach(el=>el.addEventListener("click",()=>{
+    selectedDay=el.dataset.k; renderMonth(); }));
+  renderMonthDetail();
+}
+function renderMonthDetail(){
+  const el=document.getElementById("monthDetail");
+  if(!selectedDay){ el.innerHTML='<p class="muted">Tap a day for details.</p>'; return; }
+  const p=parseKey(selectedDay), k=selectedDay, items=[];
+  const exp=expiryTag(k), hol=holidayName(k);
+  if(exp==="EXP") items.push("Monthly options expiry");
+  if(exp==="EXP·TW") items.push("Monthly options expiry — triple witching");
+  if(exp==="WEXP") items.push("Weekly options expiry (shifted from Friday holiday)");
+  if(FOMC.has(k)) items.push("FOMC decision "+etTimeInTz(k,14,0)+" ("+TZ+"), press conference 30 min later");
+  if(CPI.has(k)) items.push("CPI release "+etTimeInTz(k,8,30)+" ("+TZ+")");
+  if(hol) items.push("US market holiday — "+hol);
+  if(isEarlyClose(k)) items.push("Early close "+etTimeInTz(k,13,0)+" ("+TZ+")");
+  const title=dtf("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})
+    .format(new Date(Date.UTC(p.y,p.m-1,p.d)));
+  el.innerHTML="<h3>"+title+"</h3>"+(items.length
+    ? "<ul>"+items.map(i=>"<li>"+i+"</li>").join("")+"</ul>"
+    : '<p class="muted">Nothing scheduled.</p>');
+}
+document.getElementById("prevMonth").addEventListener("click",()=>{
+  monthCursor=monthCursor.m===1?{y:monthCursor.y-1,m:12}:{y:monthCursor.y,m:monthCursor.m-1};
+  renderMonth(); });
+document.getElementById("nextMonth").addEventListener("click",()=>{
+  monthCursor=monthCursor.m===12?{y:monthCursor.y+1,m:1}:{y:monthCursor.y,m:monthCursor.m+1};
+  renderMonth(); });
+
+/* ---------- This week tab (Forex Factory feed) ---------- */
+let ffEvents=null, ffError=false, weekDay=null;
+let impactFilter="red", currencyFilter="USD";
+function filteredEvents(){
+  if(!ffEvents) return [];
+  return ffEvents.filter(e=>{
+    if(currencyFilter==="USD" && e.country!=="USD") return false;
+    if(impactFilter==="red") return e.impact==="High";
+    return ["High","Medium","Low"].includes(e.impact);
+  });
+}
+function weekDays(){
+  const p=parts(new Date(),TZ);
+  const monday=addDays(p.y,p.m,p.d,-((dowOf(p.y,p.m,p.d)+6)%7));
+  return Array.from({length:7},(_,i)=>addDays(monday.y,monday.m,monday.d,i));
+}
+function evDayKey(e){ const p=parts(new Date(e.date),TZ); return key(p.y,p.m,p.d); }
+function renderWeek(){
+  const row=document.getElementById("weekRow"), box=document.getElementById("weekEvents"),
+        next=document.getElementById("nextUp");
+  if(ffError){
+    next.innerHTML="Could not load the Forex Factory feed (network or CORS). "+
+      'Open the calendar directly: <a href="https://www.forexfactory.com/calendar" '+
+      'target="_blank" rel="noopener">forexfactory.com/calendar</a>';
+    row.innerHTML=""; box.innerHTML=""; return;
+  }
+  if(!ffEvents){ next.textContent="Loading Forex Factory week…"; return; }
+  const evs=filteredEvents(), days=weekDays();
+  const nowP=parts(new Date(),TZ), todayK=key(nowP.y,nowP.m,nowP.d);
+  if(!weekDay || !days.some(d=>key(d.y,d.m,d.d)===weekDay)){
+    weekDay=todayK;
+    if(!evs.some(e=>evDayKey(e)===weekDay)){
+      const nxt=evs.find(e=>new Date(e.date)>new Date());
+      if(nxt) weekDay=evDayKey(nxt);
+    }
+  }
+  const upcoming=evs.filter(e=>new Date(e.date)>new Date())
+    .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
+  next.innerHTML=upcoming
+    ? "<strong>Next up:</strong> "+escapeHtml(upcoming.country)+" "+escapeHtml(upcoming.title)+
+      " — "+fmtDate(new Date(upcoming.date),TZ)+" "+fmtTime(new Date(upcoming.date),TZ)
+    : "No more filtered events this week.";
+  row.innerHTML=days.map(d=>{
+    const k=key(d.y,d.m,d.d), dayEvs=evs.filter(e=>evDayKey(e)===k);
+    const c=i=>dayEvs.filter(e=>e.impact===i).length;
+    const counts=[["High","r"],["Medium","o"],["Low","y"]]
+      .filter(([i])=>c(i)>0).map(([i,cls])=>'<span class="'+cls+'">'+c(i)+"</span>").join(" ");
+    return '<button class="wday'+(k<todayK?" past":"")+(k===todayK?" today":"")+
+      (k===weekDay?" sel":"")+'" data-k="'+k+'"><div class="wd">'+
+      ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][(dowOf(d.y,d.m,d.d)+6)%7]+
+      '</div><div class="dn">'+d.d+'</div><div class="counts">'+(counts||"·")+"</div></button>";
+  }).join("");
+  row.querySelectorAll(".wday").forEach(el=>el.addEventListener("click",()=>{
+    weekDay=el.dataset.k; renderWeek(); }));
+  const dayEvs=evs.filter(e=>evDayKey(e)===weekDay)
+    .sort((a,b)=>new Date(a.date)-new Date(b.date));
+  box.innerHTML=dayEvs.length ? dayEvs.map(e=>{
+    const meta=[e.forecast?"Forecast "+e.forecast:"",e.previous?"Previous "+e.previous:""]
+      .filter(Boolean).join(" · ");
+    return '<div class="ev"><span class="time">'+fmtTime(new Date(e.date),TZ)+
+      '</span><span class="dot '+escapeHtml(e.impact)+'"></span><span class="cur">'+
+      escapeHtml(e.country)+'</span><span>'+escapeHtml(e.title)+
+      (meta?'<div class="meta">'+escapeHtml(meta)+"</div>":"")+"</span></div>";
+  }).join("") : '<p class="muted">No filtered events this day.</p>';
+}
+function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,
+  c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function setFilter(){
+  document.getElementById("fRed").classList.toggle("active",impactFilter==="red");
+  document.getElementById("fOrange").classList.toggle("active",impactFilter!=="red");
+  document.getElementById("fUsd").classList.toggle("active",currencyFilter==="USD");
+  document.getElementById("fAll").classList.toggle("active",currencyFilter!=="USD");
+  renderWeek();
+}
+document.getElementById("fRed").addEventListener("click",()=>{impactFilter="red";setFilter();});
+document.getElementById("fOrange").addEventListener("click",()=>{impactFilter="all";setFilter();});
+document.getElementById("fUsd").addEventListener("click",()=>{currencyFilter="USD";setFilter();});
+document.getElementById("fAll").addEventListener("click",()=>{currencyFilter="ALL";setFilter();});
+/* The feed sends no CORS header, so a direct browser fetch from another
+   origin is usually blocked; fall back to a same-origin copy of the feed
+   (ff_calendar_thisweek.json next to this file, e.g. refreshed by a
+   GitHub Action) before giving up. */
+function fetchFeed(url){ return fetch(url)
+  .then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }); }
+fetchFeed("https://nfs.faireconomy.media/ff_calendar_thisweek.json")
+  .catch(()=>fetchFeed("ff_calendar_thisweek.json"))
+  .then(data=>{ ffEvents=Array.isArray(data)?data:[]; renderWeek(); })
+  .catch(()=>{ ffError=true; renderWeek(); });
+
+/* ---------- Sessions tab ---------- */
+/* Regular hours, local time. days: 0=Sun..6=Sat. lunch:[start,end] optional. */
+const MARKETS=[
+ {city:"Wellington",ex:"NZX",tz:"Pacific/Auckland",open:"10:00",close:"16:45",days:[1,2,3,4,5]},
+ {city:"Sydney",ex:"ASX",tz:"Australia/Sydney",open:"10:00",close:"16:00",days:[1,2,3,4,5]},
+ {city:"Tokyo",ex:"JPX",tz:"Asia/Tokyo",open:"09:00",close:"15:30",lunch:["11:30","12:30"],days:[1,2,3,4,5]},
+ {city:"Singapore",ex:"SGX",tz:"Asia/Singapore",open:"09:00",close:"17:00",lunch:["12:00","13:00"],days:[1,2,3,4,5]},
+ {city:"Hong Kong",ex:"HKEx",tz:"Asia/Hong_Kong",open:"09:30",close:"16:00",lunch:["12:00","13:00"],days:[1,2,3,4,5]},
+ {city:"Shanghai",ex:"SSE",tz:"Asia/Shanghai",open:"09:30",close:"15:00",lunch:["11:30","13:00"],days:[1,2,3,4,5]},
+ {city:"Mumbai",ex:"NSE",tz:"Asia/Kolkata",open:"09:15",close:"15:30",days:[1,2,3,4,5]},
+ {city:"Dubai",ex:"DFM",tz:"Asia/Dubai",open:"10:00",close:"14:00",days:[1,2,3,4,5]},
+ {city:"Johannesburg",ex:"JSE",tz:"Africa/Johannesburg",open:"09:00",close:"17:00",days:[1,2,3,4,5]},
+ {city:"Moscow",ex:"MOEX",tz:"Europe/Moscow",open:"10:00",close:"18:50",days:[1,2,3,4,5]},
+ {city:"Riyadh",ex:"Tadawul",tz:"Asia/Riyadh",open:"10:00",close:"15:00",days:[0,1,2,3,4]},
+ {city:"London",ex:"LSE",tz:"Europe/London",open:"08:00",close:"16:30",days:[1,2,3,4,5]},
+ {city:"Zurich",ex:"SIX",tz:"Europe/Zurich",open:"09:00",close:"17:30",days:[1,2,3,4,5]},
+ {city:"Frankfurt",ex:"FWB",tz:"Europe/Berlin",open:"09:00",close:"17:30",days:[1,2,3,4,5]},
+ {city:"Sao Paulo",ex:"B3",tz:"America/Sao_Paulo",open:"10:00",close:"17:00",days:[1,2,3,4,5]},
+ {city:"New York",ex:"NYSE",tz:"America/New_York",open:"09:30",close:"16:00",days:[1,2,3,4,5]},
+ {city:"Toronto",ex:"TSX",tz:"America/Toronto",open:"09:30",close:"16:00",days:[1,2,3,4,5]},
+ {city:"Chicago",ex:"NYSE Chicago",tz:"America/Chicago",open:"08:30",close:"15:00",days:[1,2,3,4,5]}
+];
+let selectedMarket="New York";
+function hm(s){ const a=s.split(":").map(Number); return a[0]*60+a[1]; }
+function marketClose(m,dateKey){
+  if(m.city==="New York" && isEarlyClose(dateKey)) return "13:00";
+  if(m.city==="Sao Paulo"){ /* B3 extends while New York is on daylight time */
+    const p=parseKey(dateKey);
+    const ny=parts(zonedToUtc(p.y,p.m,p.d,12,0,"America/Sao_Paulo"),"America/New_York");
+    if(ny.H===11) return "18:00"; /* 12:00 Sao Paulo = 11:00 EDT */
+  }
+  return m.close;
+}
+function sessionOn(m,y,mo,d){ /* {start,end,lunchStart,lunchEnd} Dates or null */
+  if(!m.days.includes(dowOf(y,mo,d))) return null;
+  const k=key(y,mo,d);
+  if(m.city==="New York" && holidayName(k)) return null;
+  const o=hm(m.open), c=hm(marketClose(m,k));
+  const out={start:zonedToUtc(y,mo,d,Math.floor(o/60),o%60,m.tz),
+             end:zonedToUtc(y,mo,d,Math.floor(c/60),c%60,m.tz),
+             lunchStart:null,lunchEnd:null};
+  if(m.lunch){ const a=hm(m.lunch[0]),b=hm(m.lunch[1]);
+    out.lunchStart=zonedToUtc(y,mo,d,Math.floor(a/60),a%60,m.tz);
+    out.lunchEnd=zonedToUtc(y,mo,d,Math.floor(b/60),b%60,m.tz); }
+  return out;
+}
+function marketState(m,now){
+  const p=parts(now,m.tz);
+  for(let off=-1;off<=8;off++){
+    const d=addDays(p.y,p.m,p.d,off), s=sessionOn(m,d.y,d.m,d.d);
+    if(!s) continue;
+    if(now>=s.start && now<s.end){
+      if(s.lunchStart && now>=s.lunchStart && now<s.lunchEnd)
+        return {status:"lunch",session:s,until:s.lunchEnd,label:"lunch ends"};
+      return {status:"open",session:s,until:s.end,label:"closes"};
+    }
+    if(now<s.start) return {status:"closed",session:s,until:s.start,label:"opens"};
+  }
+  return {status:"closed",session:null,until:null,label:"opens"};
+}
+function inTzMinutes(date){ const p=parts(date,TZ); return p.H*60+p.Min; }
+function arcPath(cx,cy,r,startMin,endMin){
+  /* 24h clock: 00:00 at top, clockwise */
+  let span=endMin-startMin; if(span<=0) span+=1440;
+  const a0=(startMin/1440)*2*Math.PI-Math.PI/2, a1=a0+(span/1440)*2*Math.PI;
+  const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+  return {d:"M"+x0.toFixed(1)+" "+y0.toFixed(1)+" A"+r+" "+r+" 0 "+(span>720?1:0)+
+    " 1 "+x1.toFixed(1)+" "+y1.toFixed(1), mid:(a0+a1)/2};
+}
+function renderSessions(){
+  const now=new Date(), cx=260, cy=260;
+  const states=MARKETS.map(m=>({m:m,st:marketState(m,now)}));
+  let svg='<svg viewBox="0 0 520 520" role="img" aria-label="Market sessions clock">';
+  svg+='<circle cx="'+cx+'" cy="'+cy+'" r="252" fill="none" stroke="var(--border)"/>';
+  for(let h=0;h<24;h++){
+    const a=(h/24)*2*Math.PI-Math.PI/2;
+    const x=cx+238*Math.cos(a), y=cy+238*Math.sin(a);
+    svg+='<text x="'+x.toFixed(1)+'" y="'+(y+3).toFixed(1)+
+      '" font-size="10" text-anchor="middle" fill="var(--muted)">'+pad(h)+"</text>";
+  }
+  states.forEach(({m,st},i)=>{
+    const r=222-i*11;
+    svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--border)" stroke-width="1" opacity=".5"/>';
+    if(!st.session) return;
+    const s=st.session;
+    const arc=arcPath(cx,cy,r,inTzMinutes(s.start),inTzMinutes(s.end));
+    const color=st.status==="open"?"#ef7d1a":"#8a9aa3";
+    svg+='<path d="'+arc.d+'" fill="none" stroke="'+color+'" stroke-width="'+
+      (m.city===selectedMarket?10:8)+'" stroke-linecap="round" opacity="'+
+      (st.status==="open"?"1":".75")+'"/>';
+    if(m.city===selectedMarket)
+      svg+='<path d="'+arc.d+'" fill="none" stroke="var(--accent)" stroke-width="12" opacity=".35" stroke-linecap="round"/>';
+    if(s.lunchStart){
+      const la=arcPath(cx,cy,r,inTzMinutes(s.lunchStart),inTzMinutes(s.lunchEnd));
+      svg+='<path d="'+la.d+'" fill="none" stroke="#f5c542" stroke-width="8"/>';
+    }
+    /* city label tangent at arc midpoint */
+    const lx=cx+r*Math.cos(arc.mid), ly=cy+r*Math.sin(arc.mid);
+    let deg=arc.mid*180/Math.PI+90;
+    if(deg>90&&deg<270) deg+=180;
+    svg+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="8.5" font-weight="700" '+
+      'text-anchor="middle" dominant-baseline="middle" fill="'+
+      (st.status==="open"?"#fff":"var(--muted)")+'" transform="rotate('+deg.toFixed(1)+" "+
+      lx.toFixed(1)+" "+ly.toFixed(1)+')">'+escapeHtml(m.city)+"</text>";
+  });
+  const p=parts(now,TZ), mins=p.H*60+p.Min+p.S/60;
+  const ha=(mins/1440)*2*Math.PI-Math.PI/2, ma=((p.Min+p.S/60)/60)*2*Math.PI-Math.PI/2;
+  svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+150*Math.cos(ha)).toFixed(1)+'" y2="'+
+    (cy+150*Math.sin(ha)).toFixed(1)+'" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>';
+  svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+52*Math.cos(ma)).toFixed(1)+'" y2="'+
+    (cy+52*Math.sin(ma)).toFixed(1)+'" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>';
+  svg+='<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="var(--text)"/></svg>';
+  document.getElementById("clock").innerHTML=svg;
+  document.getElementById("digital").textContent=
+    fmtDate(now,TZ)+" · "+fmtTime(now,TZ)+" "+TZ.replace(/_/g," ");
+  const open=states.filter(x=>x.st.status==="open").map(x=>x.m.city);
+  document.getElementById("openLine").innerHTML=open.length
+    ? "<strong>Open now:</strong> "+open.map(escapeHtml).join(", ")
+    : "<strong>Open now:</strong> none";
+  const rank={open:0,lunch:1,closed:2};
+  const sorted=states.slice().sort((a,b)=>
+    rank[a.st.status]-rank[b.st.status] ||
+    ((a.st.until||0)-(b.st.until||0)));
+  document.getElementById("marketList").innerHTML=sorted.map(({m,st})=>{
+    const s=st.session;
+    const sess=s?fmtTime(s.start,TZ)+"–"+fmtTime(s.end,TZ):"—";
+    const local=fmtTime(now,m.tz)+" local";
+    let cd="";
+    if(st.until){ const diff=Math.max(0,Math.round((st.until-now)/60000));
+      cd=st.label+" in "+(diff>=60?Math.floor(diff/60)+"h "+pad(diff%60)+"m":diff+"m")+
+        " ("+fmtDate(st.until,TZ)+" "+fmtTime(st.until,TZ)+")"; }
+    return '<button class="mkt'+(m.city===selectedMarket?" sel":"")+'" data-city="'+
+      escapeHtml(m.city)+'"><span><strong>'+escapeHtml(m.city)+"</strong> "+
+      '<span class="muted">'+escapeHtml(m.ex)+'</span><br><span class="st '+st.status+'">'+
+      st.status.toUpperCase()+'</span> <span class="muted">'+cd+'</span></span>'+
+      '<span class="meta">'+sess+"<br>"+local+"</span></button>";
+  }).join("");
+  document.querySelectorAll(".mkt").forEach(el=>el.addEventListener("click",()=>{
+    selectedMarket=el.dataset.city; renderSessions(); }));
+}
+
+/* ---------- shell: time zone picker, tabs, clock tick ---------- */
+const tzSelect=document.getElementById("tz");
+tzSelect.innerHTML=allZones().map(z=>'<option value="'+z+'"'+
+  (z===TZ?" selected":"")+">"+z.replace(/_/g," ")+"</option>").join("");
+function renderNow(){
+  const now=new Date();
+  document.getElementById("nowline").textContent=
+    "Now in "+TZ.replace(/_/g," ")+": "+fmtDate(now,TZ)+" · "+fmtTime(now,TZ);
+}
+tzSelect.addEventListener("change",()=>{
+  TZ=tzSelect.value; monthCursor=null; weekDay=null;
+  renderNow(); renderMonth(); renderWeek(); renderSessions();
+});
+["month","week","sessions"].forEach(name=>{
+  document.getElementById("tab-"+name).addEventListener("click",()=>{
+    ["month","week","sessions"].forEach(n=>{
+      document.getElementById("tab-"+n).classList.toggle("active",n===name);
+      document.getElementById("panel-"+n).classList.toggle("active",n===name);
+    });
+    if(name==="sessions") renderSessions();
+    if(name==="week") renderWeek();
+  });
+});
+renderNow(); renderMonth(); renderWeek(); renderSessions();
+setInterval(()=>{ renderNow(); renderSessions(); },30000);
+</script>
+</body>
+</html>
