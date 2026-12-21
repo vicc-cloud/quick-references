@@ -384,10 +384,6 @@ function renderWeek(){
   const nowP=parts(new Date(),TZ), todayK=key(nowP.y,nowP.m,nowP.d);
   if(!weekDay || !days.some(d=>key(d.y,d.m,d.d)===weekDay)){
     weekDay=todayK;
-    if(!evs.some(e=>evDayKey(e)===weekDay)){
-      const nxt=evs.find(e=>new Date(e.date)>new Date());
-      if(nxt) weekDay=evDayKey(nxt);
-    }
   }
   const upcoming=evs.filter(e=>new Date(e.date)>new Date())
     .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
