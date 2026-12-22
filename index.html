@@ -738,7 +738,7 @@ function renderMonth(){
   const selMarkers=new Set();
   if(selectedDay){
     const sExp=expiryTag(selectedDay);
-    if(sExp==="EXP·TW"){ selMarkers.add("tw"); selMarkers.add("exp"); }
+    if(sExp==="EXP·TW"){ selMarkers.add("tw"); selMarkers.add("exp"); selMarkers.add("wexp"); }
     else if(sExp==="EXP") selMarkers.add("exp");
     else if(sExp==="WEXP") selMarkers.add("wexp");
     if(FOMC.has(selectedDay)) selMarkers.add("fomc");
@@ -779,7 +779,7 @@ function renderMonth(){
   const grid=document.getElementById("monthGrid");
   grid.innerHTML=html;
   grid.querySelectorAll(".day").forEach(el=>el.addEventListener("click",()=>{
-    selectedDay=el.dataset.k; renderMonth(); }));
+    selectedDay=selectedDay===el.dataset.k?null:el.dataset.k; renderMonth(); }));
 }
 document.getElementById("prevMonth").addEventListener("click",()=>{
   monthCursor=monthCursor.m===1?{y:monthCursor.y-1,m:12}:{y:monthCursor.y,m:monthCursor.m-1};
@@ -787,6 +787,14 @@ document.getElementById("prevMonth").addEventListener("click",()=>{
 document.getElementById("nextMonth").addEventListener("click",()=>{
   monthCursor=monthCursor.m===12?{y:monthCursor.y+1,m:1}:{y:monthCursor.y,m:monthCursor.m+1};
   renderMonth(); });
+/* Clicking anywhere outside the calendar grid and legend clears the
+   selected day (and its legend highlight). Month navigation and the
+   time-zone controls are exempt so using them keeps the selection. */
+document.addEventListener("click",e=>{
+  if(!selectedDay || !(e.target instanceof Element)) return;
+  if(e.target.closest("#monthGrid,#monthLegend,#prevMonth,#nextMonth,.sidebar-foot,#tzModal")) return;
+  selectedDay=null; renderMonth();
+});
 
 /* ---------- This week tab (Forex Factory feed) ---------- */
 let ffEvents=null, ffError=false, weekDay=null;
