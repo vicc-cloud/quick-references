@@ -790,7 +790,8 @@ function renderMonth(){
   }
   const grid=document.getElementById("monthGrid");
   grid.innerHTML=html;
-  grid.onclick=e=>{ const el=e.target.closest(".day"); if(!el) return;
+  grid.onclick=e=>{ e.stopPropagation();
+    const el=e.target.closest(".day"); if(!el) return;
     selectedDay=selectedDay===el.dataset.k?null:el.dataset.k; renderMonth(); };
 }
 document.getElementById("prevMonth").addEventListener("click",()=>{
