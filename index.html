@@ -96,10 +96,10 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sw.fomc,.sw.cpi{background:var(--red)}.sw.hol{background:var(--slate)}
 .sw.early{background:transparent;border:2px solid #a1a1aa;border-radius:50%}
 .sw.tw{background:#0f766e;border:2px solid var(--amber);border-radius:50%}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .dow{text-align:center;font-size:11px;font-weight:600;color:var(--muted);
   padding:2px 0 6px;text-transform:uppercase;letter-spacing:.07em}
-.day{min-height:88px;border:1px solid var(--border);border-radius:8px;padding:7px 8px;
+.day{min-height:88px;min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:8px;padding:7px 8px;
   background:var(--surface);cursor:pointer;position:relative;transition:background .1s,border-color .1s}
 .day:hover{background:var(--surface2);border-color:var(--muted)}
 .day.out{opacity:.38;background:var(--surface2)}
@@ -133,7 +133,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .seg button:hover{color:var(--text)}
 .seg button.active{background:var(--surface);color:var(--text);font-weight:600;
   border-color:var(--border);box-shadow:var(--shadow)}
-.weekrow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:6px}
+.weekrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .wday{border:1px solid var(--border);border-radius:10px;background:var(--surface);
   padding:12px 6px 10px;text-align:center;cursor:pointer;color:var(--text);box-shadow:var(--shadow);
   transition:background .1s,border-color .1s}
