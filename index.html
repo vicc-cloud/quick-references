@@ -964,7 +964,7 @@ function renderWeek(){
     return '<div class="ev-item"><button type="button" class="ev" data-ev="'+
       escapeHtml(evKey(e))+'" aria-expanded="'+open+'"><span class="time">'+
       fmtTime(new Date(e.date),TZ)+
-      '</span><span class="dot '+escapeHtml(e.impact)+'"></span><span class="cur">'+
+      '</span><span class="cur">'+
       escapeHtml(e.country)+'</span><span class="ev-title">'+escapeHtml(e.title)+
       (meta?'<div class="meta">'+escapeHtml(meta)+"</div>":"")+"</span>"+
       '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" '+
