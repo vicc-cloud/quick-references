@@ -113,7 +113,12 @@ body:has(#panel-week.active) .view-title-month{display:none}
   box-shadow:var(--shadow);display:grid;place-items:center}
 .navbtn:hover{background:var(--hover)}
 .legend{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend span{display:inline-flex;align-items:center;gap:8px;
+  padding:2px 7px;margin:-2px -7px;border-radius:6px;
+  transition:opacity .25s ease,background .25s ease,color .25s ease}
+.legend.has-sel span{opacity:.45}
+.legend.has-sel span.match{opacity:1;background:var(--accent-soft);
+  color:var(--text);font-weight:600}
 /* Legend swatches: 10x10, radius 4, matching cell fills/rings. */
 .sw{width:10px;height:10px;border-radius:4px;display:inline-block;flex:none;
   background:var(--cell-surface);box-shadow:inset 0 0 0 1px var(--cell-border)}
@@ -689,22 +694,41 @@ function etTimeInTz(k,H,Min){ const p=parseKey(k);
 }
 
 /* ---------- Month tab ---------- */
-let monthCursor=null, selectedDay=null;
+let monthCursor=null, selectedDay=null, lastLegendHtml=null;
 function renderMonth(){
   const nowP=parts(new Date(),TZ);
   if(!monthCursor) monthCursor={y:nowP.y,m:nowP.m};
   const {y,m}=monthCursor;
   document.getElementById("monthTitle").textContent =
     dtf("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,1)));
-  document.getElementById("monthLegend").innerHTML =
-    '<span><i class="sw tw"></i>Triple witching</span>'+
-    '<span><i class="sw fomc"></i>FOMC '+etTimeInTz(key(y,m,15),14,0)+'</span>'+
-    '<span><i class="sw cpi"></i>CPI '+etTimeInTz(key(y,m,15),8,30)+'</span>'+
-    '<span><i class="sw exp"></i>Monthly expiry</span>'+
-    '<span><i class="sw wexp"></i>Weekly expiry (holiday shift)</span>'+
-    '<span><i class="sw hol"></i>US holiday</span>'+
-    '<span><i class="sw early"></i>Early close '+etTimeInTz(key(y,m,15),13,0)+'</span>'+
-    '<span><i class="sw today"></i>Today</span>';
+  const legendEl=document.getElementById("monthLegend");
+  const legendHtml=
+    '<span data-marker="tw"><i class="sw tw"></i>Triple witching</span>'+
+    '<span data-marker="fomc"><i class="sw fomc"></i>FOMC '+etTimeInTz(key(y,m,15),14,0)+'</span>'+
+    '<span data-marker="cpi"><i class="sw cpi"></i>CPI '+etTimeInTz(key(y,m,15),8,30)+'</span>'+
+    '<span data-marker="exp"><i class="sw exp"></i>Monthly expiry</span>'+
+    '<span data-marker="wexp"><i class="sw wexp"></i>Weekly expiry (holiday shift)</span>'+
+    '<span data-marker="hol"><i class="sw hol"></i>US holiday</span>'+
+    '<span data-marker="early"><i class="sw early"></i>Early close '+etTimeInTz(key(y,m,15),13,0)+'</span>'+
+    '<span data-marker="today"><i class="sw today"></i>Today</span>';
+  if(lastLegendHtml!==legendHtml){ legendEl.innerHTML=legendHtml; lastLegendHtml=legendHtml; }
+  /* Highlight legend entries matching the selected day's markers;
+     a day with no markers (or no selection) leaves the legend normal. */
+  const selMarkers=new Set();
+  if(selectedDay){
+    const sExp=expiryTag(selectedDay);
+    if(sExp==="EXP·TW"){ selMarkers.add("tw"); selMarkers.add("exp"); }
+    else if(sExp==="EXP") selMarkers.add("exp");
+    else if(sExp==="WEXP") selMarkers.add("wexp");
+    if(FOMC.has(selectedDay)) selMarkers.add("fomc");
+    if(CPI.has(selectedDay)) selMarkers.add("cpi");
+    if(holidayName(selectedDay)) selMarkers.add("hol");
+    if(isEarlyClose(selectedDay)) selMarkers.add("early");
+    if(selectedDay===key(nowP.y,nowP.m,nowP.d)) selMarkers.add("today");
+  }
+  legendEl.classList.toggle("has-sel",selMarkers.size>0);
+  legendEl.querySelectorAll("[data-marker]").forEach(el=>
+    el.classList.toggle("match",selMarkers.has(el.dataset.marker)));
   const firstDow=(dowOf(y,m,1)+6)%7; /* Mon=0 */
   const start=addDays(y,m,1,-firstDow);
   const todayK=key(nowP.y,nowP.m,nowP.d);
