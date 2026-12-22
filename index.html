@@ -211,7 +211,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 
 /* ---- This week ---- */
 .week-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;
-  flex-wrap:wrap;margin-bottom:16px}
+  flex-wrap:wrap;margin-bottom:8px}
 .nextup{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
   border-radius:10px;padding:10px 14px;font-size:13.5px;flex:1;min-width:300px}
 .filters{display:flex;flex-wrap:wrap;gap:10px}
@@ -223,7 +223,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .seg button:hover{color:var(--text)}
 .seg button.active{background:var(--surface);color:var(--text);font-weight:600;
   border-color:var(--border);box-shadow:var(--shadow)}
-.weekrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.weekrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:16px}
 /* Week day squares: same system as month cells — fixed border,
    today in ring slot 1, selected = outside outline + tint overlay. */
 .wday{border:1px solid var(--border);border-radius:10px;background:var(--surface);
@@ -424,12 +424,12 @@ a:hover{text-decoration:underline}
   .legend span{gap:6px}
 
   /* This week */
-  .week-toolbar{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:12px}
+  .week-toolbar{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:8px}
   .nextup{min-width:0;width:100%;padding:10px 12px;font-size:13px}
   .filters{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
   .seg{display:flex;width:100%}
   .seg button{flex:1;height:40px;padding:0 8px;font-size:13px}
-  .weekrow{gap:4px;margin-bottom:4px}
+  .weekrow{gap:4px;margin-bottom:12px}
   .wday{min-width:0;min-height:64px;padding:8px 2px 7px;border-radius:8px}
   .wday .wd{font-size:10px;letter-spacing:.04em}
   .wday .dn{font-size:18px}
@@ -587,6 +587,7 @@ a:hover{text-decoration:underline}
       <section class="panel" id="panel-week">
         <h2 class="section-head">This week</h2>
         <div class="card">
+          <div class="weekrow" id="weekRow"></div>
           <div class="week-toolbar">
             <div class="nextup" id="nextUp">Loading Forex Factory week…</div>
             <div class="filters">
@@ -600,7 +601,6 @@ a:hover{text-decoration:underline}
               </div>
             </div>
           </div>
-          <div class="weekrow" id="weekRow"></div>
           <div id="weekEvents"></div>
           <p class="muted source">Source: Forex Factory weekly feed. Full calendar:
             <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">forexfactory.com/calendar</a></p>
