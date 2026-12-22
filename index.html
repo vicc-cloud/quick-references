@@ -21,7 +21,6 @@
   --cell-hol-text:oklch(37.2% .044 257.287);
   --cell-macro-bg:oklch(93.6% .032 17.717); --cell-macro-ring:oklch(88.5% .062 18.334);
   --cell-macro-legend-ring:oklch(80.8% .114 19.571);
-  --cell-macro-tag:oklch(50.5% .213 27.518);
   --cell-am-bg:oklch(93.2% .032 255.585); --cell-am-ring:oklch(80.9% .105 251.813);
   --cell-am-text:oklch(37.9% .146 265.522);
   --cell-qexp-bg:oklch(96.2% .059 95.617); --cell-qexp-ring:oklch(87.9% .169 91.605);
@@ -39,7 +38,6 @@
     --cell-hol-text:oklch(92.9% .013 255.508);
     --cell-macro-bg:oklch(25.8% .092 26.042);--cell-macro-ring:oklch(39.6% .141 25.723);
     --cell-macro-legend-ring:oklch(44.4% .177 26.899);
-    --cell-macro-tag:oklch(80.8% .114 19.571);
     --cell-am-bg:oklch(28.2% .091 267.935);--cell-am-ring:oklch(42.4% .199 265.638);
     --cell-am-text:oklch(93.2% .032 255.585);
     --cell-qexp-bg:oklch(27.9% .077 45.635);--cell-qexp-ring:oklch(47.3% .137 46.201);
@@ -171,17 +169,10 @@ body:has(#panel-week.active) .view-title-month{display:none}
   color:var(--cell-am-text);font-weight:600}
 .day.fill-qexp{background:var(--cell-qexp-bg);--cell-ring:var(--cell-qexp-ring);
   color:var(--cell-qexp-text);font-weight:600}
-/* Tags: plain text, no background/border/padding. */
-.tags{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1}
-.tags:empty{display:none}
-.tag{font-size:8px;font-weight:700;line-height:1;white-space:nowrap;color:inherit}
-.tag.fomc,.tag.cpi{color:var(--cell-macro-tag)}
-.day.fill-expiry .tag.fomc,.day.fill-expiry .tag.cpi{color:inherit}
 @media (min-width:1024px){
   .grid{gap:6px}
   .day{aspect-ratio:auto;height:64px;gap:2px}
   .day .num{font-size:14px}
-  .tag{font-size:10px}
 }
 .muted{color:var(--muted);font-size:12.5px}
 
@@ -396,7 +387,6 @@ a:hover{text-decoration:underline}
   .grid{gap:4px}
   .dow{font-size:10px;padding:0 0 5px;letter-spacing:.05em}
   .day .num{font-size:12px}
-  .tag{font-size:8px}
   .legend{flex-direction:row;flex-wrap:wrap;gap:8px 14px;font-size:12.5px}
   .legend span{gap:6px}
 
@@ -785,16 +775,11 @@ function renderMonth(){
       :isAm?"fill-am":hol?"fill-holiday":isMacro?"fill-macro":"fill-default";
     const dim=k<todayK||dowOf(c.y,c.m,c.d)===0||dowOf(c.y,c.m,c.d)===6;
     const hasRings=(k===selectedDay&&k!==todayK)||k===todayK||macroRing;
-    let tags="";
-    if(exp) tags+='<span class="tag '+(exp==="AM"?"am":exp==="QEXP"?"qexp":"exp")+'">'+exp+"</span>";
-    if(FOMC.has(k)) tags+='<span class="tag fomc">FOMC</span>';
-    if(CPI.has(k)) tags+='<span class="tag cpi">CPI</span>';
-    if(hol) tags+='<span class="tag hol">HOL</span>';
     html+='<div class="day '+fill+(dim?" dim":"")+(hasRings?" has-rings":"")+
       (k===todayK?" today":"")+
       (macroRing?" macro-ring":"")+
       (k===selectedDay?" sel":"")+
-      '" data-k="'+k+'"><span class="num">'+c.d+'</span><div class="tags">'+tags+"</div></div>";
+      '" data-k="'+k+'"><span class="num">'+c.d+"</span></div>";
   }
   const grid=document.getElementById("monthGrid");
   grid.innerHTML=html;
