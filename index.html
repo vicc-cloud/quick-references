@@ -20,7 +20,7 @@
     --text:#fafafa;--muted:#a1a1aa;--border:#27272a;--input:#27272a;
     --accent:#2dd4bf;--accent-soft:rgba(45,212,191,.14);--red:#f87171;
     --orange:#fb923c;--yellow:#facc15;--slate:#94a3b8;
-    --hover:#18181b;--primary:#fafafa;--primary-fg:#18181b;--shadow:none;}
+    --hover:#18181b;--primary:#fafafa;--primary-fg:#18181b;--shadow:0 0 0 0 transparent;}
 }
 *{box-sizing:border-box}
 html{scrollbar-gutter:stable}
@@ -91,29 +91,46 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .navbtn:hover{background:var(--hover)}
 .legend{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:8px}
-.sw{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--border);flex:none}
+/* legend swatches: one shape/size/border for all; fill = type, border-color = ring marker */
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none;
+  border:2px solid transparent;background:var(--surface)}
 .sw.exp{background:#0f766e}.sw.wexp{background:rgba(15,118,110,.25)}
 .sw.fomc,.sw.cpi{background:var(--red)}.sw.hol{background:var(--slate)}
-.sw.early{background:transparent;border:2px solid #a1a1aa;border-radius:50%}
-.sw.tw{background:#0f766e;border:2px solid var(--amber);border-radius:50%}
+.sw.early{border-color:#a1a1aa}
+.sw.tw{background:#0f766e;border-color:var(--amber)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .dow{text-align:center;font-size:11px;font-weight:600;color:var(--muted);
   padding:2px 0 6px;text-transform:uppercase;letter-spacing:.07em}
+/* Day cells: ONE system for every cell (same model as Victor's Calendar space).
+   Border: 1px var(--border), identical on all cells, never changes.
+   Fill = day type (holiday slate, out-of-month muted). Tags = events.
+   Rings live in fixed slots and compose: slot 1 (0-2px) = today,
+   slot 2 (2-4px) = early close, outside outline = selected.
+   Hover/selected tint is an overlay layer, so it never replaces a fill. */
 .day{min-height:88px;min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:8px;padding:7px 8px;
-  background:var(--surface);cursor:pointer;position:relative;transition:background .1s,border-color .1s}
-.day:hover{background:var(--surface2);border-color:var(--muted)}
-.day.out{opacity:.38;background:var(--surface2)}
+  background:var(--surface);cursor:pointer;position:relative;transition:box-shadow .1s;
+  box-shadow:inset 0 0 0 2px var(--ring-today,transparent),
+             inset 0 0 0 4px var(--ring-early,transparent),
+             inset 0 0 0 999px var(--tint,transparent)}
+.day:hover{--tint:color-mix(in srgb,var(--text) 6%,transparent)}
+.day.out{background:var(--surface2)}
+.day.out .num{color:var(--muted)}
+.day.out .tag{opacity:.55}
 .day .num{font-size:13px;font-weight:600}
-.day.today{box-shadow:inset 0 0 0 2px var(--text)}
-.day.sel{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.day.today{--ring-today:var(--text)}
+.day.earlyclose{--ring-early:#a1a1aa}
+.day.sel{outline:2px solid var(--accent);outline-offset:1px;--tint:var(--accent-soft)}
+.day.sel:hover{--tint:color-mix(in srgb,var(--accent) 18%,transparent)}
 .day.holiday{background:color-mix(in srgb,var(--slate) 22%,var(--surface))}
-.day.earlyclose{box-shadow:inset 0 0 0 2px #a1a1aa}
-.day.today.earlyclose{box-shadow:inset 0 0 0 2px var(--text),inset 0 0 0 4px #a1a1aa}
+/* Tags: identical box on every tag; fill = event type,
+   2px border slot on all tags, amber only on triple witching. */
 .tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
-.tag{font-size:10px;font-weight:700;letter-spacing:.02em;padding:1px 5px;border-radius:5px;color:#fff}
+.tag{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:5px;
+  border:2px solid transparent;font-size:10px;font-weight:700;letter-spacing:.02em;
+  line-height:1;color:#fff;white-space:nowrap}
 .tag.exp{background:#0f766e}.tag.wexp{background:rgba(15,118,110,.18);color:var(--accent)}
 .tag.fomc,.tag.cpi{background:var(--red)}.tag.hol{background:var(--slate)}
-.tag.tw{box-shadow:0 0 0 2px var(--amber)}
+.tag.tw{border-color:var(--amber)}
 .detail{font-size:13.5px}
 .detail h3{margin:0 0 8px;font-size:14px;font-weight:600}
 .detail ul{margin:0;padding-left:18px}.detail li{margin:4px 0}
@@ -134,14 +151,21 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .seg button.active{background:var(--surface);color:var(--text);font-weight:600;
   border-color:var(--border);box-shadow:var(--shadow)}
 .weekrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:6px}
+/* Week day squares: same system as month cells — fixed border,
+   today in ring slot 1, selected = outside outline + tint overlay. */
 .wday{border:1px solid var(--border);border-radius:10px;background:var(--surface);
-  padding:12px 6px 10px;text-align:center;cursor:pointer;color:var(--text);box-shadow:var(--shadow);
-  transition:background .1s,border-color .1s}
-.wday:hover{background:var(--surface2);border-color:var(--muted)}
+  padding:12px 6px 10px;text-align:center;cursor:pointer;color:var(--text);
+  transition:box-shadow .1s;
+  box-shadow:inset 0 0 0 2px var(--ring-today,transparent),
+             inset 0 0 0 999px var(--tint,transparent),var(--shadow)}
+.wday:hover{--tint:color-mix(in srgb,var(--text) 6%,transparent)}
 .wday .wd{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
 .wday .dn{font-size:22px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
-.wday.past{opacity:.45}.wday.today{box-shadow:inset 0 0 0 2px var(--text)}
-.wday.sel{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.wday.past .dn{color:var(--muted)}
+.wday.past .counts{opacity:.55}
+.wday.today{--ring-today:var(--text)}
+.wday.sel{outline:2px solid var(--accent);outline-offset:1px;--tint:var(--accent-soft)}
+.wday.sel:hover{--tint:color-mix(in srgb,var(--accent) 18%,transparent)}
 .counts{font-size:11.5px;font-weight:700;min-height:16px}
 .counts .r{color:var(--red)}.counts .o{color:var(--orange)}.counts .y{color:var(--yellow)}
 #weekEvents{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;margin-top:8px}
@@ -205,7 +229,7 @@ a:hover{text-decoration:underline}
   .month-side{position:static}
   .day{min-height:62px;padding:5px 4px}
   .grid{gap:4px}
-  .tag{font-size:8.5px;padding:1px 3px;letter-spacing:0}
+  .tag{font-size:8.5px;height:14px;padding:0 3px;letter-spacing:0}
   .tags{gap:2px}
   #weekEvents{grid-template-columns:1fr}
   .week-toolbar{flex-direction:column;align-items:stretch}
