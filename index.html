@@ -440,10 +440,10 @@ a:hover{text-decoration:underline}
 @media (max-width:860px){
   html{scrollbar-gutter:stable}
   .sidebar{min-height:108px}
-  .app{grid-template-columns:minmax(0,1fr);min-height:100dvh}
+  .app{display:block;min-height:100dvh}
 
   /* Compact app bar: brand + time zone on one row, segmented nav below. */
-  .sidebar{position:sticky;top:0;z-index:20;height:auto;border-right:none;
+  .sidebar{position:sticky;top:0;z-index:20;background:var(--sidebar);height:auto;border-right:none;
     border-bottom:1px solid var(--border);padding:10px 12px;
     display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,42%);
     grid-template-areas:"brand foot" "nav nav";align-items:center;gap:10px 12px}
@@ -699,7 +699,7 @@ a:hover{text-decoration:underline}
         <h2 class="section-head">Sessions</h2>
         <div class="card" id="sessionsCard"></div>
       </section>
-    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.43</p></main>
+    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.44</p></main>
   </div>
 </div>
 
