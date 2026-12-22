@@ -606,7 +606,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.25.58</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.26.0</p>
       </div>
     </div>
 
@@ -1294,6 +1294,13 @@ function renderSessions(){
         const pct=(m/1440*100).toFixed(2);
         tick='<span class="sess-tick" title="NYSE open '+fmtTime(openUtc,TZ)+'" style="left:'+pct+'%"></span>'+
           '<span class="sess-tick-label" style="left:'+pct+'%">NYSE '+fmtTime(openUtc,TZ)+"</span>";
+      }
+      const phUtc=zonedToUtc(lp.y,lp.m,lp.d,15,0,"America/New_York");
+      const pm=toMins(phUtc);
+      if(pm>=0&&pm<=1380){
+        const pp=(pm/1440*100).toFixed(2);
+        tick+='<span class="sess-tick" title="Power Hour '+fmtTime(phUtc,TZ)+'" style="left:'+pp+'%"></span>'+
+          '<span class="sess-tick-label" style="left:'+(pm/1440*100+60/1440*50).toFixed(2)+'%">Power Hour</span>';
       }
     }
     const ivsToday=sessIntervals(sess,dayStart,dayEnd);
