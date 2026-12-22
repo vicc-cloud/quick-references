@@ -141,6 +141,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
     var(--border) 0 1px,transparent 1px 12.5%);
   box-shadow:inset 0 0 0 1px var(--border)}
 .sess-bar{position:absolute;top:4px;bottom:4px;border-radius:4px;min-width:3px}
+.sess-bar-glow{position:absolute;top:4px;bottom:4px;border-radius:4px;z-index:1}
 .sess-tick{position:absolute;top:1px;bottom:1px;width:2px;margin-left:-1px;background:var(--text);border-radius:1px;z-index:2}
 .sess-tick-label{position:absolute;top:100%;margin-top:1px;transform:translateX(-50%);font-size:9.5px;color:var(--muted);white-space:nowrap}
 .sess-nowline{position:absolute;top:18px;bottom:0;width:2px;margin-left:-1px;
@@ -1266,10 +1267,19 @@ function renderSessions(){
       if(m1<=m0) return "";
       const left=(m0/1440*100).toFixed(2), width=((m1-m0)/1440*100).toFixed(2);
       const op=0.45;
+      let glow="";
+      if(st.status==="open" && now>=iv.a && now<iv.b){
+        const g0=Math.max(m0,toMins(now));
+        if(m1>g0){
+          glow='<span class="sess-bar-glow" style="left:'+(g0/1440*100).toFixed(2)+
+            "%;width:"+((m1-g0)/1440*100).toFixed(2)+"%;background:"+sess.color+
+            ";opacity:.85;box-shadow:0 0 10px 1px "+sess.color+'"></span>';
+        }
+      }
       return '<span class="sess-bar" title="'+escapeHtml(sess.name)+" "+
         fmtTime(iv.a,TZ)+"\u2013"+fmtTime(iv.b,TZ)+
         '" style="left:'+left+"%;width:"+width+"%;background:"+sess.color+
-        ";opacity:"+op+'"></span>';
+        ";opacity:"+op+'"></span>'+glow;
     }).join("");
     let tick="";
     if(sess.name==="New York"){
