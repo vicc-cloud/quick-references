@@ -818,7 +818,7 @@ function renderMonth(){
   if(selectedDay){
     const sExp=expiryTag(selectedDay);
     if(isTripleWitching(selectedDay)) explanations.push(["triple","Triple witching",
-      "Triple witching \u2014 stock options, index options and index futures expire together (quarterly)."]);
+      "Stock options, index options and index futures expire together (quarterly). Impact on indices: volume spikes, pinning near large strikes, choppy reversals and extra volatility, plus index rebalancing flows the same day."]);
     if(sExp==="EXP") explanations.push(["exp","Monthly expiry",
       "Monthly equity, index, and cash-settled currency options expiration date. "+
       "Monthly expiring equity and P.M.-settled index options cease trading; "+
