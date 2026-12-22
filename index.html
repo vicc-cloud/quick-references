@@ -250,6 +250,16 @@ a:hover{text-decoration:underline}
 
 
 /* ---- FedWatch ---- */
+.fw-countdown{margin:0 0 20px;padding-bottom:18px;border-bottom:1px solid var(--border);
+  text-align:center}
+.fw-countdown p{margin:0 0 12px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.fw-count-boxes{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.fw-count-box{min-width:78px;padding:12px 10px 10px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.fw-count-num{font-size:30px;font-weight:700;line-height:1;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.fw-count-label{display:block;margin-top:7px;font-size:11px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .fw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .fw-head h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
 .fw-head .fw-sub{color:var(--muted);font-size:13px;margin:2px 0 0}
@@ -308,6 +318,9 @@ a:hover{text-decoration:underline}
 .fw-fill{height:100%;border-radius:999px;background:var(--accent)}
 .fw-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
 @media (max-width:860px){
+  .fw-count-box{min-width:64px;padding:10px 8px 8px}
+  .fw-count-num{font-size:24px}
+  .fw-count-boxes{gap:8px}
   .fw-chart{height:220px}
   .fw-row{grid-template-columns:92px 76px 1fr 56px;gap:8px}
   .tabs button svg{display:none}
@@ -854,9 +867,8 @@ function renderWeek(){
   if(!ffEvents){ next.textContent="Loading Forex Factory week…"; return; }
   const evs=filteredEvents(), days=weekDays();
   const nowP=parts(new Date(),TZ), todayK=key(nowP.y,nowP.m,nowP.d);
-  if(!weekDay || !days.some(d=>key(d.y,d.m,d.d)===weekDay)){
-    weekDay=todayK;
-  }
+  /* No day selected by default; only clear a stale selection. */
+  if(weekDay && !days.some(d=>key(d.y,d.m,d.d)===weekDay)) weekDay=null;
   const upcoming=evs.filter(e=>new Date(e.date)>new Date())
     .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
   next.innerHTML=upcoming
@@ -874,7 +886,9 @@ function renderWeek(){
       '</div><div class="dn">'+d.d+'</div><div class="counts">'+(counts||"·")+"</div></button>";
   }).join("");
   row.querySelectorAll(".wday").forEach(el=>el.addEventListener("click",()=>{
-    weekDay=el.dataset.k; expandedEv=null; renderWeek(); }));
+    weekDay=weekDay===el.dataset.k?null:el.dataset.k;
+    expandedEv=null; renderWeek(); }));
+  if(!weekDay){ box.innerHTML='<p class="muted">Select a day</p>'; return; }
   const dayEvs=evs.filter(e=>evDayKey(e)===weekDay)
     .sort((a,b)=>new Date(a.date)-new Date(b.date));
   box.innerHTML=dayEvs.length ? dayEvs.map(e=>{
@@ -939,6 +953,26 @@ const FEDWATCH = {asOf:"21 Dec 2026", current:"400-425",
     {date:"17 Mar 2027",range:"450-475",prob:62.6},
     {date:"28 Apr 2027",range:"450-475",prob:52.6},
     {date:"9 Jun 2027",range:"450-475",prob:40.6}]};
+/* Countdown target: FEDWATCH.next.date at 14:00 ET (decision time),
+   converted via zonedToUtc so DST is handled for any meeting month. */
+const FW_MONTHS={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+function fomcTarget(){
+  const p=FEDWATCH.next.date.trim().split(/\s+/); /* "27 Jan 2027" */
+  return zonedToUtc(+p[2],FW_MONTHS[p[1]],+p[0],14,0,"America/New_York");
+}
+let fwCountdownTimer=null;
+function tickFwCountdown(){
+  const dEl=document.getElementById("fwCdDays");
+  if(!dEl) return;
+  let secs=Math.max(0,Math.floor((fomcTarget().getTime()-Date.now())/1000));
+  const days=Math.floor(secs/86400); secs%=86400;
+  const hrs=Math.floor(secs/3600); secs%=3600;
+  const min=Math.floor(secs/60), sec=secs%60;
+  dEl.textContent=pad(days);
+  document.getElementById("fwCdHrs").textContent=pad(hrs);
+  document.getElementById("fwCdMin").textContent=pad(min);
+  document.getElementById("fwCdSec").textContent=pad(sec);
+}
 function renderFedwatch(){
   const curLo=parseInt(FEDWATCH.current,10);
   let ease=0,noChange=0,hike=0;
@@ -971,7 +1005,13 @@ function renderFedwatch(){
     '<span class="fw-range">'+escapeHtml(m.range)+' bps</span>'+
     '<span class="fw-track"><span class="fw-fill" style="display:block;width:'+m.prob+'%"></span></span>'+
     '<span class="fw-prob">'+fmt(m.prob)+"</span></div>").join("");
+  const cdBox=(id,label)=>'<div class="fw-count-box"><div class="fw-count-num" id="'+id+
+    '">00</div><span class="fw-count-label">'+label+"</span></div>";
   document.getElementById("fedwatchCard").innerHTML=
+    '<div class="fw-countdown" role="timer" aria-label="Countdown to the next FOMC meeting">'+
+    "<p>The next FOMC meeting is in:</p>"+
+    '<div class="fw-count-boxes">'+cdBox("fwCdDays","Days")+cdBox("fwCdHrs","Hrs")+
+    cdBox("fwCdMin","Min")+cdBox("fwCdSec","Sec")+"</div></div>"+
     '<div class="fw-head"><div><h3>Next FOMC — '+escapeHtml(FEDWATCH.next.date)+"</h3>"+
     '<p class="fw-sub">Target rate probabilities (CME FedWatch)</p></div>'+
     '<div class="fw-current">Current target <strong>'+escapeHtml(FEDWATCH.current)+
@@ -989,6 +1029,8 @@ function renderFedwatch(){
     ' · Source: CME Group</span>'+
     '<a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool" '+
     'target="_blank" rel="noopener">CME FedWatch Tool ↗</a></p>';
+  tickFwCountdown();
+  if(!fwCountdownTimer) fwCountdownTimer=setInterval(tickFwCountdown,1000);
 }
 
 /* ---------- shell: time zone picker, tabs, tick ---------- */
@@ -1002,7 +1044,7 @@ function renderNow(){
     "Now in "+TZ.replace(/_/g," ")+": "+fmtDate(now,TZ)+" · "+fmtTime(now,TZ);
 }
 function setTimeZone(zone){
-  TZ=zone; tzSelect.value=zone; monthCursor=null; weekDay=null;
+  TZ=zone; tzSelect.value=zone; monthCursor=null; weekDay=null; expandedEv=null;
   try{ localStorage.setItem(TZ_STORAGE_KEY,zone); }catch(e){}
   renderNow(); renderMonth(); renderWeek();
 }
