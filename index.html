@@ -491,7 +491,12 @@ a:hover{text-decoration:underline}
 
   /* Sessions timeline; four segmented tabs need the room */
   .tabs button svg{display:none}
-  .sess-timeline{--sess-name:80px;--sess-status:86px}
+  .sess-timeline{--sess-name:72px;--sess-status:74px}
+  .sess-axis-row,.sess-tl-row{gap:8px}
+  .sess-nowline{left:calc(var(--sess-name) + 8px +
+    (100% - var(--sess-name) - var(--sess-status) - 16px) * var(--now-frac,0))}
+  .sess-name{white-space:normal}
+  .sess-hours{display:none}
   .sess-now-time{font-size:24px}
   .sess-open-now{font-size:12px}
   .sess-name{font-size:13px;gap:6px}
