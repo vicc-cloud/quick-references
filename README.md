@@ -1,8 +1,11 @@
-# Trader's Toolkit
+# Market Hub
+
+Everything you need in one place.
 
 A standalone, single-file web app (`index.html`, no build step, no dependencies)
 with the market events that matter for trading, in whatever time zone the
-visitor picks. On first visit a prompt asks for the time zone, the choice is saved on the visitor's device.
+visitor picks. On first visit a prompt asks for the time zone (default
+Europe/Stockholm); the choice is saved on the visitor's device.
 
 Live version (GitHub Pages): https://vicc-cloud.github.io/quick-references/
 
