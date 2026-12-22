@@ -914,7 +914,7 @@ function renderWeek(){
     return '<button class="wday'+(k<todayK?" past":"")+(k===todayK?" today":"")+
       (k===weekDay?" sel":"")+'" data-k="'+k+'"><div class="wd">'+
       ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][(dowOf(d.y,d.m,d.d)+6)%7]+
-      '</div><div class="dn">'+d.d+'</div><div class="counts">'+(counts||"·")+"</div></button>";
+      '</div><div class="dn">'+d.d+'</div><div class="counts">'+counts+"</div></button>";
   }).join("");
   row.querySelectorAll(".wday").forEach(el=>el.addEventListener("click",()=>{
     weekDay=weekDay===el.dataset.k?null:el.dataset.k;
