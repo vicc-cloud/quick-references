@@ -103,15 +103,14 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .card h3.sidehead{margin:0 0 12px;font-size:14px;font-weight:600;letter-spacing:-.01em}
 
 /* ---- Month ---- */
-.month-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
-.month-side{display:flex;flex-direction:column;gap:16px;position:sticky;top:74px}
+.month-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .monthhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .monthhead h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0}
 .navbtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--input);
   background:var(--surface);color:var(--text);font-size:16px;line-height:1;cursor:pointer;
   box-shadow:var(--shadow);display:grid;place-items:center}
 .navbtn:hover{background:var(--hover)}
-.legend{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:8px}
 /* Legend swatches: 10x10, radius 4, matching cell fills/rings. */
 .sw{width:10px;height:10px;border-radius:4px;display:inline-block;flex:none;
@@ -180,10 +179,6 @@ body:has(#panel-week.active) .view-title-month{display:none}
   .day .num{font-size:14px}
   .tag{font-size:10px}
 }
-.detail{font-size:13.5px}
-.detail h3{margin:0 0 8px;font-size:14px;font-weight:600}
-.detail ul{margin:0;padding-left:18px}.detail li{margin:4px 0}
-.detail p{margin:0}
 .muted{color:var(--muted);font-size:12.5px}
 
 /* ---- This week ---- */
@@ -295,7 +290,6 @@ a:hover{text-decoration:underline}
 
   /* Month */
   .month-layout{grid-template-columns:minmax(0,1fr);gap:12px}
-  .month-side{position:static;gap:12px}
   .monthhead{margin-bottom:10px}
   .monthhead h2{font-size:16px}
   .navbtn{width:40px;height:40px;flex:none}
@@ -368,13 +362,9 @@ a:hover{text-decoration:underline}
   .panel{display:block;scroll-margin-top:68px;min-width:0}
   .section-head{display:block;font-size:19px;font-weight:600;
     letter-spacing:-.01em;margin:0 0 14px}
-  /* Month column: calendar card, then day detail + legend below it
-     side by side (no 320px side rail inside the narrower column). */
+  /* Month column: calendar card, then legend card full width below it
+     with items wrapping in horizontal rows. */
   .month-layout{grid-template-columns:minmax(0,1fr);gap:16px}
-  .month-side{position:static;display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;
-    align-items:start}
-  .month-side>.card:last-child{order:-1}
   /* Week column is narrower: toolbar wraps, events single column. */
   .week-toolbar{flex-direction:column;align-items:stretch;gap:10px}
   .nextup{min-width:0;width:100%}
@@ -393,7 +383,6 @@ a:hover{text-decoration:underline}
   .wday{padding:8px 2px}
   .wday .dn{font-size:18px}
   .wday .wd{font-size:10px;letter-spacing:.03em}
-  .month-side{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -448,15 +437,9 @@ a:hover{text-decoration:underline}
             </div>
             <div class="grid" id="monthGrid"></div>
           </div>
-          <div class="month-side">
-            <div class="card">
-              <h3 class="sidehead">Day detail</h3>
-              <div class="detail" id="monthDetail"></div>
-            </div>
-            <div class="card">
-              <h3 class="sidehead">Legend</h3>
-              <div class="legend" id="monthLegend"></div>
-            </div>
+          <div class="card">
+            <h3 class="sidehead">Legend</h3>
+            <div class="legend" id="monthLegend"></div>
           </div>
         </div>
       </section>
@@ -676,25 +659,6 @@ function renderMonth(){
   grid.innerHTML=html;
   grid.querySelectorAll(".day").forEach(el=>el.addEventListener("click",()=>{
     selectedDay=el.dataset.k; renderMonth(); }));
-  renderMonthDetail();
-}
-function renderMonthDetail(){
-  const el=document.getElementById("monthDetail");
-  if(!selectedDay){ el.innerHTML='<p class="muted">Tap a day for details.</p>'; return; }
-  const p=parseKey(selectedDay), k=selectedDay, items=[];
-  const exp=expiryTag(k), hol=holidayName(k);
-  if(exp==="EXP") items.push("Monthly options expiry");
-  if(exp==="EXP·TW") items.push("Monthly options expiry — triple witching");
-  if(exp==="WEXP") items.push("Weekly options expiry (shifted from Friday holiday)");
-  if(FOMC.has(k)) items.push("FOMC decision "+etTimeInTz(k,14,0)+" ("+TZ+"), press conference 30 min later");
-  if(CPI.has(k)) items.push("CPI release "+etTimeInTz(k,8,30)+" ("+TZ+")");
-  if(hol) items.push("US market holiday — "+hol);
-  if(isEarlyClose(k)) items.push("Early close "+etTimeInTz(k,13,0)+" ("+TZ+")");
-  const title=dtf("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})
-    .format(new Date(Date.UTC(p.y,p.m-1,p.d)));
-  el.innerHTML="<h3>"+title+"</h3>"+(items.length
-    ? "<ul>"+items.map(i=>"<li>"+i+"</li>").join("")+"</ul>"
-    : '<p class="muted">Nothing scheduled.</p>');
 }
 document.getElementById("prevMonth").addEventListener("click",()=>{
   monthCursor=monthCursor.m===1?{y:monthCursor.y-1,m:12}:{y:monthCursor.y,m:monthCursor.m-1};
