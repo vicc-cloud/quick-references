@@ -25,7 +25,7 @@
   --cell-am-text:#082f49;
   --cell-qexp-bg:#facc15; --cell-qexp-ring:#facc15;
   --cell-qexp-text:#422006;
-  --oic-red:#dc2626; --oic-green:#16a34a;
+  --oic-red:#dc2626; --oic-green:#16a34a; --triple-amber:#f59e0b;
   --hol-gray:rgba(100,116,139,.45); --bank-gray:#64748b;
 }
 @media (prefers-color-scheme:dark){
@@ -44,7 +44,7 @@
     --cell-am-text:#082f49;
     --cell-qexp-bg:#facc15;--cell-qexp-ring:#facc15;
     --cell-qexp-text:#422006;
-    --oic-red:#f87171;--oic-green:#4ade80;
+    --oic-red:#f87171;--oic-green:#4ade80;--triple-amber:#fbbf24;
     --hol-gray:rgba(148,163,184,.45);--bank-gray:#94a3b8;}
 }
 *{box-sizing:border-box}
@@ -126,6 +126,8 @@ body:has(#panel-week.active) .view-title-month{display:none}
 /* Legend swatches: 10x10, radius 4, matching cell fills/rings. */
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none;position:relative;
   background:var(--cell-surface);box-shadow:inset 0 0 0 1px var(--cell-border)}
+.sw.triple{background:var(--cell-surface);
+  box-shadow:inset 0 0 0 1.5px var(--oic-red),inset 0 0 0 4px var(--triple-amber)}
 .sw.exp{background:var(--cell-surface);box-shadow:inset 0 0 0 1.5px var(--oic-red)}
 .sw.exp::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;
   border:1.5px solid var(--oic-green);transform:translate(-50%,-50%) rotate(45deg)}
@@ -194,6 +196,9 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .day.fill-out{background:var(--cell-surface);--cell-ring:var(--cell-border);opacity:.5}
 .day.fill-expiry{background:var(--cell-surface);--cell-ring:var(--cell-border);
   outline:2px solid var(--oic-red);outline-offset:-2px;font-weight:700}
+/* Triple witching: amber ring inset inside the red monthly border. */
+.day.triple::after{content:"";position:absolute;inset:3px;z-index:1;
+  border:2.5px solid var(--triple-amber);border-radius:4px;pointer-events:none}
 .day.fill-holiday{background:var(--cell-surface);--cell-ring:var(--cell-border);
   color:var(--cell-hol-text);font-weight:600}
 .day.fill-macro{background:var(--cell-macro-bg);--cell-ring:var(--cell-macro-ring);
@@ -756,6 +761,10 @@ function expiryTag(k){
   if(am.y===p.y&&am.m===p.m&&am.d===p.d) return "AM";
   return null;
 }
+/* Triple witching: monthly expiry in Mar/Jun/Sep/Dec, when stock
+   options, index options and index futures expire together. */
+function isTripleWitching(k){ const p=parseKey(k);
+  return expiryTag(k)==="EXP" && [3,6,9,12].includes(p.m); }
 function etTimeInTz(k,H,Min){ const p=parseKey(k);
   const utc=zonedToUtc(p.y,p.m,p.d,H,Min,"America/New_York");
   const here=parts(utc,TZ);
@@ -773,6 +782,7 @@ function renderMonth(){
     dtf("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,1)));
   const legendEl=document.getElementById("monthLegend");
   const legendHtml=
+    '<span data-marker="triple"><i class="sw triple"></i>Triple witching</span>'+
     '<span data-marker="exp"><i class="sw exp"></i>Monthly expiry</span>'+
     '<span data-marker="am"><i class="sw am"></i>A.M.-settled cease trading</span>'+
     '<span data-marker="qexp"><i class="sw qexp"></i>Quarterly expiration</span>'+
@@ -787,6 +797,7 @@ function renderMonth(){
   const selMarkers=new Set();
   if(selectedDay){
     const sExp=expiryTag(selectedDay);
+    if(isTripleWitching(selectedDay)) selMarkers.add("triple");
     if(sExp==="EXP") selMarkers.add("exp");
     else if(sExp==="QEXP") selMarkers.add("qexp");
     else if(sExp==="AM") selMarkers.add("am");
@@ -806,6 +817,8 @@ function renderMonth(){
   const explanations=[];
   if(selectedDay){
     const sExp=expiryTag(selectedDay);
+    if(isTripleWitching(selectedDay)) explanations.push(["triple","Triple witching",
+      "Triple witching \u2014 stock options, index options and index futures expire together (quarterly)."]);
     if(sExp==="EXP") explanations.push(["exp","Monthly expiry",
       "Monthly equity, index, and cash-settled currency options expiration date. "+
       "Monthly expiring equity and P.M.-settled index options cease trading; "+
@@ -847,6 +860,7 @@ function renderMonth(){
     const hol=holidayName(k), exp=expiryTag(k), bank=bankHolidayName(k);
     const isMacro=FOMC.has(k)||CPI.has(k);
     const isExpiry=exp==="EXP", isQexp=exp==="QEXP", isAm=exp==="AM";
+    const triple=c.m===m&&isTripleWitching(k);
     const macroRing=isMacro&&(isExpiry||isQexp||isAm||!!hol);
     const fill=c.m!==m?"fill-out":isExpiry?"fill-expiry":isQexp?"fill-qexp"
       :isAm?"fill-am":hol?"fill-holiday":isMacro?"fill-macro":"fill-default";
@@ -854,7 +868,7 @@ function renderMonth(){
     const hasRings=(k===selectedDay&&k!==todayK)||k===todayK||macroRing;
     html+='<div class="day '+fill+(dim?" dim":"")+(hasRings?" has-rings":"")+
       (k===todayK?" today":"")+
-      (macroRing?" macro-ring":"")+(bank&&c.m===m?" bank":"")+
+      (macroRing?" macro-ring":"")+(triple?" triple":"")+(bank&&c.m===m?" bank":"")+
       (k===selectedDay?" sel":"")+
       '" data-k="'+k+'"><span class="num">'+c.d+"</span></div>";
   }
