@@ -866,8 +866,10 @@ function renderWeek(){
   if(!ffEvents){ next.textContent="Loading Forex Factory week…"; return; }
   const evs=filteredEvents(), days=weekDays();
   const nowP=parts(new Date(),TZ), todayK=key(nowP.y,nowP.m,nowP.d);
-  /* No day selected by default; only clear a stale selection. */
+  /* No day highlighted by default, but today's events show below;
+     only clear a stale selection. */
   if(weekDay && !days.some(d=>key(d.y,d.m,d.d)===weekDay)) weekDay=null;
+  const shownDay=weekDay||todayK;
   const upcoming=evs.filter(e=>new Date(e.date)>new Date())
     .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
   next.innerHTML=upcoming
@@ -887,8 +889,7 @@ function renderWeek(){
   row.querySelectorAll(".wday").forEach(el=>el.addEventListener("click",()=>{
     weekDay=weekDay===el.dataset.k?null:el.dataset.k;
     expandedEv=null; renderWeek(); }));
-  if(!weekDay){ box.innerHTML='<p class="muted">Select a day</p>'; return; }
-  const dayEvs=evs.filter(e=>evDayKey(e)===weekDay)
+  const dayEvs=evs.filter(e=>evDayKey(e)===shownDay)
     .sort((a,b)=>new Date(a.date)-new Date(b.date));
   box.innerHTML=dayEvs.length ? dayEvs.map(e=>{
     const meta=[e.forecast?"Forecast "+e.forecast:"",e.previous?"Previous "+e.previous:""]
