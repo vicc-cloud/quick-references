@@ -355,20 +355,42 @@ a:hover{text-decoration:underline}
   .ev .cur{min-width:28px;font-size:11px}
 }
 
-/* Desktop: Month and This week stacked, both visible, no tab switching.
-   Sidebar items act as scroll anchors (see tab JS). Mobile (<=860px)
-   keeps the tab behavior above untouched. Visibility is CSS-only, so
-   resizing across the breakpoint needs no state fix-up: whichever panel
-   carries .active is the one mobile shows. */
+/* Desktop: Month left, This week right, side by side, both visible,
+   no tab switching. Calendar column capped ~640px so day cells stay
+   near-square instead of stretching; week takes the remaining width.
+   Mobile (<=860px) keeps the tab behavior above untouched. Visibility
+   is CSS-only, so resizing across the breakpoint needs no state
+   fix-up: whichever panel carries .active is the one mobile shows. */
 @media (min-width:861px){
   .sidebar nav{display:none}
-  .panel{display:block;scroll-margin-top:68px}
-  #panel-week{margin-top:30px}
+  .content{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);
+    gap:24px;align-items:start}
+  .panel{display:block;scroll-margin-top:68px;min-width:0}
   .section-head{display:block;font-size:19px;font-weight:600;
     letter-spacing:-.01em;margin:0 0 14px}
+  /* Month column: calendar card, then day detail + legend below it
+     side by side (no 320px side rail inside the narrower column). */
+  .month-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+  .month-side{position:static;display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;
+    align-items:start}
+  /* Week column is narrower: toolbar wraps, events single column. */
+  .nextup{min-width:0}
+  #weekEvents{grid-template-columns:minmax(0,1fr)}
   /* Section headings carry the context; topbar keeps only the subtitle. */
   .topbar h2{display:none}
   body:has(#panel-week.active) .view-title-week{display:none}
+}
+/* Narrower desktop: fluid split instead of fixed 640px, tighter week
+   day squares so both columns still fit beside the sidebar. */
+@media (min-width:861px) and (max-width:1199px){
+  .content{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;
+    padding:18px 16px 36px}
+  .weekrow{gap:4px}
+  .wday{padding:8px 2px}
+  .wday .dn{font-size:18px}
+  .wday .wd{font-size:10px;letter-spacing:.03em}
+  .month-side{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -812,7 +834,7 @@ if(!savedTZ){
       document.getElementById("panel-"+n).classList.toggle("active",n===name);
     });
     if(name==="week") renderWeek();
-    /* Desktop shows both panels stacked (CSS), so the sidebar items
+    /* Desktop shows both panels side by side (CSS), so the sidebar items
        scroll to their section instead of switching tabs. */
     if(window.matchMedia("(min-width:861px)").matches)
       document.getElementById("panel-"+name)
