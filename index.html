@@ -91,7 +91,9 @@ select:hover{border-color:var(--muted)}
 .topbar h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}
 .topbar .sub{color:var(--muted);font-size:13px;margin:0;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
-.view-title-week{display:none}
+.view-title-week,.view-title-fedwatch{display:none}
+body:has(#panel-fedwatch.active) .view-title-fedwatch{display:block}
+body:has(#panel-fedwatch.active) .view-title-month{display:none}
 body:has(#panel-week.active) .view-title-week{display:block}
 body:has(#panel-week.active) .view-title-month{display:none}
 .content{padding:22px 24px 40px;width:100%;max-width:1280px;margin:0 auto}
@@ -241,6 +243,50 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 .source{margin:14px 0 0}
 
+
+/* ---- FedWatch ---- */
+.fw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.fw-head h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.fw-head .fw-sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.fw-current{border:1px solid var(--border);background:var(--surface2);border-radius:10px;
+  padding:8px 12px;font-size:13px;color:var(--muted);white-space:nowrap}
+.fw-current strong{color:var(--text);font-size:15px}
+.fw-chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.fw-chip{border:1px solid var(--border);border-radius:999px;padding:5px 12px;
+  font-size:13px;color:var(--muted);background:var(--surface)}
+.fw-chip strong{color:var(--text)}
+.fw-chip.hike{border-color:color-mix(in srgb,var(--accent) 45%,transparent);
+  background:var(--accent-soft);color:var(--text)}
+.fw-chart{display:flex;align-items:flex-end;justify-content:center;gap:clamp(24px,8vw,72px);
+  height:260px;padding:28px 12px 0;border-bottom:1px solid var(--border)}
+.fw-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  height:100%;min-width:64px}
+.fw-pct{font-size:15px;font-weight:700;margin-bottom:8px}
+.fw-bar{width:64px;max-width:18vw;border-radius:6px 6px 0 0;background:var(--accent);
+  min-height:2px}
+.fw-col.current .fw-bar{background:var(--slate);opacity:.55;
+  box-shadow:inset 0 0 0 2px var(--text)}
+.fw-labels{display:flex;justify-content:center;gap:clamp(24px,8vw,72px);padding:10px 12px 0}
+.fw-label{min-width:64px;text-align:center;font-size:13px;font-weight:600}
+.fw-label .fw-cur{display:block;font-size:11px;font-weight:600;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.fw-axis{text-align:center;color:var(--muted);font-size:12px;margin:8px 0 0}
+.fw-meetings{margin-top:22px}
+.fw-meetings h4{margin:0 0 8px;font-size:14px;font-weight:600}
+.fw-row{display:grid;grid-template-columns:110px 90px 1fr 64px;gap:12px;align-items:center;
+  padding:9px 6px;border-bottom:1px solid var(--border);font-size:13.5px}
+.fw-row .fw-date{font-weight:600}
+.fw-row .fw-range{color:var(--muted)}
+.fw-row .fw-prob{text-align:right;font-weight:700}
+.fw-track{height:8px;border-radius:999px;background:var(--hover);overflow:hidden}
+.fw-fill{height:100%;border-radius:999px;background:var(--accent)}
+.fw-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+@media (max-width:860px){
+  .fw-chart{height:220px}
+  .fw-row{grid-template-columns:92px 76px 1fr 56px;gap:8px}
+  .tabs button svg{display:none}
+}
+
 /* ---- time zone prompt (shadcn-style dialog) ---- */
 .tz-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
   padding:16px;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);
@@ -286,6 +332,7 @@ a:hover{text-decoration:underline}
   .brand h1{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand p{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sidebar nav{grid-area:nav;min-width:0}
+  .tabs .desktop-only{display:none}
   .nav-label{display:none}
   .tabs{flex-direction:row;background:var(--hover);border:1px solid var(--border);
     border-radius:10px;padding:3px;gap:2px}
@@ -370,7 +417,11 @@ a:hover{text-decoration:underline}
    is CSS-only, so resizing across the breakpoint needs no state
    fix-up: whichever panel carries .active is the one mobile shows. */
 @media (min-width:861px){
-  .sidebar nav{display:none}
+  .tabs .mobile-only{display:none}
+  #panel-fedwatch{display:none;max-width:880px;margin:0 auto;width:100%}
+  body.fw-view .content{display:block}
+  body.fw-view #panel-month,body.fw-view #panel-week{display:none}
+  body.fw-view #panel-fedwatch{display:block}
   .content{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);
     gap:24px;align-items:start}
   .panel{display:block;scroll-margin-top:68px;min-width:0}
@@ -411,15 +462,20 @@ a:hover{text-decoration:underline}
     </div>
 
     <nav aria-label="Calendar views">
-      <p class="nav-label">Calendar</p>
+      <p class="nav-label">Tools</p>
       <div class="tabs" role="tablist">
-        <button id="tab-month" class="active">
+        <button id="tab-calendar" class="desktop-only active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>Calendar</button>
+        <button id="tab-month" class="mobile-only active">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
           Month
         </button>
-        <button id="tab-week">
+        <button id="tab-week" class="mobile-only">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
           This week
+        </button>
+        <button id="tab-fedwatch">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 5v13"/></svg>
+          FedWatch
         </button>
       </div>
     </nav>
@@ -436,6 +492,7 @@ a:hover{text-decoration:underline}
     <header class="topbar">
       <h2 class="view-title-month">Month</h2>
       <h2 class="view-title-week">This week</h2>
+      <h2 class="view-title-fedwatch">FedWatch</h2>
       <p class="sub">FOMC · CPI · options expiry · economic week</p>
     </header>
 
@@ -479,6 +536,11 @@ a:hover{text-decoration:underline}
           <p class="muted source">Source: Forex Factory weekly feed. Full calendar:
             <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">forexfactory.com/calendar</a></p>
         </div>
+      </section>
+
+      <section class="panel" id="panel-fedwatch">
+        <h2 class="section-head">FedWatch</h2>
+        <div class="card" id="fedwatchCard"></div>
       </section>
     </main>
   </div>
@@ -807,6 +869,58 @@ fetchFeed("https://nfs.faireconomy.media/ff_calendar_thisweek.json")
   .then(data=>{ ffEvents=Array.isArray(data)?data:[]; renderWeek(); })
   .catch(()=>{ ffError=true; renderWeek(); });
 
+
+/* ---------- FedWatch (CME) ----------
+   Weekday refresh: edit only this const. */
+const FEDWATCH = {asOf:"21 Dec 2026", current:"400-425",
+  next:{date:"27 Jan 2027", rows:[
+    {range:"375-400",prob:0},
+    {range:"400-425",prob:15,current:true},
+    {range:"425-450",prob:85}]},
+  meetings:[
+    {date:"17 Mar 2027",range:"450-475",prob:62.6},
+    {date:"28 Apr 2027",range:"450-475",prob:52.6},
+    {date:"9 Jun 2027",range:"450-475",prob:40.6}]};
+function renderFedwatch(){
+  const curLo=parseInt(FEDWATCH.current,10);
+  let ease=0,noChange=0,hike=0;
+  FEDWATCH.next.rows.forEach(r=>{
+    const lo=parseInt(r.range,10);
+    if(lo<curLo) ease+=r.prob; else if(lo>curLo) hike+=r.prob; else noChange+=r.prob;
+  });
+  const fmt=v=>(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,"")+"%";
+  const cols=FEDWATCH.next.rows.map(r=>
+    '<div class="fw-col'+(r.current?" current":"")+'">'+
+    '<div class="fw-pct">'+fmt(r.prob)+'</div>'+
+    '<div class="fw-bar" style="height:'+Math.max(r.prob*0.82,0.8)+'%"></div></div>').join("");
+  const labels=FEDWATCH.next.rows.map(r=>
+    '<div class="fw-label">'+escapeHtml(r.range)+
+    (r.current?'<span class="fw-cur">current</span>':"")+"</div>").join("");
+  const meetings=FEDWATCH.meetings.map(m=>
+    '<div class="fw-row"><span class="fw-date">'+escapeHtml(m.date)+'</span>'+
+    '<span class="fw-range">'+escapeHtml(m.range)+' bps</span>'+
+    '<span class="fw-track"><span class="fw-fill" style="display:block;width:'+m.prob+'%"></span></span>'+
+    '<span class="fw-prob">'+fmt(m.prob)+"</span></div>").join("");
+  document.getElementById("fedwatchCard").innerHTML=
+    '<div class="fw-head"><div><h3>Next FOMC — '+escapeHtml(FEDWATCH.next.date)+"</h3>"+
+    '<p class="fw-sub">Target rate probabilities (CME FedWatch)</p></div>'+
+    '<div class="fw-current">Current target <strong>'+escapeHtml(FEDWATCH.current)+
+    " bps</strong></div></div>"+
+    '<div class="fw-chips">'+
+    '<span class="fw-chip">Ease <strong>'+fmt(ease)+"</strong></span>"+
+    '<span class="fw-chip">No change <strong>'+fmt(noChange)+"</strong></span>"+
+    '<span class="fw-chip hike">Hike <strong>'+fmt(hike)+"</strong></span></div>"+
+    '<div class="fw-chart">'+cols+"</div>"+
+    '<div class="fw-labels">'+labels+"</div>"+
+    '<p class="fw-axis">Target range (bps)</p>'+
+    '<div class="fw-meetings"><h4>Following meetings — most likely range</h4>'+
+    meetings+"</div>"+
+    '<p class="muted fw-foot"><span>Data as of '+escapeHtml(FEDWATCH.asOf)+
+    ' · Source: CME Group</span>'+
+    '<a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool" '+
+    'target="_blank" rel="noopener">CME FedWatch Tool ↗</a></p>';
+}
+
 /* ---------- shell: time zone picker, tabs, tick ---------- */
 const tzSelect=document.getElementById("tz");
 const tzOptions=allZones().map(z=>'<option value="'+z+'"'+
@@ -849,21 +963,26 @@ if(!savedTZ){
   tzModalSelect.value=TZ; syncQuickPicks(); tzModal.hidden=false;
   tzModalSelect.focus();
 }
-["month","week"].forEach(name=>{
-  document.getElementById("tab-"+name).addEventListener("click",()=>{
-    ["month","week"].forEach(n=>{
-      document.getElementById("tab-"+n).classList.toggle("active",n===name);
-      document.getElementById("panel-"+n).classList.toggle("active",n===name);
-    });
-    if(name==="week") renderWeek();
-    /* Desktop shows both panels side by side (CSS), so the sidebar items
-       scroll to their section instead of switching tabs. */
-    if(window.matchMedia("(min-width:861px)").matches)
-      document.getElementById("panel-"+name)
-        .scrollIntoView({behavior:"smooth",block:"start"});
+/* Nav: desktop sidebar = Calendar (Month + This week side by side) /
+   FedWatch (replaces content). Mobile segmented = Month / This week /
+   FedWatch tabs. Panel .active drives mobile; body.fw-view drives
+   desktop. */
+function setView(name){ /* name: month | week | fedwatch | calendar */
+  const fw=name==="fedwatch";
+  document.body.classList.toggle("fw-view",fw);
+  const mobilePanel=fw?"fedwatch":name==="week"?"week":"month";
+  ["month","week","fedwatch"].forEach(n=>{
+    document.getElementById("tab-"+n).classList.toggle("active",n===mobilePanel);
+    document.getElementById("panel-"+n).classList.toggle("active",n===mobilePanel);
   });
+  document.getElementById("tab-calendar").classList.toggle("active",!fw);
+  if(name==="week") renderWeek();
+  window.scrollTo({top:0});
+}
+["month","week","fedwatch","calendar"].forEach(name=>{
+  document.getElementById("tab-"+name).addEventListener("click",()=>setView(name));
 });
-renderNow(); renderMonth(); renderWeek();
+renderNow(); renderMonth(); renderWeek(); renderFedwatch();
 setInterval(()=>{ renderNow(); },30000);
 </script>
 </body>
