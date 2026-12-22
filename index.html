@@ -49,7 +49,7 @@
 }
 *{box-sizing:border-box}
 
-body{margin:0;background:var(--bg);color:var(--text);
+body{margin:0;overflow-anchor:none;background:var(--bg);color:var(--text);
   font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
   font-variant-numeric:tabular-nums}
@@ -699,7 +699,7 @@ a:hover{text-decoration:underline}
         <h2 class="section-head">Sessions</h2>
         <div class="card" id="sessionsCard"></div>
       </section>
-    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.44</p></main>
+    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.45</p></main>
   </div>
 </div>
 
@@ -1394,7 +1394,7 @@ function setView(name){ /* name: month | week | fedwatch | sessions | calendar *
   document.getElementById("tab-calendar").classList.toggle("active",!fw&&!sess);
   if(name==="week") renderWeek();
   if(sess) renderSessions();
-  window.scrollTo({top:0});
+  requestAnimationFrame(()=>window.scrollTo(0,0));
 }
 ["month","week","fedwatch","sessions","calendar"].forEach(name=>{
   document.getElementById("tab-"+name).addEventListener("click",()=>setView(name));
