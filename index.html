@@ -188,6 +188,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
   border-radius:10px;padding:10px 14px;font-size:13.5px;flex:1;min-width:300px}
 .filters{display:flex;flex-wrap:wrap;gap:10px}
 .seg{display:inline-flex;background:var(--hover);border-radius:9px;padding:3px;gap:2px}
+.fdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .seg button{height:30px;padding:0 12px;border-radius:7px;border:1px solid transparent;
   background:transparent;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;
   transition:background .12s,color .12s;white-space:nowrap}
@@ -464,8 +465,8 @@ a:hover{text-decoration:underline}
             <div class="nextup" id="nextUp">Loading Forex Factory week…</div>
             <div class="filters">
               <div class="seg" role="group" aria-label="Impact filter">
-                <button id="fRed" class="active">Red only</button>
-                <button id="fOrange">Orange &amp; yellow</button>
+                <button id="fRed" class="active"><span class="fdot" style="background:var(--red)"></span>Red only</button>
+                <button id="fOrange"><span class="fdot" style="background:var(--orange)"></span><span class="fdot" style="background:var(--yellow);margin-left:-4px"></span>Orange &amp; yellow</button>
               </div>
               <div class="seg" role="group" aria-label="Currency filter">
                 <button id="fUsd" class="active">USD only</button>
