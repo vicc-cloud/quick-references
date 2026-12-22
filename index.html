@@ -219,7 +219,9 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .wday.sel{outline:2px solid var(--accent);outline-offset:1px;--tint:var(--accent-soft)}
 .wday.sel:hover{--tint:color-mix(in srgb,var(--accent) 18%,transparent)}
 .counts{font-size:11.5px;font-weight:700;min-height:16px}
-.counts .r{color:var(--red)}.counts .o{color:var(--orange)}.counts .y{color:var(--yellow)}
+.counts{display:flex;justify-content:center;gap:5px;align-items:center}
+.counts .cdot{width:7px;height:7px;border-radius:50%}
+.counts .r{background:var(--red)}.counts .o{background:var(--orange)}.counts .y{background:var(--yellow)}
 #weekEvents{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;margin-top:8px}
 #weekEvents>.muted{grid-column:1/-1}
 .ev-item{border-bottom:1px solid var(--border);min-width:0}
@@ -881,7 +883,7 @@ function renderWeek(){
     const k=key(d.y,d.m,d.d), dayEvs=evs.filter(e=>evDayKey(e)===k);
     const c=i=>dayEvs.filter(e=>e.impact===i).length;
     const counts=[["High","r"],["Medium","o"],["Low","y"]]
-      .filter(([i])=>c(i)>0).map(([i,cls])=>'<span class="'+cls+'">'+c(i)+"</span>").join(" ");
+      .filter(([i])=>c(i)>0).map(([i,cls])=>'<span class="cdot '+cls+'"></span>').join("");
     return '<button class="wday'+(k<todayK?" past":"")+(k===todayK?" today":"")+
       (k===weekDay?" sel":"")+'" data-k="'+k+'"><div class="wd">'+
       ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][(dowOf(d.y,d.m,d.d)+6)%7]+
