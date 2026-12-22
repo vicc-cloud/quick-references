@@ -1292,8 +1292,16 @@ function renderSessions(){
 
 /* ---------- shell: time zone picker, tabs, tick ---------- */
 const tzSelect=document.getElementById("tz");
+function utcOffsetLabel(z){
+  try{
+    const parts=new Intl.DateTimeFormat("en-US",{timeZone:z,timeZoneName:"longOffset"})
+      .formatToParts(new Date());
+    const t=parts.find(x=>x.type==="timeZoneName").value; /* GMT+01:00 */
+    return t.replace("GMT","UTC").replace(":00","");
+  }catch(e){ return ""; }
+}
 const tzOptions=allZones().map(z=>'<option value="'+z+'"'+
-  (z===TZ?" selected":"")+">"+z.replace(/_/g," ")+"</option>").join("");
+  (z===TZ?" selected":"")+">"+utcOffsetLabel(z)+" \u00b7 "+z.replace(/_/g," ")+"</option>").join("");
 tzSelect.innerHTML=tzOptions;
 function renderNow(){
   const now=new Date();
