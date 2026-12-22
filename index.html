@@ -224,7 +224,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
   inset 0 0 0 calc(var(--rw-sel) + var(--rw-today)) #ffffff,
   inset 0 0 0 calc(var(--rw-sel) + var(--rw-today) + var(--rw-macro)) #dc2626}
 .day.sel:not(.today){--rw-sel:2px}
-.day.sel{box-shadow:0 0 0 2px var(--cell-accent),inset 0 0 0 1px var(--cell-ring,var(--cell-border))}
+.day.sel{outline:3px solid var(--cell-accent);outline-offset:1px;z-index:2}
 .day.today{--rw-today:2px}
 .day.today .num{font-weight:700}
 .day.macro-ring{--rw-macro:2px}
