@@ -224,7 +224,6 @@ body:has(#panel-week.active) .view-title-month{display:none}
   inset 0 0 0 calc(var(--rw-sel) + var(--rw-today)) #ffffff,
   inset 0 0 0 calc(var(--rw-sel) + var(--rw-today) + var(--rw-macro)) #dc2626}
 .day.sel:not(.today){--rw-sel:2px}
-.day.sel{outline:3px solid var(--cell-accent);outline-offset:1px;z-index:2}
 .day.today{--rw-today:2px}
 .day.today .num{font-weight:700}
 .day.macro-ring{--rw-macro:2px}
@@ -249,6 +248,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .day.fill-expiry{background:var(--cell-surface);--cell-ring:var(--cell-border);
   outline:2px solid var(--oic-red);outline-offset:-2px;font-weight:700}
 /* Triple witching: amber ring inset inside the red monthly border. */
+.day.triple.sel::after{border-color:var(--cell-accent)}
 .day.triple::after{content:"";position:absolute;inset:3px;z-index:1;
   border:2.5px solid var(--triple-amber);border-radius:4px;pointer-events:none}
 .day.fill-holiday{background:var(--cell-surface);--cell-ring:var(--cell-border);
