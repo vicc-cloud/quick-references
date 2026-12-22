@@ -21,10 +21,12 @@
   --cell-hol-text:oklch(37.2% .044 257.287);
   --cell-macro-bg:oklch(93.6% .032 17.717); --cell-macro-ring:oklch(88.5% .062 18.334);
   --cell-macro-legend-ring:oklch(80.8% .114 19.571);
-  --cell-am-bg:oklch(93.2% .032 255.585); --cell-am-ring:oklch(80.9% .105 251.813);
-  --cell-am-text:oklch(37.9% .146 265.522);
-  --cell-qexp-bg:oklch(96.2% .059 95.617); --cell-qexp-ring:oklch(87.9% .169 91.605);
-  --cell-qexp-text:oklch(41.4% .112 45.904);
+  --cell-am-bg:#00adef; --cell-am-ring:#00adef;
+  --cell-am-text:#082f49;
+  --cell-qexp-bg:#facc15; --cell-qexp-ring:#facc15;
+  --cell-qexp-text:#422006;
+  --oic-red:#dc2626; --oic-green:#16a34a;
+  --hol-gray:rgba(100,116,139,.45); --bank-gray:#64748b;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#09090b;--sidebar:#0c0c0e;--surface:#09090b;--surface2:#121214;
@@ -38,10 +40,12 @@
     --cell-hol-text:oklch(92.9% .013 255.508);
     --cell-macro-bg:oklch(25.8% .092 26.042);--cell-macro-ring:oklch(39.6% .141 25.723);
     --cell-macro-legend-ring:oklch(44.4% .177 26.899);
-    --cell-am-bg:oklch(28.2% .091 267.935);--cell-am-ring:oklch(42.4% .199 265.638);
-    --cell-am-text:oklch(93.2% .032 255.585);
-    --cell-qexp-bg:oklch(27.9% .077 45.635);--cell-qexp-ring:oklch(47.3% .137 46.201);
-    --cell-qexp-text:oklch(96.2% .059 95.617);}
+    --cell-am-bg:#00adef;--cell-am-ring:#00adef;
+    --cell-am-text:#082f49;
+    --cell-qexp-bg:#facc15;--cell-qexp-ring:#facc15;
+    --cell-qexp-text:#422006;
+    --oic-red:#f87171;--oic-green:#4ade80;
+    --hol-gray:rgba(148,163,184,.45);--bank-gray:#94a3b8;}
 }
 *{box-sizing:border-box}
 html{scrollbar-gutter:stable}
@@ -120,14 +124,18 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .legend.has-sel span.match{opacity:1;background:var(--accent-soft);
   color:var(--text);font-weight:600}
 /* Legend swatches: 10x10, radius 4, matching cell fills/rings. */
-.sw{width:10px;height:10px;border-radius:4px;display:inline-block;flex:none;
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none;position:relative;
   background:var(--cell-surface);box-shadow:inset 0 0 0 1px var(--cell-border)}
-.sw.exp{background:var(--cell-accent);box-shadow:inset 0 0 0 1px var(--cell-accent)}
+.sw.exp{background:var(--cell-surface);box-shadow:inset 0 0 0 1.5px var(--oic-red)}
+.sw.exp::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;
+  border:1.5px solid var(--oic-green);transform:translate(-50%,-50%) rotate(45deg)}
 .sw.am{background:var(--cell-am-bg);box-shadow:inset 0 0 0 1px var(--cell-am-ring)}
 .sw.qexp{background:var(--cell-qexp-bg);box-shadow:inset 0 0 0 1px var(--cell-qexp-ring)}
 .sw.fomc,.sw.cpi{background:var(--cell-macro-bg);
   box-shadow:inset 0 0 0 1px var(--cell-macro-legend-ring)}
-.sw.hol{background:var(--cell-hol-bg);box-shadow:inset 0 0 0 1px var(--cell-hol-ring)}
+.sw.hol{background:var(--hol-gray);border-radius:50%;box-shadow:none}
+.sw.bank{background:transparent;border:1.5px solid var(--bank-gray);border-radius:50%;
+  box-shadow:none;width:11px;height:11px}
 .sw.today{border:1px solid var(--cell-border);box-shadow:inset 0 0 0 2px #ffffff}
 .sw.sel{border:1px solid var(--cell-border);box-shadow:inset 0 0 0 2px var(--cell-accent)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -155,13 +163,27 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .day.today{--rw-today:2px}
 .day.today .num{font-weight:700}
 .day.macro-ring{--rw-macro:2px}
-.day .num{font-size:10px;line-height:1.2;font-variant-numeric:tabular-nums}
+.day .num{font-size:10px;line-height:1.2;font-variant-numeric:tabular-nums;
+  position:relative;z-index:1;display:inline-block}
+/* OIC PDF symbols around the number: green diamond (monthly),
+   gray filled circle (exchange holiday), gray outline circle (bank). */
+.day.fill-expiry .num::before,.day.fill-holiday .num::before,
+.day.bank .num::before{content:"";position:absolute;left:50%;top:50%;
+  width:2.1em;height:2.1em;z-index:-1;pointer-events:none}
+.day.fill-expiry .num::before{width:1.9em;height:1.9em;
+  border:1.5px solid var(--oic-green);
+  transform:translate(-50%,-50%) rotate(45deg)}
+.day.fill-holiday .num::before{background:var(--hol-gray);border-radius:50%;
+  transform:translate(-50%,-50%)}
+.day.bank:not(.fill-expiry):not(.fill-holiday) .num::before{
+  border:1.5px solid var(--bank-gray);border-radius:50%;
+  transform:translate(-50%,-50%)}
 .day.fill-default{background:var(--cell-surface);--cell-ring:var(--cell-border)}
 .day.fill-default.dim{color:var(--cell-dim)}
 .day.fill-out{background:var(--cell-surface);--cell-ring:var(--cell-border);opacity:.5}
-.day.fill-expiry{background:var(--cell-accent);--cell-ring:var(--cell-accent);
-  color:var(--cell-on-accent);font-weight:700}
-.day.fill-holiday{background:var(--cell-hol-bg);--cell-ring:var(--cell-hol-ring);
+.day.fill-expiry{background:var(--cell-surface);--cell-ring:var(--cell-border);
+  outline:2px solid var(--oic-red);outline-offset:-2px;font-weight:700}
+.day.fill-holiday{background:var(--cell-surface);--cell-ring:var(--cell-border);
   color:var(--cell-hol-text);font-weight:600}
 .day.fill-macro{background:var(--cell-macro-bg);--cell-ring:var(--cell-macro-ring);
   font-weight:600}
@@ -692,6 +714,12 @@ function holidayName(k){ const y=parseKey(k).y;
   if(!holCache[y]) holCache[y]=nyseHolidays(y);
   if(!holCache[y-1]) holCache[y-1]=nyseHolidays(y-1);
   return holCache[y].get(k) || holCache[y-1].get(k) || null; }
+/* Bank holidays (market open): Columbus Day, Veterans Day observed. */
+function bankHolidayName(k){ const p=parseKey(k);
+  if(k===key(p.y,10,nthDow(p.y,10,1,2))) return "Columbus Day";
+  const v=observed(p.y,11,11);
+  if(k===key(v.y,v.m,v.d)) return "Veterans Day";
+  return null; }
 /* OIC expiration calendar markings for a date key: "EXP" monthly
    expiry, "QEXP" quarterly expiration, "AM" A.M.-settled cease
    trading, or null. Monthly expiry is the 3rd Friday, shifted back
@@ -738,11 +766,12 @@ function renderMonth(){
   const legendEl=document.getElementById("monthLegend");
   const legendHtml=
     '<span data-marker="exp"><i class="sw exp"></i>Monthly expiry</span>'+
-    '<span data-marker="qexp"><i class="sw qexp"></i>Quarterly expiration</span>'+
     '<span data-marker="am"><i class="sw am"></i>A.M.-settled cease trading</span>'+
+    '<span data-marker="qexp"><i class="sw qexp"></i>Quarterly expiration</span>'+
     '<span data-marker="fomc"><i class="sw fomc"></i>FOMC '+etTimeInTz(key(y,m,15),14,0)+'</span>'+
     '<span data-marker="cpi"><i class="sw cpi"></i>CPI '+etTimeInTz(key(y,m,15),8,30)+'</span>'+
-    '<span data-marker="hol"><i class="sw hol"></i>US holiday</span>'+
+    '<span data-marker="hol"><i class="sw hol"></i>Holiday</span>'+
+    '<span data-marker="bank"><i class="sw bank"></i>Bank holiday</span>'+
     '<span data-marker="today"><i class="sw today"></i>Today</span>';
   if(lastLegendHtml!==legendHtml){ legendEl.innerHTML=legendHtml; lastLegendHtml=legendHtml; }
   /* Highlight legend entries matching the selected day's markers;
@@ -756,6 +785,7 @@ function renderMonth(){
     if(FOMC.has(selectedDay)) selMarkers.add("fomc");
     if(CPI.has(selectedDay)) selMarkers.add("cpi");
     if(holidayName(selectedDay)) selMarkers.add("hol");
+    if(bankHolidayName(selectedDay)) selMarkers.add("bank");
     if(selectedDay===key(nowP.y,nowP.m,nowP.d)) selMarkers.add("today");
   }
   legendEl.classList.toggle("has-sel",selMarkers.size>0);
@@ -767,7 +797,7 @@ function renderMonth(){
   let html=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<div class="dow">'+d+"</div>").join("");
   for(let i=0;i<42;i++){
     const c=addDays(start.y,start.m,start.d,i), k=key(c.y,c.m,c.d);
-    const hol=holidayName(k), exp=expiryTag(k);
+    const hol=holidayName(k), exp=expiryTag(k), bank=bankHolidayName(k);
     const isMacro=FOMC.has(k)||CPI.has(k);
     const isExpiry=exp==="EXP", isQexp=exp==="QEXP", isAm=exp==="AM";
     const macroRing=isMacro&&(isExpiry||isQexp||isAm||!!hol);
@@ -777,7 +807,7 @@ function renderMonth(){
     const hasRings=(k===selectedDay&&k!==todayK)||k===todayK||macroRing;
     html+='<div class="day '+fill+(dim?" dim":"")+(hasRings?" has-rings":"")+
       (k===todayK?" today":"")+
-      (macroRing?" macro-ring":"")+
+      (macroRing?" macro-ring":"")+(bank&&c.m===m?" bank":"")+
       (k===selectedDay?" sel":"")+
       '" data-k="'+k+'"><span class="num">'+c.d+"</span></div>";
   }
