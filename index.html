@@ -606,7 +606,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.26.0</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.26.1</p>
       </div>
     </div>
 
@@ -1287,21 +1287,32 @@ function renderSessions(){
     }).join("");
     let tick="";
     if(sess.name==="New York"){
-      const lp=parts(now,"America/New_York");
-      const openUtc=zonedToUtc(lp.y,lp.m,lp.d,9,30,"America/New_York");
-      const m=toMins(openUtc);
-      if(m>=0&&m<=1440){
-        const pct=(m/1440*100).toFixed(2);
-        tick='<span class="sess-tick" title="NYSE open '+fmtTime(openUtc,TZ)+'" style="left:'+pct+'%"></span>'+
-          '<span class="sess-tick-label" style="left:'+pct+'%">NYSE '+fmtTime(openUtc,TZ)+"</span>";
-      }
-      const phUtc=zonedToUtc(lp.y,lp.m,lp.d,15,0,"America/New_York");
-      const pm=toMins(phUtc);
-      if(pm>=0&&pm<=1380){
-        const pp=(pm/1440*100).toFixed(2);
-        tick+='<span class="sess-tick" title="Power Hour '+fmtTime(phUtc,TZ)+'" style="left:'+pp+'%"></span>'+
-          '<span class="sess-tick-label" style="left:'+(pm/1440*100+60/1440*50).toFixed(2)+'%">Power Hour</span>';
-      }
+      /* NYSE ticks for the trading day(s) overlapping today in TZ:
+         skip weekends/holidays; early close 13:00 ET day after
+         Thanksgiving, Dec 24 and Jul 3 (when trading days). */
+      const tp2=parts(now,TZ);
+      [-1,0,1].forEach(off=>{
+        const dd=addDays(tp2.y,tp2.m,tp2.d,off);
+        const lp=parts(zonedToUtc(dd.y,dd.m,dd.d,12,0,TZ),"America/New_York");
+        const k=key(lp.y,lp.m,lp.d), dow=dowOf(lp.y,lp.m,lp.d);
+        if(dow===0||dow===6||holidayName(k)) return;
+        const early=(lp.m===11&&dow===5&&lp.d===nthDow(lp.y,11,4,4)+1)||
+          (lp.m===12&&lp.d===24)||(lp.m===7&&lp.d===3);
+        const openUtc=zonedToUtc(lp.y,lp.m,lp.d,9,30,"America/New_York");
+        const m=toMins(openUtc);
+        if(m>=0&&m<=1440){
+          const pct=(m/1440*100).toFixed(2);
+          tick+='<span class="sess-tick" title="NYSE open '+fmtTime(openUtc,TZ)+'" style="left:'+pct+'%"></span>'+
+            '<span class="sess-tick-label" style="left:'+pct+'%">NYSE '+fmtTime(openUtc,TZ)+"</span>";
+        }
+        const phUtc=zonedToUtc(lp.y,lp.m,lp.d,early?12:15,0,"America/New_York");
+        const pm=toMins(phUtc);
+        if(pm>=0&&pm<=1380){
+          const pp=(pm/1440*100).toFixed(2);
+          tick+='<span class="sess-tick" title="Power Hour '+fmtTime(phUtc,TZ)+'" style="left:'+pp+'%"></span>'+
+            '<span class="sess-tick-label" style="left:'+(pm/1440*100+60/1440*50).toFixed(2)+'%">Power Hour</span>';
+        }
+      });
     }
     const ivsToday=sessIntervals(sess,dayStart,dayEnd);
     const local=ivsToday.length
