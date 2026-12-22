@@ -291,8 +291,8 @@ a:hover{text-decoration:underline}
 .fw-table tbody tr:last-child td{border-bottom:none}
 .fw-table tbody tr:hover td{background:var(--hover)}
 .fw-table td.fw-range-cell{font-weight:600}
-.fw-table .fw-now{background:var(--accent-soft)}
-.fw-table tbody tr:hover td.fw-now{background:var(--accent-soft)}
+.fw-table tbody tr.fw-current-row td{background:var(--accent-soft)}
+.fw-table tbody tr.fw-current-row:hover td{background:var(--accent-soft)}
 .fw-table .fw-cur-tag{display:inline-block;margin-left:7px;padding:1px 7px;
   border:1px solid var(--border);border-radius:999px;background:var(--surface2);
   color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;
@@ -955,12 +955,12 @@ function renderFedwatch(){
     '<div class="fw-label">'+escapeHtml(r.range)+
     (r.current?'<span class="fw-cur">current</span>':"")+"</div>").join("");
   const histHead=FEDWATCH.history.cols.map((c,i)=>
-    '<th'+(i===0?' class="fw-now"':"")+">"+escapeHtml(c.label)+
+    "<th>"+escapeHtml(c.label)+
     (c.date?'<span class="fw-col-date">'+escapeHtml(c.date)+"</span>":"")+"</th>").join("");
   const histRows=FEDWATCH.history.rows.map(r=>
-    '<tr><td class="fw-range-cell">'+escapeHtml(r.range)+
+    '<tr'+(r.current?' class="fw-current-row"':"")+'><td class="fw-range-cell">'+escapeHtml(r.range)+
     (r.current?'<span class="fw-cur-tag">Current</span>':"")+"</td>"+
-    r.vals.map((v,i)=>'<td'+(i===0?' class="fw-now"':"")+">"+
+    r.vals.map(v=>"<td>"+
       Number(v).toFixed(1)+"%</td>").join("")+"</tr>").join("");
   const history='<div class="fw-history"><h4>Probability history</h4>'+
     '<div class="fw-table-wrap"><table class="fw-table"><thead><tr>'+
