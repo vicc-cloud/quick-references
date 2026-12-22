@@ -699,7 +699,7 @@ a:hover{text-decoration:underline}
         <h2 class="section-head">Sessions</h2>
         <div class="card" id="sessionsCard"></div>
       </section>
-    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.46</p></main>
+    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.47</p></main>
   </div>
 </div>
 
@@ -731,12 +731,12 @@ try{
   if(v){ new Intl.DateTimeFormat("en-GB",{timeZone:v}); savedTZ = v; }
 }catch(e){ savedTZ = null; }
 let TZ = savedTZ || "Europe/Stockholm";
-const COMMON_TZ = ["UTC","Europe/London","Europe/Berlin","Europe/Stockholm","Europe/Moscow",
-  "America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Toronto",
-  "America/Mexico_City","America/Bogota","America/Lima","America/Santiago","America/Sao_Paulo",
-  "America/Argentina/Buenos_Aires","Asia/Dubai","Asia/Karachi","Asia/Kolkata","Asia/Dhaka",
-  "Asia/Bangkok","Asia/Singapore","Asia/Hong_Kong","Asia/Shanghai","Asia/Tokyo","Asia/Seoul",
-  "Australia/Perth","Australia/Sydney","Pacific/Auckland"];
+const COMMON_TZ = ["Pacific/Auckland","Australia/Sydney","Australia/Perth","Asia/Tokyo","Asia/Seoul",
+  "Asia/Shanghai","Asia/Hong_Kong","Asia/Singapore","Asia/Bangkok","Asia/Dhaka","Asia/Kolkata",
+  "Asia/Karachi","Asia/Dubai","Europe/Moscow","Europe/Berlin","Europe/Stockholm","Europe/London",
+  "UTC","America/Argentina/Buenos_Aires","America/Sao_Paulo","America/Santiago","America/Bogota",
+  "America/Lima","America/New_York","America/Toronto","America/Chicago","America/Mexico_City",
+  "America/Denver","America/Los_Angeles"];
 function allZones(){ return COMMON_TZ.slice(); }
 const dtfCache={};
 function dtf(tz,opts){ const k=tz+JSON.stringify(opts);
