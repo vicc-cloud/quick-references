@@ -607,7 +607,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.26.3</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.26.4</p>
       </div>
     </div>
 
@@ -1311,7 +1311,7 @@ function renderSessions(){
         if(pm>=0&&pm<=1380){
           const pp=(pm/1440*100).toFixed(2);
           tick+='<span class="sess-tick" title="Power Hour '+fmtTime(phUtc,TZ)+'" style="left:'+pp+'%"></span>'+
-            '<span class="sess-tick-label" style="left:'+(pm/1440*100+60/1440*50).toFixed(2)+'%">Power Hour</span>';
+            '<span class="sess-tick-label" style="left:'+pp+'%">Power Hour</span>';
         }
       });
     }
