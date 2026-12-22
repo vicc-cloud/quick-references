@@ -822,11 +822,11 @@ function renderMonth(){
     if(sExp==="EXP") explanations.push(["exp","Monthly expiry",
       "Monthly equity, index, and cash-settled currency options expiration date. "+
       "Monthly expiring equity and P.M.-settled index options cease trading; "+
-      "expiring cash-settled currency options cease trading at 12:00 p.m. ET."]);
+      "expiring cash-settled currency options cease trading at 12:00 p.m. ET. Impact: pinning near large strikes, volume rises into the close, hedging flows can chop indices late in the day."]);
     else if(sExp==="AM") explanations.push(["am","A.M.-settled cease trading",
-      "Monthly A.M.-settled index options cease trading (business day before monthly expiration)."]);
+      "Monthly A.M.-settled index options cease trading (business day before monthly expiration); settlement is based on the next morning\u2019s opening prices. Impact: positioning and hedging flows ahead of the open print."]);
     else if(sExp==="QEXP") explanations.push(["qexp","Quarterly expiration",
-      "Quarterly expiration date."]);
+      "Quarterly expiration date (last trading day of Mar/Jun/Sep/Dec). Impact: quarter-end window dressing and rebalancing flows; volume and volatility can pick up into the close."]);
     if(FOMC.has(selectedDay)) explanations.push(["fomc","FOMC",
       "Rate decision at "+etTimeInTz(selectedDay,14,0)+" ("+TZ.replace(/_/g," ")+"). "+
       "The Fed sets the target range for the federal funds rate; statement, projections (quarterly) and press conference follow. Impact: rate path repricing moves indices, yields and the dollar \u2014 volatility spikes around the release and presser."]);
@@ -834,9 +834,9 @@ function renderMonth(){
       "Release at "+etTimeInTz(selectedDay,8,30)+" ("+TZ.replace(/_/g," ")+"). "+
       "US consumer price inflation (headline and core). Impact: hotter than expected pushes rate-cut odds down \u2014 yields and dollar up, indices down; cooler does the opposite. Sharp moves in the first minutes."]);
     if(holidayName(selectedDay)) explanations.push(["hol","Exchange holiday",
-      "Exchange/OCC holiday — market closed."]);
+      "Exchange/OCC holiday \u2014 US market closed. Impact: no cash session; futures trade reduced hours, liquidity thin, moves can gap at the next open."]);
     if(bankHolidayName(selectedDay)) explanations.push(["bank","Bank holiday",
-      "Bank holiday — banks closed, market open."]);
+      "Bank holiday \u2014 banks closed, market open. Impact: bond market closed and volume usually lighter; indices still trade but with less institutional flow."]);
   }
   if(explanations.length){
     const sp=parseKey(selectedDay);
