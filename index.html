@@ -699,7 +699,7 @@ a:hover{text-decoration:underline}
         <h2 class="section-head">Sessions</h2>
         <div class="card" id="sessionsCard"></div>
       </section>
-    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.45</p></main>
+    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.46</p></main>
   </div>
 </div>
 
@@ -1276,7 +1276,7 @@ function renderSessions(){
         if(m1>g0){
           glow='<span class="sess-bar-glow" style="left:'+(g0/1440*100).toFixed(2)+
             "%;width:"+((m1-g0)/1440*100).toFixed(2)+"%;background:"+sess.color+
-            ";opacity:.85;box-shadow:0 0 10px 1px "+sess.color+'"></span>';
+            ";opacity:.95;box-shadow:0 0 14px 2px "+sess.color+'"></span>';
         }
       }
       return '<span class="sess-bar" title="'+escapeHtml(sess.name)+" "+
