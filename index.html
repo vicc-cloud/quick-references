@@ -191,7 +191,8 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sw.sel{border:1px solid var(--cell-border);box-shadow:inset 0 0 0 2px var(--cell-accent)}
 /* Selected-day explanation cards under the legend. */
 #dayExplain{display:flex;flex-direction:column;gap:10px}
-#dayExplain[hidden]{display:none}
+#dayExplain{min-height:120px}
+#dayExplain[hidden]{display:flex;visibility:hidden}
 .day-explain-head{margin:0;font-size:14px;font-weight:600;letter-spacing:-.01em}
 .day-explain-card{display:flex;gap:10px;align-items:flex-start;
   background:var(--surface2);border:1px solid var(--border);border-radius:10px;
@@ -697,7 +698,7 @@ a:hover{text-decoration:underline}
         <h2 class="section-head">Sessions</h2>
         <div class="card" id="sessionsCard"></div>
       </section>
-    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.48</p></main>
+    <p class="muted" style="text-align:center;font-size:11px;margin:18px 0 4px">Market Hub v2.25.49</p></main>
   </div>
 </div>
 
