@@ -95,7 +95,9 @@ select:hover{border-color:var(--muted)}
 .topbar h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}
 .topbar .sub{color:var(--muted);font-size:13px;margin:0;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
-.view-title-week,.view-title-fedwatch{display:none}
+.view-title-week,.view-title-fedwatch,.view-title-sessions{display:none}
+body:has(#panel-sessions.active) .view-title-sessions{display:block}
+body:has(#panel-sessions.active) .view-title-month{display:none}
 body:has(#panel-fedwatch.active) .view-title-fedwatch{display:block}
 body:has(#panel-fedwatch.active) .view-title-month{display:none}
 body:has(#panel-week.active) .view-title-week{display:block}
@@ -107,6 +109,38 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;
   padding:18px;box-shadow:var(--shadow)}
 .card h3.sidehead{margin:0 0 12px;font-size:14px;font-weight:600;letter-spacing:-.01em}
+
+
+/* ---- Sessions clock ---- */
+.sess-layout{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);
+  gap:26px;align-items:center}
+.sess-clock{width:100%;max-width:400px;margin:0 auto}
+.sess-clock svg{display:block;width:100%;height:auto}
+.sess-hour{fill:var(--muted);font-size:13px;font-weight:600;text-anchor:middle;
+  dominant-baseline:middle}
+.sess-tick{stroke:var(--border);stroke-width:1.5}
+.sess-track{fill:none;stroke:var(--hover);stroke-width:17}
+.sess-arc{fill:none;stroke-width:17;stroke-linecap:butt}
+.sess-hand{stroke:var(--text);stroke-width:2.5;stroke-linecap:round}
+.sess-now-dot{fill:var(--text);stroke:var(--surface);stroke-width:2}
+.sess-center-time{fill:var(--text);font-size:34px;font-weight:700;
+  text-anchor:middle;letter-spacing:-.02em}
+.sess-center-tz{fill:var(--muted);font-size:12.5px;font-weight:500;text-anchor:middle}
+.sess-list{display:flex;flex-direction:column}
+.sess-row{display:flex;align-items:center;gap:12px;padding:12px 2px;
+  border-bottom:1px solid var(--border)}
+.sess-row:last-child{border-bottom:none}
+.sess-swatch{width:14px;height:14px;border-radius:4px;flex:none}
+.sess-main{flex:1;min-width:0}
+.sess-name{font-weight:600;font-size:14.5px;letter-spacing:-.01em}
+.sess-hours{color:var(--muted);font-size:12.5px;margin-top:1px;line-height:1.45}
+.sess-status{text-align:right;flex:none}
+.sess-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;
+  font-weight:600;border:1px solid var(--border);color:var(--muted)}
+.sess-pill.open{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);
+  background:var(--accent-soft)}
+.sess-count{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap}
+.sess-foot{margin:14px 0 0}
 
 /* ---- Month ---- */
 .month-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
@@ -441,6 +475,12 @@ a:hover{text-decoration:underline}
   .ev .cur{min-width:30px}
   .source{margin-top:12px}
 
+  /* Sessions stack; four segmented tabs need the room */
+  .tabs button svg{display:none}
+  .sess-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+  .sess-clock{max-width:340px}
+  .sess-row{padding:10px 2px}
+
   /* FedWatch header stacks left on mobile */
   .fw-head{flex-direction:column;align-items:flex-start;gap:12px}
   .fw-head-left{display:contents}
@@ -487,7 +527,10 @@ a:hover{text-decoration:underline}
    fix-up: whichever panel carries .active is the one mobile shows. */
 @media (min-width:861px){
   .tabs .mobile-only{display:none}
-  #panel-fedwatch{display:none;max-width:880px;margin:0 auto;width:100%}
+  #panel-fedwatch,#panel-sessions{display:none;max-width:880px;margin:0 auto;width:100%}
+  body.sess-view .content{display:block}
+  body.sess-view #panel-month,body.sess-view #panel-week,body.sess-view #panel-fedwatch{display:none}
+  body.sess-view #panel-sessions{display:block}
   body.fw-view .content{display:block}
   body.fw-view #panel-month,body.fw-view #panel-week{display:none}
   body.fw-view #panel-fedwatch{display:block}
@@ -545,6 +588,10 @@ a:hover{text-decoration:underline}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 5v13"/></svg>
           FedWatch
         </button>
+        <button id="tab-sessions">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Sessions
+        </button>
       </div>
     </nav>
 
@@ -561,6 +608,7 @@ a:hover{text-decoration:underline}
       <h2 class="view-title-month">Option expiry and High Impact Events</h2>
       <h2 class="view-title-week">This week</h2>
       <h2 class="view-title-fedwatch">FedWatch</h2>
+      <h2 class="view-title-sessions">Sessions</h2>
       <p class="sub">FOMC · CPI · options expiry · economic week</p>
     </header>
 
@@ -608,6 +656,11 @@ a:hover{text-decoration:underline}
       <section class="panel" id="panel-fedwatch">
         <h2 class="section-head">FedWatch</h2>
         <div class="card" id="fedwatchCard"></div>
+      </section>
+
+      <section class="panel" id="panel-sessions">
+        <h2 class="section-head">Sessions</h2>
+        <div class="card" id="sessionsCard"></div>
       </section>
     </main>
   </div>
@@ -1111,6 +1164,141 @@ function renderFedwatch(){
   if(!fwCountdownTimer) fwCountdownTimer=setInterval(tickFwCountdown,1000);
 }
 
+
+/* ---------- Sessions clock ---------- */
+/* Regular market hours, Mon-Fri local. Segments are [startMin,endMin]
+   in the market's own time zone; lunch breaks are the gaps. DST is
+   handled by converting each segment through zonedToUtc. Exchange
+   holidays are not shown. */
+const SESSIONS=[
+  {name:"Sydney",   tz:"Australia/Sydney", color:"#0284c7", segs:[[600,960]]},
+  {name:"Tokyo",    tz:"Asia/Tokyo",       color:"#e11d48", segs:[[540,690],[750,930]]},
+  {name:"Hong Kong",tz:"Asia/Hong_Kong",   color:"#d97706", segs:[[570,720],[780,960]]},
+  {name:"London",   tz:"Europe/London",    color:"#7c3aed", segs:[[480,990]]},
+  {name:"New York", tz:"America/New_York", color:"#0f766e", segs:[[570,960]]}
+];
+function sessIntervals(sess,from,to){
+  /* All segment intervals (UTC Dates) intersecting [from,to]. */
+  const out=[];
+  const lp=parts(from,sess.tz);
+  const ndays=Math.ceil((to-from)/864e5)+3;
+  for(let i=-2;i<=ndays;i++){
+    const d=addDays(lp.y,lp.m,lp.d,i);
+    const dow=dowOf(d.y,d.m,d.d);
+    if(dow===0||dow===6) continue;
+    sess.segs.forEach(seg=>{
+      const a=zonedToUtc(d.y,d.m,d.d,Math.floor(seg[0]/60),seg[0]%60,sess.tz);
+      const b=zonedToUtc(d.y,d.m,d.d,Math.floor(seg[1]/60),seg[1]%60,sess.tz);
+      if(b>from && a<to) out.push({a:a,b:b,day:key(d.y,d.m,d.d)});
+    });
+  }
+  return out.sort((x,y)=>x.a-y.a);
+}
+function sessState(sess,now){
+  const ivs=sessIntervals(sess,new Date(now-2*864e5),new Date(now.getTime()+5*864e5));
+  const cur=ivs.find(iv=>now>=iv.a && now<iv.b);
+  if(cur) return {status:"open",until:cur.b,span:cur};
+  const next=ivs.find(iv=>iv.a>now);
+  const prev=ivs.filter(iv=>iv.b<=now).pop();
+  const lunch=prev&&next&&prev.day===next.day;
+  return {status:lunch?"lunch":"closed",until:next?next.a:null,span:next};
+}
+function fmtCountdown(ms){
+  const mins=Math.round(ms/60000);
+  if(mins<1) return "<1m";
+  if(mins<60) return mins+"m";
+  const h=Math.floor(mins/60), m=mins%60;
+  if(h<24) return h+"h"+(m?" "+pad(m)+"m":"");
+  const d=Math.floor(h/24);
+  return d+"d "+(h%24)+"h";
+}
+function hm(mins){ return Math.floor(mins/60)+":"+pad(mins%60); }
+function polar(cx,cy,r,mins){
+  const a=(mins/1440)*Math.PI*2-Math.PI/2;
+  return [cx+r*Math.cos(a),cy+r*Math.sin(a)];
+}
+function arcPath(cx,cy,r,m0,m1){
+  if(m1-m0>=1439.9) m1=m0+1439.9;
+  const p0=polar(cx,cy,r,m0), p1=polar(cx,cy,r,m1);
+  const large=(m1-m0)>720?1:0;
+  return "M"+p0[0].toFixed(1)+" "+p0[1].toFixed(1)+
+    " A"+r+" "+r+" 0 "+large+" 1 "+p1[0].toFixed(1)+" "+p1[1].toFixed(1);
+}
+function renderSessions(){
+  const box=document.getElementById("sessionsCard");
+  if(!box) return;
+  const now=new Date();
+  const tp=parts(now,TZ);
+  const dayStart=zonedToUtc(tp.y,tp.m,tp.d,0,0,TZ);
+  const nd=addDays(tp.y,tp.m,tp.d,1);
+  const dayEnd=zonedToUtc(nd.y,nd.m,nd.d,0,0,TZ);
+  const spanMs=dayEnd-dayStart;
+  const toMins=t=>((t-dayStart)/spanMs)*1440;
+  const cx=200, cy=200;
+  let svg="";
+  /* hour ticks + labels, 0 at top, clockwise */
+  for(let h=0;h<24;h++){
+    const t0=polar(cx,cy,168,h*60), t1=polar(cx,cy,h%3===0?176:173,h*60);
+    svg+='<line class="sess-tick" x1="'+t0[0].toFixed(1)+'" y1="'+t0[1].toFixed(1)+
+      '" x2="'+t1[0].toFixed(1)+'" y2="'+t1[1].toFixed(1)+'"/>';
+    if(h%3===0){
+      const lp2=polar(cx,cy,190,h*60);
+      svg+='<text class="sess-hour" x="'+lp2[0].toFixed(1)+'" y="'+lp2[1].toFixed(1)+'">'+h+"</text>";
+    }
+  }
+  const rows=SESSIONS.map((sess,i)=>{
+    const r=156-i*23;
+    const st=sessState(sess,now);
+    svg+='<circle class="sess-track" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>';
+    sessIntervals(sess,dayStart,dayEnd).forEach(iv=>{
+      const m0=Math.max(0,toMins(Math.max(iv.a,dayStart)));
+      const m1=Math.min(1440,toMins(Math.min(iv.b,dayEnd)));
+      if(m1<=m0) return;
+      const op=st.status==="open"?0.95:st.status==="lunch"?0.6:0.35;
+      svg+='<path class="sess-arc" stroke="'+sess.color+'" opacity="'+op+
+        '" d="'+arcPath(cx,cy,r,m0,m1)+'"><title>'+escapeHtml(sess.name)+"</title></path>";
+    });
+    const local=sess.segs.map(seg=>hm(seg[0])+"–"+hm(seg[1])).join(", ");
+    let here="";
+    if(st.span){
+      /* full session span (first open to last close) in selected TZ */
+      const dayIvs=sessIntervals(sess,new Date(st.span.a-864e5),new Date(st.span.b.getTime()+864e5))
+        .filter(iv=>iv.day===st.span.day);
+      if(dayIvs.length){
+        here=" · "+fmtTime(dayIvs[0].a,TZ)+"–"+fmtTime(dayIvs[dayIvs.length-1].b,TZ)+
+          " "+TZ.split("/").pop().replace(/_/g," ");
+      }
+    }
+    const label=st.status==="open"?"Open":st.status==="lunch"?"Lunch":"Closed";
+    const count=st.until
+      ? (st.status==="open"?"closes in ":"opens in ")+fmtCountdown(st.until-now)
+      : "";
+    return '<div class="sess-row"><span class="sess-swatch" style="background:'+
+      sess.color+'"></span><div class="sess-main"><div class="sess-name">'+
+      escapeHtml(sess.name)+'</div><div class="sess-hours">'+local+" local"+here+
+      '</div></div><div class="sess-status"><span class="sess-pill'+
+      (st.status==="open"?" open":"")+'">'+label+'</span>'+
+      (count?'<div class="sess-count">'+count+"</div>":"")+"</div></div>";
+  }).join("");
+  const nowMins=toMins(now);
+  const hand=polar(cx,cy,164,nowMins), dot=polar(cx,cy,156,nowMins);
+  svg+='<line class="sess-hand" x1="'+cx+'" y1="'+cy+'" x2="'+hand[0].toFixed(1)+
+    '" y2="'+hand[1].toFixed(1)+'"/>';
+  svg+='<circle class="sess-now-dot" cx="'+dot[0].toFixed(1)+'" cy="'+dot[1].toFixed(1)+'" r="5"/>';
+  svg+='<text class="sess-center-time" x="'+cx+'" y="'+(cy-2)+'">'+fmtTime(now,TZ)+"</text>";
+  svg+='<text class="sess-center-tz" x="'+cx+'" y="'+(cy+22)+'">'+
+    escapeHtml(TZ.replace(/_/g," "))+"</text>";
+  const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
+    .map(s=>s.name).join(", ");
+  box.innerHTML='<div class="sess-layout"><div class="sess-clock">'+
+    '<svg viewBox="0 0 400 400" role="img" aria-label="24 hour session clock in '+
+    escapeHtml(TZ.replace(/_/g," "))+". Open now: "+escapeHtml(openNames||"none")+'">'+
+    svg+"</svg></div>"+
+    '<div class="sess-list">'+rows+"</div></div>"+
+    '<p class="muted sess-foot">Regular hours, Mon–Fri local time. '+
+    "Arcs show today in your selected time zone; exchange holidays not shown.</p>";
+}
+
 /* ---------- shell: time zone picker, tabs, tick ---------- */
 const tzSelect=document.getElementById("tz");
 const tzOptions=allZones().map(z=>'<option value="'+z+'"'+
@@ -1124,7 +1312,7 @@ function renderNow(){
 function setTimeZone(zone){
   TZ=zone; tzSelect.value=zone; monthCursor=null; weekDay=null; expandedEv=null;
   try{ localStorage.setItem(TZ_STORAGE_KEY,zone); }catch(e){}
-  renderNow(); renderMonth(); renderWeek();
+  renderNow(); renderMonth(); renderWeek(); renderSessions();
 }
 tzSelect.addEventListener("change",()=>setTimeZone(tzSelect.value));
 
@@ -1157,23 +1345,25 @@ if(!savedTZ){
    FedWatch (replaces content). Mobile segmented = Month / This week /
    FedWatch tabs. Panel .active drives mobile; body.fw-view drives
    desktop. */
-function setView(name){ /* name: month | week | fedwatch | calendar */
-  const fw=name==="fedwatch";
+function setView(name){ /* name: month | week | fedwatch | sessions | calendar */
+  const fw=name==="fedwatch", sess=name==="sessions";
   document.body.classList.toggle("fw-view",fw);
-  const mobilePanel=fw?"fedwatch":name==="week"?"week":"month";
-  ["month","week","fedwatch"].forEach(n=>{
+  document.body.classList.toggle("sess-view",sess);
+  const mobilePanel=fw?"fedwatch":sess?"sessions":name==="week"?"week":"month";
+  ["month","week","fedwatch","sessions"].forEach(n=>{
     document.getElementById("tab-"+n).classList.toggle("active",n===mobilePanel);
     document.getElementById("panel-"+n).classList.toggle("active",n===mobilePanel);
   });
-  document.getElementById("tab-calendar").classList.toggle("active",!fw);
+  document.getElementById("tab-calendar").classList.toggle("active",!fw&&!sess);
   if(name==="week") renderWeek();
+  if(sess) renderSessions();
   window.scrollTo({top:0});
 }
-["month","week","fedwatch","calendar"].forEach(name=>{
+["month","week","fedwatch","sessions","calendar"].forEach(name=>{
   document.getElementById("tab-"+name).addEventListener("click",()=>setView(name));
 });
-renderNow(); renderMonth(); renderWeek(); renderFedwatch();
-setInterval(()=>{ renderNow(); },30000);
+renderNow(); renderMonth(); renderWeek(); renderFedwatch(); renderSessions();
+setInterval(()=>{ renderNow(); renderSessions(); },30000);
 </script>
 </body>
 </html>
