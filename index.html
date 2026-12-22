@@ -96,6 +96,7 @@ body:has(#panel-week.active) .view-title-week{display:block}
 body:has(#panel-week.active) .view-title-month{display:none}
 .content{padding:22px 24px 40px;width:100%;max-width:1560px;margin:0 auto}
 .panel{display:none}.panel.active{display:block}
+.section-head{display:none}
 
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;
   padding:18px;box-shadow:var(--shadow)}
@@ -353,6 +354,21 @@ a:hover{text-decoration:underline}
   .ev .time{min-width:40px;font-size:12.5px}
   .ev .cur{min-width:28px;font-size:11px}
 }
+
+/* Desktop: Month and This week stacked, both visible, no tab switching.
+   Sidebar items act as scroll anchors (see tab JS). Mobile (<=860px)
+   keeps the tab behavior above untouched. Visibility is CSS-only, so
+   resizing across the breakpoint needs no state fix-up: whichever panel
+   carries .active is the one mobile shows. */
+@media (min-width:861px){
+  .panel{display:block;scroll-margin-top:68px}
+  #panel-week{margin-top:30px}
+  .section-head{display:block;font-size:19px;font-weight:600;
+    letter-spacing:-.01em;margin:0 0 14px}
+  /* Section headings carry the context; topbar keeps only the subtitle. */
+  .topbar h2{display:none}
+  body:has(#panel-week.active) .view-title-week{display:none}
+}
 </style>
 </head>
 <body>
@@ -396,6 +412,7 @@ a:hover{text-decoration:underline}
 
     <main class="content">
       <section class="panel active" id="panel-month">
+        <h2 class="section-head">Month</h2>
         <div class="month-layout">
           <div class="card">
             <div class="monthhead">
@@ -419,6 +436,7 @@ a:hover{text-decoration:underline}
       </section>
 
       <section class="panel" id="panel-week">
+        <h2 class="section-head">This week</h2>
         <div class="card">
           <div class="week-toolbar">
             <div class="nextup" id="nextUp">Loading Forex Factory week…</div>
@@ -793,6 +811,11 @@ if(!savedTZ){
       document.getElementById("panel-"+n).classList.toggle("active",n===name);
     });
     if(name==="week") renderWeek();
+    /* Desktop shows both panels stacked (CSS), so the sidebar items
+       scroll to their section instead of switching tabs. */
+    if(window.matchMedia("(min-width:861px)").matches)
+      document.getElementById("panel-"+name)
+        .scrollIntoView({behavior:"smooth",block:"start"});
   });
 });
 renderNow(); renderMonth(); renderWeek();
