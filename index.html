@@ -138,6 +138,17 @@ body:has(#panel-week.active) .view-title-month{display:none}
   box-shadow:none;width:11px;height:11px}
 .sw.today{border:1px solid var(--cell-border);box-shadow:inset 0 0 0 2px #ffffff}
 .sw.sel{border:1px solid var(--cell-border);box-shadow:inset 0 0 0 2px var(--cell-accent)}
+/* Selected-day explanation cards under the legend. */
+#dayExplain{display:flex;flex-direction:column;gap:10px}
+#dayExplain[hidden]{display:none}
+.day-explain-head{margin:0;font-size:14px;font-weight:600;letter-spacing:-.01em}
+.day-explain-card{display:flex;gap:10px;align-items:flex-start;
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;box-shadow:var(--shadow)}
+.day-explain-card .sw{margin-top:4px;width:14px;height:14px}
+.day-explain-card .sw.bank{width:13px;height:13px}
+.day-explain-card h4{margin:0 0 2px;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.day-explain-card p{margin:0;color:var(--muted);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .dow{text-align:center;font-size:11px;font-weight:600;color:var(--muted);
   padding:2px 0 6px;text-transform:uppercase;letter-spacing:.07em}
@@ -569,6 +580,7 @@ a:hover{text-decoration:underline}
             <h3 class="sidehead">Legend</h3>
             <div class="legend" id="monthLegend"></div>
           </div>
+          <div id="dayExplain" hidden></div>
         </div>
       </section>
 
@@ -793,6 +805,45 @@ function renderMonth(){
   legendEl.classList.toggle("has-sel",selMarkers.size>0);
   legendEl.querySelectorAll("[data-marker]").forEach(el=>
     el.classList.toggle("match",selMarkers.has(el.dataset.marker)));
+  /* Explanation cards for the selected day's markers (OIC wording),
+     stacked under the legend. Today alone, no markers, or no
+     selection hides the block. */
+  const explainEl=document.getElementById("dayExplain");
+  const explanations=[];
+  if(selectedDay){
+    const sExp=expiryTag(selectedDay);
+    if(sExp==="EXP") explanations.push(["exp","Monthly expiry",
+      "Monthly equity, index, and cash-settled currency options expiration date. "+
+      "Monthly expiring equity and P.M.-settled index options cease trading; "+
+      "expiring cash-settled currency options cease trading at 12:00 p.m. ET."]);
+    else if(sExp==="AM") explanations.push(["am","A.M.-settled cease trading",
+      "Monthly A.M.-settled index options cease trading (business day before monthly expiration)."]);
+    else if(sExp==="QEXP") explanations.push(["qexp","Quarterly expiration",
+      "Quarterly expiration date."]);
+    if(FOMC.has(selectedDay)) explanations.push(["fomc","FOMC",
+      "FOMC rate decision at "+etTimeInTz(selectedDay,14,0)+
+      " ("+TZ.replace(/_/g," ")+")."]);
+    if(CPI.has(selectedDay)) explanations.push(["cpi","CPI",
+      "CPI release at "+etTimeInTz(selectedDay,8,30)+
+      " ("+TZ.replace(/_/g," ")+")."]);
+    if(holidayName(selectedDay)) explanations.push(["hol","Exchange holiday",
+      "Exchange/OCC holiday — market closed."]);
+    if(bankHolidayName(selectedDay)) explanations.push(["bank","Bank holiday",
+      "Bank holiday — banks closed, market open."]);
+  }
+  if(explanations.length){
+    const sp=parseKey(selectedDay);
+    const heading=new Intl.DateTimeFormat("en-US",
+      {weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})
+      .format(new Date(Date.UTC(sp.y,sp.m-1,sp.d)));
+    explainEl.innerHTML='<h3 class="day-explain-head">'+heading+"</h3>"+
+      explanations.map(([cls,title,text])=>
+        '<div class="day-explain-card"><i class="sw '+cls+'"></i><div><h4>'+
+        title+"</h4><p>"+text+"</p></div></div>").join("");
+    explainEl.hidden=false;
+  }else{
+    explainEl.innerHTML=""; explainEl.hidden=true;
+  }
   const firstDow=(dowOf(y,m,1)+6)%7; /* Mon=0 */
   const start=addDays(y,m,1,-firstDow);
   const todayK=key(nowP.y,nowP.m,nowP.d);
@@ -830,7 +881,7 @@ document.getElementById("nextMonth").addEventListener("click",()=>{
    time-zone controls are exempt so using them keeps the selection. */
 document.addEventListener("click",e=>{
   if(!selectedDay || !(e.target instanceof Element)) return;
-  if(e.target.closest("#monthGrid,#monthLegend,#prevMonth,#nextMonth,.sidebar-foot,#tzModal")) return;
+  if(e.target.closest("#monthGrid,#monthLegend,#dayExplain,#prevMonth,#nextMonth,.sidebar-foot,#tzModal")) return;
   selectedDay=null; renderMonth();
 });
 
