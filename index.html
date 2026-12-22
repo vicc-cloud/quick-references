@@ -777,8 +777,8 @@ function renderMonth(){
   }
   const grid=document.getElementById("monthGrid");
   grid.innerHTML=html;
-  grid.querySelectorAll(".day").forEach(el=>el.addEventListener("click",()=>{
-    selectedDay=selectedDay===el.dataset.k?null:el.dataset.k; renderMonth(); }));
+  grid.onclick=e=>{ const el=e.target.closest(".day"); if(!el) return;
+    selectedDay=selectedDay===el.dataset.k?null:el.dataset.k; renderMonth(); };
 }
 document.getElementById("prevMonth").addEventListener("click",()=>{
   monthCursor=monthCursor.m===1?{y:monthCursor.y-1,m:12}:{y:monthCursor.y,m:monthCursor.m-1};
