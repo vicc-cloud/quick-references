@@ -601,8 +601,7 @@ function renderMonth(){
     '<span><i class="sw wexp"></i>Weekly expiry (holiday shift)</span>'+
     '<span><i class="sw hol"></i>US holiday</span>'+
     '<span><i class="sw early"></i>Early close '+etTimeInTz(key(y,m,15),13,0)+'</span>'+
-    '<span><i class="sw today"></i>Today</span>'+
-    '<span><i class="sw sel"></i>Selected</span>';
+    '<span><i class="sw today"></i>Today</span>';
   const firstDow=(dowOf(y,m,1)+6)%7; /* Mon=0 */
   const start=addDays(y,m,1,-firstDow);
   const todayK=key(nowP.y,nowP.m,nowP.d);
