@@ -212,8 +212,6 @@ body:has(#panel-week.active) .view-title-month{display:none}
 /* ---- This week ---- */
 .week-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;
   flex-wrap:wrap;margin-bottom:8px}
-.nextup{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
-  border-radius:10px;padding:10px 14px;font-size:13.5px;flex:1;min-width:300px}
 .filters{display:flex;flex-wrap:wrap;gap:10px}
 .seg{display:inline-flex;background:var(--hover);border-radius:9px;padding:3px;gap:2px}
 .fdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
@@ -425,7 +423,6 @@ a:hover{text-decoration:underline}
 
   /* This week */
   .week-toolbar{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:8px}
-  .nextup{min-width:0;width:100%;padding:10px 12px;font-size:13px}
   .filters{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
   .seg{display:flex;width:100%}
   .seg button{flex:1;height:40px;padding:0 8px;font-size:13px}
@@ -500,7 +497,6 @@ a:hover{text-decoration:underline}
   .month-layout{grid-template-columns:minmax(0,1fr);gap:16px}
   /* Week column is narrower: toolbar wraps, events single column. */
   .week-toolbar{flex-direction:column;align-items:stretch;gap:10px}
-  .nextup{min-width:0;width:100%}
   .filters{justify-content:flex-start}
   #weekEvents{grid-template-columns:minmax(0,1fr)}
   /* Section headings carry the context; topbar keeps only the subtitle. */
@@ -589,7 +585,6 @@ a:hover{text-decoration:underline}
         <div class="card">
           <div class="weekrow" id="weekRow"></div>
           <div class="week-toolbar">
-            <div class="nextup" id="nextUp">Loading Forex Factory week…</div>
             <div class="filters">
               <div class="seg" role="group" aria-label="Impact filter">
                 <button id="fRed" class="active"><span class="fdot" style="background:var(--red)"></span>High impact</button>
@@ -932,27 +927,21 @@ function evDetailHtml(e){
     ffDayParam(e)+'" target="_blank" rel="noopener">Open on Forex Factory ↗</a></div>';
 }
 function renderWeek(){
-  const row=document.getElementById("weekRow"), box=document.getElementById("weekEvents"),
-        next=document.getElementById("nextUp");
+  const row=document.getElementById("weekRow"), box=document.getElementById("weekEvents");
   if(ffError){
-    next.innerHTML="Could not load the Forex Factory feed (network or CORS). "+
+    row.innerHTML="";
+    box.innerHTML='<p class="muted">Could not load the Forex Factory feed (network or CORS). '+
       'Open the calendar directly: <a href="https://www.forexfactory.com/calendar" '+
-      'target="_blank" rel="noopener">forexfactory.com/calendar</a>';
-    row.innerHTML=""; box.innerHTML=""; return;
+      'target="_blank" rel="noopener">forexfactory.com/calendar</a></p>';
+    return;
   }
-  if(!ffEvents){ next.textContent="Loading Forex Factory week…"; return; }
+  if(!ffEvents){ box.innerHTML='<p class="muted">Loading Forex Factory week…</p>'; return; }
   const evs=filteredEvents(), days=weekDays();
   const nowP=parts(new Date(),TZ), todayK=key(nowP.y,nowP.m,nowP.d);
   /* No day highlighted by default, but today's events show below;
      only clear a stale selection. */
   if(weekDay && !days.some(d=>key(d.y,d.m,d.d)===weekDay)) weekDay=null;
   const shownDay=weekDay||todayK;
-  const upcoming=evs.filter(e=>new Date(e.date)>new Date())
-    .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
-  next.innerHTML=upcoming
-    ? "<strong>Next up:</strong> "+escapeHtml(upcoming.country)+" "+escapeHtml(upcoming.title)+
-      " — "+fmtDate(new Date(upcoming.date),TZ)+" "+fmtTime(new Date(upcoming.date),TZ)
-    : "No more filtered events this week.";
   row.innerHTML=days.map(d=>{
     const k=key(d.y,d.m,d.d), dayEvs=evs.filter(e=>evDayKey(e)===k);
     const c=i=>dayEvs.filter(e=>e.impact===i).length;
