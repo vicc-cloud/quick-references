@@ -67,6 +67,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,.day:focus-visible{
   color:#fff;display:grid;place-items:center;flex:none}
 @media (prefers-color-scheme:dark){.brand-mark{color:#04211c}}
 .brand h1{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.25}
+.brand .version-note{font-size:10px;margin-top:1px}
 .brand p{margin:0;font-size:12px;color:var(--muted);line-height:1.35}
 .nav-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
   color:var(--muted);padding:0 8px;margin:0 0 6px}
@@ -462,7 +463,6 @@ a:hover{text-decoration:underline}
     inset 0 0 0 1px var(--border)}
   .sidebar-foot{grid-area:foot;margin:0;border-top:none;padding:0;min-width:0}
   .sidebar-foot label,.nowline,.foot-note{display:none}
-  .version-note{display:block!important;text-align:right;font-size:10px;margin-top:2px}
   .sidebar-foot select{height:40px;padding:0 8px;font-size:13px}
 
   /* Brand + segmented nav already carry the context on mobile. */
@@ -605,7 +605,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.25.54</p>
       </div>
     </div>
 
@@ -636,7 +636,7 @@ a:hover{text-decoration:underline}
       <label for="tz">Time zone</label>
       <select id="tz" aria-label="Time zone"></select>
       <div class="nowline" id="nowline"></div>
-      <p class="foot-note">Standalone page — no account. Your time zone choice is saved on this device.</p><p class="foot-note version-note">Market Hub v2.25.53</p>
+      <p class="foot-note">Standalone page — no account. Your time zone choice is saved on this device.</p>
     </div>
   </aside>
 
