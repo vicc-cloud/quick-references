@@ -496,7 +496,11 @@ a:hover{text-decoration:underline}
   .sess-nowline{left:calc(var(--sess-name) + 8px +
     (100% - var(--sess-name) - var(--sess-status) - 16px) * var(--now-frac,0))}
   .sess-name{white-space:normal}
-  .sess-hours{display:none}
+  .sess-axis-row{grid-template-columns:0 minmax(0,1fr) 0}
+  .sess-tl-row{grid-template-columns:minmax(0,1fr);gap:4px}
+  .sess-name-cell{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .sess-status{text-align:left;display:flex;gap:8px;align-items:center}
+  .sess-nowline{left:calc((100%) * var(--now-frac,0))}
   .sess-now-time{font-size:24px}
   .sess-open-now{font-size:12px}
   .sess-name{font-size:13px;gap:6px}
@@ -1267,7 +1271,7 @@ function renderSessions(){
     }).join("");
     const ivsToday=sessIntervals(sess,dayStart,dayEnd);
     const local=ivsToday.length
-      ? ivsToday.map(iv=>fmtTime(iv.a,TZ)+"\u2013"+fmtTime(iv.b,TZ)).join(", ")
+      ? [...new Set(ivsToday.map(iv=>fmtTime(iv.a,TZ)+"\u2013"+fmtTime(iv.b,TZ)))].join(", ")
       : sess.segs.map(seg=>hm(seg[0])+"\u2013"+hm(seg[1])).join(", ");
     const label=st.status==="open"?"Open":"Closed";
     const count=st.until
