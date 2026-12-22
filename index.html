@@ -262,13 +262,15 @@ a:hover{text-decoration:underline}
   font-variant-numeric:tabular-nums;padding-bottom:8px;border-bottom:1px solid var(--border)}
 .fw-count-label{display:block;margin-top:7px;font-size:11px;font-weight:600;
   letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.fw-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.fw-head{display:flex;justify-content:space-between;align-items:center;
+  gap:16px;flex-wrap:wrap;margin:16px 0 4px}
+.fw-head-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .fw-head h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
 .fw-head .fw-sub{color:var(--muted);font-size:13px;margin:2px 0 0}
 .fw-current{border:1px solid var(--border);background:var(--surface2);border-radius:10px;
   padding:8px 12px;font-size:13px;color:var(--muted);white-space:nowrap}
 .fw-current strong{color:var(--text);font-size:15px}
-.fw-chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.fw-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .fw-chip{border:1px solid var(--border);border-radius:999px;padding:5px 12px;
   font-size:13px;color:var(--muted);background:var(--surface)}
 .fw-chip strong{color:var(--text)}
@@ -417,6 +419,10 @@ a:hover{text-decoration:underline}
   .ev .time{min-width:42px}
   .ev .cur{min-width:30px}
   .source{margin-top:12px}
+
+  /* FedWatch header stacks left on mobile */
+  .fw-head{flex-direction:column;align-items:flex-start;gap:12px}
+  .fw-chips{justify-content:flex-start;margin-left:0}
 
   /* Time zone prompt */
   .tz-overlay{padding:12px}
@@ -1015,13 +1021,14 @@ function renderFedwatch(){
     "<p>The next FOMC meeting is in:</p>"+
     '<div class="fw-count-boxes">'+cdBox("fwCdDays","Days")+cdBox("fwCdHrs","Hrs")+
     cdBox("fwCdMin","Min")+cdBox("fwCdSec","Sec")+"</div></div>"+
-    '<div class="fw-head"><div class="fw-current">Current target <strong>'+
+    '<div class="fw-head"><div class="fw-head-left">'+
+    '<div class="fw-current">Current target <strong>'+
     escapeHtml(FEDWATCH.current)+" bps</strong></div>"+
     '<p class="fw-sub">Target rate probabilities (CME FedWatch)</p></div>'+
     '<div class="fw-chips">'+
     '<span class="fw-chip">Ease <strong>'+fmt(ease)+"</strong></span>"+
     '<span class="fw-chip">No change <strong>'+fmt(noChange)+"</strong></span>"+
-    '<span class="fw-chip hike">Hike <strong>'+fmt(hike)+"</strong></span></div>"+
+    '<span class="fw-chip hike">Hike <strong>'+fmt(hike)+"</strong></span></div></div>"+
     '<div class="fw-chart">'+cols+"</div>"+
     '<div class="fw-labels">'+labels+"</div>"+
     '<p class="fw-axis">Target range (bps)</p>'+history+
