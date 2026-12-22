@@ -597,11 +597,11 @@ function renderMonth(){
   document.getElementById("monthTitle").textContent =
     dtf("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,1)));
   document.getElementById("monthLegend").innerHTML =
-    '<span><i class="sw exp"></i>Monthly expiry</span>'+
     '<span><i class="sw tw"></i>Triple witching</span>'+
-    '<span><i class="sw wexp"></i>Weekly expiry (holiday shift)</span>'+
     '<span><i class="sw fomc"></i>FOMC '+etTimeInTz(key(y,m,15),14,0)+'</span>'+
     '<span><i class="sw cpi"></i>CPI '+etTimeInTz(key(y,m,15),8,30)+'</span>'+
+    '<span><i class="sw exp"></i>Monthly expiry</span>'+
+    '<span><i class="sw wexp"></i>Weekly expiry (holiday shift)</span>'+
     '<span><i class="sw hol"></i>US holiday</span>'+
     '<span><i class="sw early"></i>Early close '+etTimeInTz(key(y,m,15),13,0)+'</span>'+
     '<span><i class="sw today"></i>Today</span>'+
