@@ -606,7 +606,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.25.56</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.25.57</p>
       </div>
     </div>
 
@@ -1277,7 +1277,7 @@ function renderSessions(){
         if(m1>g0){
           glow='<span class="sess-bar-glow" style="left:'+(g0/1440*100).toFixed(2)+
             "%;width:"+((m1-g0)/1440*100).toFixed(2)+"%;background:"+sess.color+
-            ";opacity:.95;box-shadow:0 0 14px 2px "+sess.color+'"></span>';
+            ";opacity:1;box-shadow:0 0 8px 0 "+sess.color+'"></span>';
         }
       }
       return '<span class="sess-bar" title="'+escapeHtml(sess.name)+" "+
