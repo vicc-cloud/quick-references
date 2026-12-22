@@ -1012,10 +1012,9 @@ function renderFedwatch(){
     "<p>The next FOMC meeting is in:</p>"+
     '<div class="fw-count-boxes">'+cdBox("fwCdDays","Days")+cdBox("fwCdHrs","Hrs")+
     cdBox("fwCdMin","Min")+cdBox("fwCdSec","Sec")+"</div></div>"+
-    '<div class="fw-head"><div><h3>Next FOMC — '+escapeHtml(FEDWATCH.next.date)+"</h3>"+
+    '<div class="fw-head"><div class="fw-current">Current target <strong>'+
+    escapeHtml(FEDWATCH.current)+" bps</strong></div>"+
     '<p class="fw-sub">Target rate probabilities (CME FedWatch)</p></div>'+
-    '<div class="fw-current">Current target <strong>'+escapeHtml(FEDWATCH.current)+
-    " bps</strong></div></div>"+
     '<div class="fw-chips">'+
     '<span class="fw-chip">Ease <strong>'+fmt(ease)+"</strong></span>"+
     '<span class="fw-chip">No change <strong>'+fmt(noChange)+"</strong></span>"+
