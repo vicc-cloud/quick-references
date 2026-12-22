@@ -24,6 +24,8 @@
   --cell-macro-tag:oklch(50.5% .213 27.518);
   --cell-wexp-bg:oklch(95.3% .051 180.801); --cell-wexp-ring:oklch(85.5% .138 181.071);
   --cell-wexp-text:oklch(38.6% .063 188.416);
+  --cell-qexp-bg:oklch(96.2% .059 95.617); --cell-qexp-ring:oklch(87.9% .169 91.605);
+  --cell-qexp-text:oklch(41.4% .112 45.904);
   --cell-early-tag:oklch(55.4% .046 257.417);
 }
 @media (prefers-color-scheme:dark){
@@ -41,6 +43,8 @@
     --cell-macro-tag:oklch(80.8% .114 19.571);
     --cell-wexp-bg:oklch(27.7% .046 192.524);--cell-wexp-ring:oklch(43.7% .078 188.216);
     --cell-wexp-text:oklch(95.3% .051 180.801);
+    --cell-qexp-bg:oklch(27.9% .077 45.635);--cell-qexp-ring:oklch(47.3% .137 46.201);
+    --cell-qexp-text:oklch(96.2% .059 95.617);
     --cell-early-tag:oklch(70.4% .04 256.788);}
 }
 *{box-sizing:border-box}
@@ -125,6 +129,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sw.exp{background:var(--cell-accent);box-shadow:inset 0 0 0 1px var(--cell-accent)}
 .sw.wexp{background:var(--cell-wexp-bg);box-shadow:inset 0 0 0 1px var(--cell-wexp-ring)}
 .sw.tw{background:var(--cell-accent);box-shadow:inset 0 0 0 2px #f59e0b}
+.sw.qexp{background:var(--cell-qexp-bg);box-shadow:inset 0 0 0 1px var(--cell-qexp-ring)}
 .sw.fomc,.sw.cpi{background:var(--cell-macro-bg);
   box-shadow:inset 0 0 0 1px var(--cell-macro-legend-ring)}
 .sw.hol{background:var(--cell-hol-bg);box-shadow:inset 0 0 0 1px var(--cell-hol-ring)}
@@ -136,7 +141,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
   padding:2px 0 6px;text-transform:uppercase;letter-spacing:.07em}
 /* Day cells: exact Calendar-space system. No border; 1px inset ring;
    radius 6, padding 2, flex column centered. Fill precedence (JS):
-   monthly expiry > holiday > FOMC/CPI > weekly WEXP > default.
+   monthly expiry > quarterly QEXP > holiday > FOMC/CPI > weekly WEXP > default.
    Concentric inset rings, cumulative spreads innermost-first:
    selected (not today) 2px accent, today 2px white, triple witching
    3px amber, early close 2px slate, FOMC/CPI coinciding with
@@ -173,6 +178,8 @@ body:has(#panel-week.active) .view-title-month{display:none}
   font-weight:600}
 .day.fill-wexp{background:var(--cell-wexp-bg);--cell-ring:var(--cell-wexp-ring);
   color:var(--cell-wexp-text);font-weight:600}
+.day.fill-qexp{background:var(--cell-qexp-bg);--cell-ring:var(--cell-qexp-ring);
+  color:var(--cell-qexp-text);font-weight:600}
 /* Tags: plain text, no background/border/padding. */
 .tags{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1}
 .tags:empty{display:none}
@@ -713,9 +720,17 @@ function isEarlyClose(k){
   if(p.m===7 && p.d===3) return true;                            /* before Independence Day */
   return false;
 }
-/* options expiry for a date key: "EXP", "EXP·TW", "WEXP" or null */
+/* options expiry for a date key: "EXP", "EXP·TW", "QEXP", "WEXP" or null.
+   Quarterly expiration: last trading day of Mar/Jun/Sep/Dec (walk back
+   over weekends/holidays). Takes precedence over the WEXP tag. */
 function expiryTag(k){
   const p=parseKey(k), w=dowOf(p.y,p.m,p.d);
+  if([3,6,9,12].includes(p.m)){
+    let q={y:p.y,m:p.m,d:new Date(Date.UTC(p.y,p.m,0)).getUTCDate()};
+    while(dowOf(q.y,q.m,q.d)===0||dowOf(q.y,q.m,q.d)===6||
+          holidayName(key(q.y,q.m,q.d))) q=addDays(q.y,q.m,q.d,-1);
+    if(q.y===p.y&&q.m===p.m&&q.d===p.d) return "QEXP";
+  }
   const thirdFri = nthDow(p.y,p.m,5,3);
   const monthlyDay = holidayName(key(p.y,p.m,thirdFri)) ? thirdFri-1 : thirdFri;
   if(p.d===monthlyDay && (w===5||w===4))
@@ -745,6 +760,7 @@ function renderMonth(){
   const legendEl=document.getElementById("monthLegend");
   const legendHtml=
     '<span data-marker="tw"><i class="sw tw"></i>Triple witching</span>'+
+    '<span data-marker="qexp"><i class="sw qexp"></i>Quarterly expiration</span>'+
     '<span data-marker="fomc"><i class="sw fomc"></i>FOMC '+etTimeInTz(key(y,m,15),14,0)+'</span>'+
     '<span data-marker="cpi"><i class="sw cpi"></i>CPI '+etTimeInTz(key(y,m,15),8,30)+'</span>'+
     '<span data-marker="exp"><i class="sw exp"></i>Monthly expiry</span>'+
@@ -760,6 +776,10 @@ function renderMonth(){
     const sExp=expiryTag(selectedDay);
     if(sExp==="EXP·TW"){ selMarkers.add("tw"); selMarkers.add("exp"); selMarkers.add("wexp"); }
     else if(sExp==="EXP") selMarkers.add("exp");
+    else if(sExp==="QEXP"){ selMarkers.add("qexp");
+      const sp=parseKey(selectedDay);
+      if(dowOf(sp.y,sp.m,sp.d)===4){ const fri=addDays(sp.y,sp.m,sp.d,1);
+        if(holidayName(key(fri.y,fri.m,fri.d))) selMarkers.add("wexp"); } }
     else if(sExp==="WEXP") selMarkers.add("wexp");
     if(FOMC.has(selectedDay)) selMarkers.add("fomc");
     if(CPI.has(selectedDay)) selMarkers.add("cpi");
@@ -777,15 +797,16 @@ function renderMonth(){
   for(let i=0;i<42;i++){
     const c=addDays(start.y,start.m,start.d,i), k=key(c.y,c.m,c.d);
     const hol=holidayName(k), exp=expiryTag(k), early=isEarlyClose(k);
-    const isMacro=FOMC.has(k)||CPI.has(k), isExpiry=!!exp&&exp!=="WEXP";
-    const macroRing=isMacro&&(isExpiry||!!hol);
-    const fill=c.m!==m?"fill-out":isExpiry?"fill-expiry":hol?"fill-holiday"
-      :isMacro?"fill-macro":exp==="WEXP"?"fill-wexp":"fill-default";
+    const isMacro=FOMC.has(k)||CPI.has(k);
+    const isExpiry=exp==="EXP"||exp==="EXP·TW", isQexp=exp==="QEXP";
+    const macroRing=isMacro&&(isExpiry||isQexp||!!hol);
+    const fill=c.m!==m?"fill-out":isExpiry?"fill-expiry":isQexp?"fill-qexp"
+      :hol?"fill-holiday":isMacro?"fill-macro":exp==="WEXP"?"fill-wexp":"fill-default";
     const dim=k<todayK||dowOf(c.y,c.m,c.d)===0||dowOf(c.y,c.m,c.d)===6;
     const hasRings=(k===selectedDay&&k!==todayK)||k===todayK||
       exp==="EXP·TW"||early||macroRing;
     let tags="";
-    if(exp) tags+='<span class="tag '+(exp==="WEXP"?"wexp":"exp")+'">'+exp+"</span>";
+    if(exp) tags+='<span class="tag '+(exp==="WEXP"?"wexp":exp==="QEXP"?"qexp":"exp")+'">'+exp+"</span>";
     if(FOMC.has(k)) tags+='<span class="tag fomc">FOMC</span>';
     if(CPI.has(k)) tags+='<span class="tag cpi">CPI</span>';
     if(hol) tags+='<span class="tag hol">HOL</span>';
