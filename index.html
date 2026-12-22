@@ -1265,7 +1265,7 @@ function renderSessions(){
       const m1=Math.min(1440,toMins(Math.min(iv.b,dayEnd)));
       if(m1<=m0) return "";
       const left=(m0/1440*100).toFixed(2), width=((m1-m0)/1440*100).toFixed(2);
-      const op=st.status==="open"?0.95:0.45;
+      const op=0.45;
       return '<span class="sess-bar" title="'+escapeHtml(sess.name)+" "+
         fmtTime(iv.a,TZ)+"\u2013"+fmtTime(iv.b,TZ)+
         '" style="left:'+left+"%;width:"+width+"%;background:"+sess.color+
