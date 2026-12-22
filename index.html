@@ -214,9 +214,22 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .counts .r{color:var(--red)}.counts .o{color:var(--orange)}.counts .y{color:var(--yellow)}
 #weekEvents{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;margin-top:8px}
 #weekEvents>.muted{grid-column:1/-1}
-.ev{display:flex;gap:10px;padding:9px 6px;border-bottom:1px solid var(--border);
+.ev-item{border-bottom:1px solid var(--border);min-width:0}
+.ev{display:flex;gap:10px;width:100%;padding:9px 6px;border:none;background:none;
+  color:inherit;font:inherit;text-align:left;cursor:pointer;
   align-items:baseline;border-radius:6px}
 .ev:hover{background:var(--surface2)}
+.ev .ev-title{flex:1;min-width:0}
+.ev .chev{flex:none;align-self:center;color:var(--muted);
+  transition:transform .15s ease}
+.ev[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.ev-detail{margin:2px 6px 12px;padding:12px 14px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;font-size:13px}
+.ev-detail h4{margin:0 0 10px;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.ev-detail dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0}
+.ev-detail dt{color:var(--muted);font-weight:500}
+.ev-detail dd{margin:0;font-weight:500}
+.ev-detail .ff-link{display:inline-block;margin-top:12px;font-weight:500}
 .ev .time{font-weight:600;font-size:13px;min-width:46px}
 .ev .cur{font-weight:700;font-size:11.5px;min-width:34px;color:var(--muted);letter-spacing:.03em}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;align-self:center}
@@ -669,7 +682,7 @@ document.getElementById("nextMonth").addEventListener("click",()=>{
 
 /* ---------- This week tab (Forex Factory feed) ---------- */
 let ffEvents=null, ffError=false, weekDay=null;
-let impactFilter="red", currencyFilter="USD";
+let impactFilter="red", currencyFilter="USD", expandedEv=null;
 function filteredEvents(){
   if(!ffEvents) return [];
   return ffEvents.filter(e=>{
@@ -684,6 +697,35 @@ function weekDays(){
   return Array.from({length:7},(_,i)=>addDays(monday.y,monday.m,monday.d,i));
 }
 function evDayKey(e){ const p=parts(new Date(e.date),TZ); return key(p.y,p.m,p.d); }
+function evKey(e){ return e.date+"|"+e.country+"|"+e.title; }
+function countdownText(e){
+  const diff=new Date(e.date)-new Date(), past=diff<0, mins=Math.round(Math.abs(diff)/60000);
+  let span;
+  if(mins<1) span="<1m";
+  else if(mins<60) span=mins+"m";
+  else if(mins<1440) span=Math.floor(mins/60)+"h "+(mins%60)+"m";
+  else span=Math.floor(mins/1440)+"d "+Math.floor((mins%1440)/60)+"h";
+  return past ? "released "+span+" ago" : "in "+span;
+}
+function ffDayParam(e){
+  const p=parts(new Date(e.date),TZ);
+  const mon=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"][p.m-1];
+  return mon+p.d+"."+p.y;
+}
+function evDetailHtml(e){
+  const when=fmtDate(new Date(e.date),TZ)+" · "+fmtTime(new Date(e.date),TZ)+
+    " ("+TZ.replace(/_/g," ")+")";
+  const row=(k,v)=>"<dt>"+k+"</dt><dd>"+escapeHtml(v)+"</dd>";
+  return '<div class="ev-detail"><h4>'+escapeHtml(e.title)+"</h4><dl>"+
+    row("Currency",e.country)+
+    row("Date / time",when)+
+    row("Impact",e.impact+" impact")+
+    row("Forecast",e.forecast||"—")+
+    row("Previous",e.previous||"—")+
+    row("Status",countdownText(e))+
+    '</dl><a class="ff-link" href="https://www.forexfactory.com/calendar?day='+
+    ffDayParam(e)+'" target="_blank" rel="noopener">Open on Forex Factory ↗</a></div>';
+}
 function renderWeek(){
   const row=document.getElementById("weekRow"), box=document.getElementById("weekEvents"),
         next=document.getElementById("nextUp");
@@ -716,21 +758,33 @@ function renderWeek(){
       '</div><div class="dn">'+d.d+'</div><div class="counts">'+(counts||"·")+"</div></button>";
   }).join("");
   row.querySelectorAll(".wday").forEach(el=>el.addEventListener("click",()=>{
-    weekDay=el.dataset.k; renderWeek(); }));
+    weekDay=el.dataset.k; expandedEv=null; renderWeek(); }));
   const dayEvs=evs.filter(e=>evDayKey(e)===weekDay)
     .sort((a,b)=>new Date(a.date)-new Date(b.date));
   box.innerHTML=dayEvs.length ? dayEvs.map(e=>{
     const meta=[e.forecast?"Forecast "+e.forecast:"",e.previous?"Previous "+e.previous:""]
       .filter(Boolean).join(" · ");
-    return '<div class="ev"><span class="time">'+fmtTime(new Date(e.date),TZ)+
+    const open=expandedEv===evKey(e);
+    return '<div class="ev-item"><button type="button" class="ev" data-ev="'+
+      escapeHtml(evKey(e))+'" aria-expanded="'+open+'"><span class="time">'+
+      fmtTime(new Date(e.date),TZ)+
       '</span><span class="dot '+escapeHtml(e.impact)+'"></span><span class="cur">'+
-      escapeHtml(e.country)+'</span><span>'+escapeHtml(e.title)+
-      (meta?'<div class="meta">'+escapeHtml(meta)+"</div>":"")+"</span></div>";
+      escapeHtml(e.country)+'</span><span class="ev-title">'+escapeHtml(e.title)+
+      (meta?'<div class="meta">'+escapeHtml(meta)+"</div>":"")+"</span>"+
+      '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" '+
+      'stroke="currentColor" stroke-width="2" stroke-linecap="round" '+
+      'stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
+      "</button>"+(open?evDetailHtml(e):"")+"</div>";
   }).join("") : '<p class="muted">No filtered events this day.</p>';
+  box.querySelectorAll(".ev").forEach(el=>el.addEventListener("click",()=>{
+    expandedEv=expandedEv===el.dataset.ev ? null : el.dataset.ev;
+    renderWeek();
+  }));
 }
 function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,
   c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function setFilter(){
+  expandedEv=null;
   document.getElementById("fRed").classList.toggle("active",impactFilter==="red");
   document.getElementById("fOrange").classList.toggle("active",impactFilter!=="red");
   document.getElementById("fUsd").classList.toggle("active",currencyFilter==="USD");
