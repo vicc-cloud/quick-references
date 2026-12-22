@@ -1265,7 +1265,10 @@ function renderSessions(){
         '" style="left:'+left+"%;width:"+width+"%;background:"+sess.color+
         ";opacity:"+op+'"></span>';
     }).join("");
-    const local=sess.segs.map(seg=>hm(seg[0])+"\u2013"+hm(seg[1])).join(", ");
+    const ivsToday=sessIntervals(sess,dayStart,dayEnd);
+    const local=ivsToday.length
+      ? ivsToday.map(iv=>fmtTime(iv.a,TZ)+"\u2013"+fmtTime(iv.b,TZ)).join(", ")
+      : sess.segs.map(seg=>hm(seg[0])+"\u2013"+hm(seg[1])).join(", ");
     const label=st.status==="open"?"Open":"Closed";
     const count=st.until
       ? (st.status==="open"?"closes in ":"opens in ")+fmtCountdown(st.until-now)
@@ -1273,7 +1276,7 @@ function renderSessions(){
     return '<div class="sess-tl-row"><div class="sess-name-cell">'+
       '<div class="sess-name"><span class="sess-swatch" style="background:'+
       sess.color+'"></span>'+escapeHtml(sess.name)+"</div>"+
-      '<div class="sess-hours">'+local+" local</div></div>"+
+      '<div class="sess-hours">'+local+"</div></div>"+
       '<div class="sess-track">'+bars+"</div>"+
       '<div class="sess-status"><span class="sess-pill'+
       (st.status==="open"?" open":"")+'">'+label+"</span>"+
