@@ -727,15 +727,13 @@ try{
   if(v){ new Intl.DateTimeFormat("en-GB",{timeZone:v}); savedTZ = v; }
 }catch(e){ savedTZ = null; }
 let TZ = savedTZ || "Europe/Stockholm";
-const COMMON_TZ = ["Europe/Stockholm","America/Sao_Paulo","America/New_York","Europe/London",
-  "Asia/Tokyo","UTC","Europe/Berlin","America/Chicago","America/Los_Angeles","Asia/Shanghai",
-  "Australia/Sydney","Asia/Kolkata"];
-function allZones(){
-  let z=[]; try{ z = Intl.supportedValuesOf("timeZone"); }catch(e){}
-  if(!z.length) z = COMMON_TZ.slice();
-  const rest = z.filter(x=>!COMMON_TZ.includes(x));
-  return COMMON_TZ.concat(rest);
-}
+const COMMON_TZ = ["UTC","Europe/London","Europe/Berlin","Europe/Stockholm","Europe/Moscow",
+  "America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Toronto",
+  "America/Mexico_City","America/Bogota","America/Lima","America/Santiago","America/Sao_Paulo",
+  "America/Argentina/Buenos_Aires","Asia/Dubai","Asia/Karachi","Asia/Kolkata","Asia/Dhaka",
+  "Asia/Bangkok","Asia/Singapore","Asia/Hong_Kong","Asia/Shanghai","Asia/Tokyo","Asia/Seoul",
+  "Australia/Perth","Australia/Sydney","Pacific/Auckland"];
+function allZones(){ return COMMON_TZ.slice(); }
 const dtfCache={};
 function dtf(tz,opts){ const k=tz+JSON.stringify(opts);
   if(!dtfCache[k]) dtfCache[k]=new Intl.DateTimeFormat("en-GB",Object.assign({timeZone:tz},opts));
