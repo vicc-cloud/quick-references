@@ -123,10 +123,11 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-axis-row,.sess-tl-row{display:grid;
   grid-template-columns:var(--sess-name) minmax(0,1fr) var(--sess-status);
   column-gap:12px;align-items:center}
-.sess-axis{position:relative;height:34px;color:var(--muted);background-image:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 4.1667%);background-size:100% 5px;background-repeat:no-repeat;background-position:bottom;
+.sess-axis{position:relative;height:38px;color:var(--muted);background-image:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 4.1667%);background-size:100% 5px;background-repeat:no-repeat;background-position:bottom;
   font-size:11px;font-weight:600}
-.sess-axis span{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
+.sess-axis span{position:absolute;top:15px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
 .sess-icon{display:block;line-height:0}
+.sess-axis .sess-sunrise,.sess-axis .sess-sunset{top:0}
 .sess-vol{position:relative;height:26px;margin-top:2px}
 .sess-vol-bar{position:absolute;bottom:0;width:3.2%;border-radius:2px 2px 0 0;background:var(--accent);opacity:.55}
 .sess-vol-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -615,7 +616,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.28.4</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.28.5</p>
       </div>
     </div>
 
