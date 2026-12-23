@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.14</p>
+        <p class="version-note">v2.35.15</p>
       </div>
     </div>
 
@@ -1364,8 +1364,7 @@ function renderSessions(){
       ? (st.status==="open"?"closes in ":"opens in ")+fmtCountdown(st.until-now)
       : "";
     return '<div class="sess-tl-row"><div class="sess-name-cell">'+
-      '<div class="sess-name"><span class="sess-swatch" style="background:'+
-      sess.color+'"></span>'+escapeHtml(sess.name)+"</div>"+
+      '<div class="sess-name">'+escapeHtml(sess.name)+"</div>"+
       '<div class="sess-hours">'+local+"</div></div>"+
       '<div class="sess-track">'+bars+tick+"</div>"+
       '<div class="sess-status">'+
