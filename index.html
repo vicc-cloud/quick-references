@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.6</p>
+        <p class="version-note">v2.35.7</p>
       </div>
     </div>
 
@@ -1379,7 +1379,7 @@ function renderSessions(){
     const cols={L:"#344052",M:"#b48232",H:"#2daa50",X:"#e03131"};
     let segs="";
     for(let k=-1;k<=1;k++)for(let i=0;i<SEG.length-1;i++){
-      const x0=(SEG[i][0]+off-2+k*24)*10, x1=(SEG[i+1][0]+off-2+k*24)*10;
+      const x0=(SEG[i][0]+off+k*24)*10, x1=(SEG[i+1][0]+off+k*24)*10;
       if(x1<0||x0>240) continue;
       const a=Math.max(0,x0), b=Math.min(240,x1);
       segs+='<rect x="'+(a+1)+'" y="6" width="'+Math.max(0,b-a-2)+'" height="14" rx="4" fill="'+cols[SEG[i][1]]+'"/>';
