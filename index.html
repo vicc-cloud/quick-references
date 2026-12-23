@@ -631,7 +631,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.33.1</p>
+        <p class="version-note">v2.33.2</p>
       </div>
     </div>
 
@@ -1419,7 +1419,12 @@ document.addEventListener("pointerdown",e=>{
     document.removeEventListener("pointerup",up);
     const from=scrubFrac; scrubFrac=null;
     const tlEl=document.querySelector(".sess-timeline");
-    const target=tlEl?parseFloat(tlEl.style.getPropertyValue("--now-frac"))||0:0;
+    let target=tlEl?parseFloat(tlEl.style.getPropertyValue("--now-frac"))||0:0;
+    if(window.innerWidth>860&&tlEl){const r2=tlEl.getBoundingClientRect();
+      const cs=getComputedStyle(tlEl);
+      const nameW=parseFloat(cs.getPropertyValue("--sess-name"))||150;
+      const statW=parseFloat(cs.getPropertyValue("--sess-status"))||110;
+      target=(nameW+12+(r2.width-nameW-statW-24)*target)/r2.width;}
     const nl=document.querySelector(".sess-nowline");
     if(nl&&from!==null){
       const t0=performance.now(),dur=650;
