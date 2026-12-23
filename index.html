@@ -631,7 +631,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.31.2</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.31.3</p>
       </div>
     </div>
 
@@ -1422,10 +1422,19 @@ document.addEventListener("pointerdown",e=>{
   move(e);
   const up=()=>{ document.removeEventListener("pointermove",move);
     document.removeEventListener("pointerup",up);
-    line.style.transition="left .6s cubic-bezier(.22,1,.36,1)";
-    scrubFrac=null; renderSessions();
+    const from=scrubFrac; scrubFrac=null;
+    const tlEl=document.querySelector(".sess-timeline");
+    const target=tlEl?parseFloat(tlEl.style.getPropertyValue("--now-frac"))||0:0;
     const nl=document.querySelector(".sess-nowline");
-    if(nl){ nl.style.transition="none"; } };
+    if(nl&&from!==null){
+      const t0=performance.now(),dur=650;
+      const step=t=>{const k=Math.min(1,(t-t0)/dur);
+        const e2=1-Math.pow(1-k,3);
+        nl.style.left=((from+(target-from)*e2)*100)+"%";
+        if(k<1) requestAnimationFrame(step);
+        else renderSessions();};
+      requestAnimationFrame(step);
+    } else renderSessions(); };
   document.addEventListener("pointermove",move);
   document.addEventListener("pointerup",up);
 });
