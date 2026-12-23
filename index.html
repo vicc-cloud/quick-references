@@ -643,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.36.1</p>
+        <p class="version-note">v2.36.2</p>
       </div>
     </div>
 
@@ -1085,7 +1085,7 @@ function renderWeek(){
     return;
   }
   if(!ffEvents){ nextEl.hidden=true; box.innerHTML='<p class="muted">Loading Forex Factory week…</p>'; return; }
-  const nextRed=ffEvents.filter(e=>e.impact==="High"&&
+  const nextRed=ffEvents.filter(e=>(impactFilter==="red"?e.impact==="High":["High","Medium","Low"].includes(e.impact))&&
       (currencyFilter!=="USD"||e.country==="USD")&&new Date(e.date)>new Date())
     .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
   nextEl.hidden=false;
@@ -1094,7 +1094,7 @@ function renderWeek(){
       '<span class="ntitle"><b>'+escapeHtml(nextRed.country)+'</b> '+escapeHtml(nextRed.title)+'</span>'+
       '<span class="nwhen">'+fmtDate(new Date(nextRed.date),TZ)+' · '+fmtTime(new Date(nextRed.date),TZ)+'</span>'
     : '<span class="ndot"></span><span class="nmain">Next up</span>'+
-      '<span class="ntitle">No more red '+(currencyFilter==="USD"?"USD ":"")+'events this week</span>';
+      '<span class="ntitle">No more '+(impactFilter==="red"?"red ":"")+(currencyFilter==="USD"?"USD ":"")+'events this week</span>';
   const evs=filteredEvents(), days=weekDays();
   const nowP=parts(new Date(),TZ), todayK=key(nowP.y,nowP.m,nowP.d);
   /* No day highlighted by default, but today's events show below;
