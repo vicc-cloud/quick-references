@@ -153,9 +153,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
   background:var(--text);z-index:2;pointer-events:none;
   left:calc(var(--sess-name) + 12px +
     (100% - var(--sess-name) - var(--sess-status) - 24px) * var(--now-frac,0))}
-.sess-nowline::before{content:"";position:absolute;top:-4px;left:50%;
-  width:8px;height:8px;border-radius:50%;background:var(--text);
-  transform:translateX(-50%);box-shadow:0 0 0 2px var(--surface)}
+
 .sess-status{text-align:right;min-width:0}
 .sess-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;
   font-weight:600;border:1px solid var(--border);color:var(--muted)}
@@ -616,7 +614,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.28.7</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.28.8</p>
       </div>
     </div>
 
