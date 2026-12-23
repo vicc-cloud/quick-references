@@ -130,6 +130,8 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-axis .sess-sunrise,.sess-axis .sess-sunset{top:0}
 .sess-vol{position:relative;height:26px;margin-top:2px}
 .sess-vol-bar{position:absolute;bottom:0;width:3.2%;border-radius:2px 2px 0 0;background:var(--accent);opacity:.55}
+.sess-now-row{display:flex;align-items:center;gap:10px}
+.h12-select{padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px}
 .h12-toggle{margin-top:8px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;cursor:pointer}
 .h12-toggle.active{color:var(--accent);border-color:var(--accent)}
 .sess-vol-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -616,7 +618,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.29.1</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.29.2</p>
       </div>
     </div>
 
@@ -646,7 +648,6 @@ a:hover{text-decoration:underline}
     <div class="sidebar-foot">
       <label for="tz">Time zone</label>
       <select id="tz" aria-label="Time zone"></select>
-      <button id="h12Toggle" class="h12-toggle" type="button">12h / 24h</button>
       <div class="nowline" id="nowline"></div>
       <p class="foot-note">Standalone page — no account. Your time zone choice is saved on this device.</p>
     </div>
@@ -1369,7 +1370,10 @@ function renderSessions(){
     }
     return '<canvas id="volCanvas" data-vals="'+vals.map(v=>v.toFixed(3)).join(",")+'" style="width:100%;height:26px;display:block"></canvas>';})();
   box.innerHTML='<div class="sess-head"><div>'+
-    '<div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
+    '<div class="sess-now-row"><div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
+    '<select id="h12Select" class="h12-select" aria-label="Clock format">'+
+    '<option value="24"'+(H12?"":" selected")+'>24h</option>'+
+    '<option value="12"'+(H12?" selected":"")+'>12h</option></select></div>'+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
     '<div class="sess-open-now">'+
     (openNames?"Open now: <strong>"+escapeHtml(openNames)+"</strong>"
@@ -1423,12 +1427,11 @@ function setTimeZone(zone){
   renderNow(); renderMonth(); renderWeek(); renderSessions();
 }
 tzSelect.addEventListener("change",()=>setTimeZone(tzSelect.value));
-const h12Btn=document.getElementById("h12Toggle");
-function syncH12(){ h12Btn.textContent=H12?"12h":"24h"; h12Btn.classList.toggle("active",H12); }
-syncH12();
-h12Btn.addEventListener("click",()=>{ H12=!H12;
-  try{ localStorage.setItem("market-hub-h12",H12?"1":"0"); }catch(e){}
-  syncH12(); renderNow(); renderWeek(); renderSessions(); });
+document.addEventListener("change",e=>{
+  if(e.target.id!=="h12Select") return;
+  H12=e.target.value==="12";
+  try{ localStorage.setItem("market-hub-h12",H12?"1":"0"); }catch(err){}
+  renderNow(); renderWeek(); renderSessions(); });
 
 /* ---------- time zone prompt on first visit ---------- */
 const tzModal=document.getElementById("tzModal");
