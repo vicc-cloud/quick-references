@@ -611,7 +611,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.26.5</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.26.6</p>
       </div>
     </div>
 
@@ -1333,8 +1333,7 @@ function renderSessions(){
       sess.color+'"></span>'+escapeHtml(sess.name)+"</div>"+
       '<div class="sess-hours">'+local+"</div></div>"+
       '<div class="sess-track">'+bars+tick+"</div>"+
-      '<div class="sess-status"><span class="sess-pill'+
-      (st.status==="open"?" open":"")+'">'+label+"</span>"+
+      '<div class="sess-status">'+
       (count?'<div class="sess-count">'+count+"</div>":"")+"</div></div>";
   }).join("");
   const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
