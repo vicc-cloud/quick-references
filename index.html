@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.11</p>
+        <p class="version-note">v2.35.12</p>
       </div>
     </div>
 
@@ -1239,11 +1239,11 @@ function renderFedwatch(){
    in the session's own time zone; DST is handled by converting
    each segment through zonedToUtc. Exchange holidays not shown. */
 const SESSIONS=[
-  {name:"Sydney",   tz:"Australia/Sydney", color:"#0284c7", segs:[[420,960]]},
+  {name:"Sydney",   tz:"Australia/Sydney", color:"#14b8a6", segs:[[420,960]]},
   {name:"Tokyo",    tz:"Asia/Tokyo",       color:"#e11d48", segs:[[540,1080]]},
   {name:"Hong Kong",tz:"Asia/Hong_Kong",   color:"#d97706", segs:[[540,1080]]},
   {name:"London",   tz:"Europe/London",    color:"#7c3aed", segs:[[480,1020]]},
-  {name:"New York", tz:"America/New_York", color:"#0f766e", segs:[[480,1020]]}
+  {name:"New York", tz:"America/New_York", color:"#14b8a6", segs:[[480,1020]]}
 ];
 function sessIntervals(sess,from,to){
   /* All segment intervals (UTC Dates) intersecting [from,to]. */
