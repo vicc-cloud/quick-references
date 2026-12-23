@@ -625,7 +625,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.29.8</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.29.9</p>
       </div>
     </div>
 
@@ -1382,8 +1382,9 @@ function renderSessions(){
 })();
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-row"><div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
-    '<label class="h24-wrap"><span>24 Hour Time</span>'+
-    '<button id="h24Toggle" class="h24-toggle'+(H12?"":" on")+'" type="button" role="switch" aria-checked="'+(!H12)+'" aria-label="24 hour time"><i></i></button></label></div>'+
+    '<select id="h12Select" class="h12-select" aria-label="Clock format">'+
+    '<option value="24"'+(H12?"":" selected")+'>24h</option>'+
+    '<option value="12"'+(H12?" selected":"")+'>12h</option></select></div>'+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
     '<div class="sess-open-now">'+
     (openNames?"Open now: <strong>"+escapeHtml(openNames)+"</strong>"
@@ -1421,9 +1422,9 @@ function setTimeZone(zone){
   renderNow(); renderMonth(); renderWeek(); renderSessions();
 }
 tzSelect.addEventListener("change",()=>setTimeZone(tzSelect.value));
-document.addEventListener("click",e=>{
-  if(e.target.id!=="h24Toggle"&&!e.target.closest("#h24Toggle")) return;
-  H12=!H12;
+document.addEventListener("change",e=>{
+  if(e.target.id!=="h12Select") return;
+  H12=e.target.value==="12";
   try{ localStorage.setItem("market-hub-h12",H12?"1":"0"); }catch(err){}
   renderNow(); renderWeek(); renderSessions(); });
 
