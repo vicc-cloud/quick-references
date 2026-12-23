@@ -127,6 +127,9 @@ body:has(#panel-week.active) .view-title-month{display:none}
   font-size:11px;font-weight:600}
 .sess-axis span{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
 .sess-icon{display:block;line-height:0}
+.sess-vol{position:relative;height:26px;margin-top:2px}
+.sess-vol-bar{position:absolute;bottom:0;width:3.2%;border-radius:2px 2px 0 0;background:var(--accent);opacity:.55}
+.sess-vol-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .sess-tl-row{padding:7px 0;border-bottom:1px solid var(--border)}
 .sess-tl-row:last-of-type{border-bottom:none}
 .sess-name-cell{min-width:0}
@@ -612,7 +615,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.27.0</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.28.0</p>
       </div>
     </div>
 
@@ -1343,6 +1346,16 @@ function renderSessions(){
   }).join("");
   const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
     .map(s=>s.name).join(", ");
+  const vol=(()=>{const w={Sydney:1,Tokyo:2,"Hong Kong":1.5,London:4,"New York":4.5};
+    const vals=Array.from({length:24},()=>0);
+    SESSIONS.forEach(sess=>{
+      sessIntervals(sess,dayStart,dayEnd).forEach(iv=>{
+        const m0=Math.max(0,toMins(Math.max(iv.a,dayStart)));
+        const m1=Math.min(1440,toMins(Math.min(iv.b,dayEnd)));
+        for(let h=0;h<24;h++){const c=h*60+30;
+          if(c>=m0&&c<m1) vals[h]+=w[sess.name]||1;}});});
+    const mx=Math.max(...vals,1);
+    return vals.map((v,h)=>'<div class="sess-vol-bar" style="left:'+(h/24*100+0.5)+'%;height:'+Math.max(8,v/mx*100)+'%"></div>').join("");})();
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
@@ -1352,6 +1365,7 @@ function renderSessions(){
     '<div class="sess-timeline" style="--now-frac:'+nowFrac.toFixed(4)+'">'+
     '<div class="sess-axis-row"><span></span><div class="sess-axis">'+axis+
     "</div><span></span></div>"+rows+
+    '<div class="sess-axis-row"><span class="sess-vol-label">Volume</span><div class="sess-vol">'+vol+"</div><span></span></div>"+
     '<div class="sess-nowline"></div></div>'+
     '<p class="muted sess-foot">Forex session hours, Mon\u2013Fri local time. '+
     "Bars show today in your selected time zone; exchange holidays not shown.</p>";
