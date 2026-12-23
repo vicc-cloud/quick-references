@@ -338,6 +338,11 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .ev.High{border-left-color:var(--red)}.ev.Medium{border-left-color:var(--orange)}.ev.Low{border-left-color:var(--yellow)}.ev.Holiday{border-left-color:var(--slate)}
 .ev .meta{color:var(--muted);font-size:12px;margin-top:1px}
 .ev.past{opacity:.45}
+.ev.next{background:color-mix(in srgb,var(--red) 9%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 40%,transparent)}
+.ev .next-tag{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--red);border:1px solid color-mix(in srgb,var(--red) 45%,transparent);
+  border-radius:999px;padding:2px 7px}
 .next-up{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;
   border:1px solid color-mix(in srgb,var(--red) 35%,var(--border));border-radius:10px;
   background:color-mix(in srgb,var(--red) 7%,transparent);font-size:13.5px;min-width:0}
@@ -638,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.36.0</p>
+        <p class="version-note">v2.36.1</p>
       </div>
     </div>
 
@@ -1115,13 +1120,15 @@ function renderWeek(){
     const meta=[e.forecast?"Forecast "+e.forecast:"",e.previous?"Previous "+e.previous:""]
       .filter(Boolean).join(" · ");
     const open=expandedEv===evKey(e);
+    const isNext=nextRed&&evKey(e)===evKey(nextRed);
     return '<div class="ev-item"><button type="button" class="ev '+escapeHtml(e.impact)+
-      (new Date(e.date)<new Date()?" past":"")+'" data-ev="'+
+      (new Date(e.date)<new Date()?" past":"")+(isNext?" next":"")+'" data-ev="'+
       escapeHtml(evKey(e))+'" aria-expanded="'+open+'"><span class="time">'+
       fmtTime(new Date(e.date),TZ)+
       '</span><span class="cur">'+
       escapeHtml(e.country)+'</span><span class="ev-title">'+escapeHtml(e.title)+
       (meta?'<div class="meta">'+escapeHtml(meta)+"</div>":"")+"</span>"+
+      (isNext?'<span class="next-tag">Next</span>':"")+
       '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" '+
       'stroke="currentColor" stroke-width="2" stroke-linecap="round" '+
       'stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
