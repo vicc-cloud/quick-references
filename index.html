@@ -337,6 +337,15 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .ev{border-left:3px solid transparent;border-radius:0 6px 6px 0}
 .ev.High{border-left-color:var(--red)}.ev.Medium{border-left-color:var(--orange)}.ev.Low{border-left-color:var(--yellow)}.ev.Holiday{border-left-color:var(--slate)}
 .ev .meta{color:var(--muted);font-size:12px;margin-top:1px}
+.ev.past{opacity:.45}
+.next-up{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;
+  border:1px solid color-mix(in srgb,var(--red) 35%,var(--border));border-radius:10px;
+  background:color-mix(in srgb,var(--red) 7%,transparent);font-size:13.5px;min-width:0}
+.next-up .ndot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 8px 1px color-mix(in srgb,var(--red) 70%,transparent)}
+.next-up .nmain{font-weight:650;white-space:nowrap}
+.next-up .ntitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next-up .nwhen{flex:none;color:var(--muted);font-size:12.5px}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 .source{margin:14px 0 0}
@@ -629,7 +638,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.30</p>
+        <p class="version-note">v2.36.0</p>
       </div>
     </div>
 
@@ -701,6 +710,7 @@ a:hover{text-decoration:underline}
       <section class="panel" id="panel-week">
         <h2 class="section-head">This week</h2>
         <div class="card">
+          <div class="next-up" id="nextUp" hidden></div>
           <div class="weekrow" id="weekRow"></div>
           <div class="week-toolbar">
             <div class="filters">
@@ -1060,14 +1070,26 @@ function evDetailHtml(e){
 }
 function renderWeek(){
   const row=document.getElementById("weekRow"), box=document.getElementById("weekEvents");
+  const nextEl=document.getElementById("nextUp");
   if(ffError){
+    nextEl.hidden=true;
     row.innerHTML="";
     box.innerHTML='<p class="muted">Could not load the Forex Factory feed (network or CORS). '+
       'Open the calendar directly: <a href="https://www.forexfactory.com/calendar" '+
       'target="_blank" rel="noopener">forexfactory.com/calendar</a></p>';
     return;
   }
-  if(!ffEvents){ box.innerHTML='<p class="muted">Loading Forex Factory week…</p>'; return; }
+  if(!ffEvents){ nextEl.hidden=true; box.innerHTML='<p class="muted">Loading Forex Factory week…</p>'; return; }
+  const nextRed=ffEvents.filter(e=>e.impact==="High"&&
+      (currencyFilter!=="USD"||e.country==="USD")&&new Date(e.date)>new Date())
+    .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
+  nextEl.hidden=false;
+  nextEl.innerHTML=nextRed
+    ? '<span class="ndot"></span><span class="nmain">Next up '+countdownText(nextRed)+'</span>'+
+      '<span class="ntitle"><b>'+escapeHtml(nextRed.country)+'</b> '+escapeHtml(nextRed.title)+'</span>'+
+      '<span class="nwhen">'+fmtDate(new Date(nextRed.date),TZ)+' · '+fmtTime(new Date(nextRed.date),TZ)+'</span>'
+    : '<span class="ndot"></span><span class="nmain">Next up</span>'+
+      '<span class="ntitle">No more red '+(currencyFilter==="USD"?"USD ":"")+'events this week</span>';
   const evs=filteredEvents(), days=weekDays();
   const nowP=parts(new Date(),TZ), todayK=key(nowP.y,nowP.m,nowP.d);
   /* No day highlighted by default, but today's events show below;
@@ -1093,7 +1115,8 @@ function renderWeek(){
     const meta=[e.forecast?"Forecast "+e.forecast:"",e.previous?"Previous "+e.previous:""]
       .filter(Boolean).join(" · ");
     const open=expandedEv===evKey(e);
-    return '<div class="ev-item"><button type="button" class="ev '+escapeHtml(e.impact)+'" data-ev="'+
+    return '<div class="ev-item"><button type="button" class="ev '+escapeHtml(e.impact)+
+      (new Date(e.date)<new Date()?" past":"")+'" data-ev="'+
       escapeHtml(evKey(e))+'" aria-expanded="'+open+'"><span class="time">'+
       fmtTime(new Date(e.date),TZ)+
       '</span><span class="cur">'+
@@ -1500,7 +1523,7 @@ function setView(name){ /* name: month | week | fedwatch | sessions | calendar *
   document.getElementById("tab-"+name).addEventListener("click",()=>setView(name));
 });
 renderNow(); renderMonth(); renderWeek(); renderFedwatch(); renderSessions();
-setInterval(()=>{ renderNow(); renderSessions(); },30000);
+setInterval(()=>{ renderNow(); renderWeek(); renderSessions(); },30000);
 </script>
 </body>
 </html>
