@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.8</p>
+        <p class="version-note">v2.35.9</p>
       </div>
     </div>
 
@@ -1373,7 +1373,7 @@ function renderSessions(){
   }).join("");
   const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
     .map(s=>s.name).join(", ");
-  const volSvg=(()=>{const SEG=[[3,"H"],[9.5,"X"],[10.5,"H"],[11.5,"M"],[15,"H"],[15.5,"X"],[16,"L"],[19,"M"],[27,"H"]];
+  const volSvg=(()=>{const SEG=[[3,"H"],[9.5,"X"],[10.5,"H"],[12,"M"],[15,"X"],[16,"L"],[20,"M"],[27,"H"]];
     const et0=zonedToUtc(tp.y,tp.m,tp.d,0,0,"America/New_York");
     const off=(et0-dayStart)/3600e3;
     const cols={L:"#344052",M:"#b48232",H:"#2daa50",X:"#e03131"};
