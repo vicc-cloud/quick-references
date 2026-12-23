@@ -126,6 +126,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-axis-row,.sess-tl-row{display:grid;
   grid-template-columns:var(--sess-name) minmax(0,1fr) var(--sess-status);
   column-gap:12px;align-items:center}
+.sess-vol{position:relative;height:44px;margin-top:4px;border-bottom:1px solid var(--border);overflow:hidden}
 .sess-axis{position:relative;height:38px;color:var(--muted);background-image:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 4.1667%);background-size:100% 5px;background-repeat:no-repeat;background-position:bottom;
   font-size:11px;font-weight:600}
 .sess-axis span{position:absolute;top:15px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -627,7 +628,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.33.7</p>
+        <p class="version-note">v2.34.0</p>
       </div>
     </div>
 
@@ -1371,6 +1372,22 @@ function renderSessions(){
   }).join("");
   const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
     .map(s=>s.name).join(", ");
+  const volSvg=(()=>{const H=[28,44,50,47,44,47,67,82,94,100,76,46,28,22,12,3,1,4,15,19,11,6,9,13];
+    const pts=H.map((v,i)=>[i*10,38-v/100*34]); pts.push([240,pts[0][1]]);
+    let d="M"+pts[0][0]+","+pts[0][1].toFixed(1)+" ";
+    for(let i=0;i<pts.length-1;i++){
+      const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+      d+="C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+","+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+" "+
+        (p2[0]-(p3[0]-p1[0])/6).toFixed(1)+","+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+" "+
+        p2[0]+","+p2[1].toFixed(1)+" ";}
+    const et0=zonedToUtc(tp.y,tp.m,tp.d,0,0,"America/New_York");
+    const offH=(et0-dayStart)/3600e3;
+    const shift=(-240-offH*10).toFixed(1);
+    const one='<g transform="translate(X,0)"><path d="'+d+'L240,40 L0,40 Z" fill="#37b24d" opacity="0.15"/>'+
+      '<path d="'+d+'" fill="none" stroke="#37b24d" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/></g>';
+    return '<svg viewBox="0 0 240 40" preserveAspectRatio="none" style="width:100%;height:44px;display:block">'+
+      '<g transform="translate('+shift+',0)">'+
+      one.replace("X","0")+one.replace("X","240")+one.replace("X","480")+'</g></svg>';})();
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
@@ -1380,6 +1397,8 @@ function renderSessions(){
     '<div class="sess-timeline" style="--now-frac:'+nowFrac.toFixed(4)+'">'+
     '<div class="sess-axis-row"><span></span><div class="sess-axis">'+axis+
     "</div><span></span></div>"+rows+
+    '<div class="sess-axis-row"><span class="sess-vol-label">Volume</span>'+
+    '<div class="sess-vol">'+volSvg+'</div><span></span></div>'+
     '<div class="sess-nowline"></div></div>'+
     '<p class="muted sess-foot">Forex session hours, Mon\u2013Fri local time. '+
     "Bars show today in your selected time zone; exchange holidays not shown.</p>";
