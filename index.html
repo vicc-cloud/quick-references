@@ -614,7 +614,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.28.9</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.28.10</p>
       </div>
     </div>
 
@@ -1345,11 +1345,11 @@ function renderSessions(){
   }).join("");
   const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
     .map(s=>s.name).join(", ");
-  const vol=(()=>{const prof=[0.18,0.16,0.15,0.16,0.20,0.30,0.42,0.50,0.52,0.50,0.46,0.50,0.62,0.78,0.92,1.0,0.94,0.78,0.58,0.38,0.24,0.18,0.16,0.17];
+  const vol=(()=>{const prof=[0.18,0.16,0.15,0.16,0.20,0.30,0.42,0.50,0.52,0.50,0.46,0.50,0.58,0.72,0.88,1.0,0.92,0.74,0.54,0.36,0.24,0.18,0.16,0.17];
     const et0=zonedToUtc(tp.y,tp.m,tp.d,0,0,"America/New_York");
     const vals=Array.from({length:24},(_,h)=>{
       const t=dayStart+(h+0.5)*3600e3;
-      const etH=((t-et0)/3600e3%24+24)%24;
+      const etH=((t-et0)/3600e3%24+24)%24-0.5;
       const i=Math.floor(etH),f=etH-i;
       return prof[i]*(1-f)+prof[(i+1)%24]*f;});
     const mx=1;
