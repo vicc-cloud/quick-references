@@ -190,7 +190,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .legend.has-sel span.match{opacity:1;background:var(--accent-soft);
   color:var(--text);font-weight:600}
 /* Legend swatches: 10x10, radius 4, matching cell fills/rings. */
-.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none;position:relative;
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block;flex:none;position:relative;
   background:var(--cell-surface);box-shadow:inset 0 0 0 1px var(--cell-border)}
 .sw.triple{background:var(--cell-surface);
   box-shadow:inset 0 0 0 1.5px var(--oic-red),inset 0 0 0 4px var(--triple-amber)}
@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.28</p>
+        <p class="version-note">v2.35.29</p>
       </div>
     </div>
 
@@ -1376,11 +1376,11 @@ function renderSessions(){
     const et0=zonedToUtc(tp.y,tp.m,tp.d,0,0,"America/New_York");
     const off=(et0-dayStart)/3600e3;
     const lvl=et=>{let v=50;for(let i=0;i<SEG.length-1;i++)if(et>=SEG[i][0]&&et<SEG[i+1][0])v=SEG[i][1];return v;};
-    let html='<div style="position:relative;height:52px">';const cur=Math.floor(nowFrac*48);
-    for(let i=0;i<48;i++){
-      const v=lvl(i/2-off), h=v/100*48;
-      html+='<span style="position:absolute;left:calc('+(i/48*100).toFixed(2)+'% + 1px);width:calc('+(100/48).toFixed(2)+
-        '% - 2px);bottom:0;height:'+h.toFixed(0)+'px;border-radius:3px;background:#14b8a6;opacity:'+(0.35+v/100*0.65).toFixed(2)+(i===cur?';box-shadow:0 0 10px 1px #14b8a6;opacity:1':'')+'"></span>';
+    let html='<div style="position:relative;height:52px">';const cur=Math.floor(nowFrac*96);
+    for(let i=0;i<96;i++){
+      const v=lvl(i/4-off), h=v/100*48;
+      html+='<span style="position:absolute;left:calc('+(i/96*100).toFixed(2)+'% + 1px);width:calc('+(100/96).toFixed(2)+
+        '% - 2px);bottom:0;height:'+h.toFixed(0)+'px;border-radius:2px;background:#14b8a6;opacity:'+(0.35+v/100*0.65).toFixed(2)+(i===cur?';box-shadow:0 0 10px 1px #14b8a6;opacity:1':'')+'"></span>';
     }
     return html+"</div>";})();
   box.innerHTML='<div class="sess-head"><div>'+
