@@ -628,7 +628,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.30.0</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.30.1</p>
       </div>
     </div>
 
@@ -1412,7 +1412,11 @@ document.addEventListener("pointerdown",e=>{
     line.style.left=(scrubFrac*100)+"%"; };
   move(e);
   const up=()=>{ document.removeEventListener("pointermove",move);
-    document.removeEventListener("pointerup",up); };
+    document.removeEventListener("pointerup",up);
+    line.style.transition="left .6s cubic-bezier(.22,1,.36,1)";
+    scrubFrac=null; renderSessions();
+    const nl=document.querySelector(".sess-nowline");
+    if(nl){ nl.style.transition="none"; } };
   document.addEventListener("pointermove",move);
   document.addEventListener("pointerup",up);
 });
