@@ -631,7 +631,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.30.2</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.31.0</p>
       </div>
     </div>
 
@@ -1285,7 +1285,12 @@ function hm(mins){ return Math.floor(mins/60)+":"+pad(mins%60); }
 function renderSessions(){
   const box=document.getElementById("sessionsCard");
   if(!box) return;
-  const now=new Date();
+  const realNow=new Date();
+  const tp0=parts(realNow,TZ);
+  const ds0=zonedToUtc(tp0.y,tp0.m,tp0.d,0,0,TZ);
+  const nd0=addDays(tp0.y,tp0.m,tp0.d,1);
+  const de0=zonedToUtc(nd0.y,nd0.m,nd0.d,0,0,TZ);
+  const now=(typeof scrubFrac==="number"&&scrubFrac!==null)?new Date(ds0+scrubFrac*(de0-ds0)):realNow;
   const tp=parts(now,TZ);
   const dayStart=zonedToUtc(tp.y,tp.m,tp.d,0,0,TZ);
   const nd=addDays(tp.y,tp.m,tp.d,1);
@@ -1412,8 +1417,9 @@ let scrubFrac=null;
 document.addEventListener("pointerdown",e=>{
   const line=e.target.closest(".sess-nowline"); if(!line) return;
   const tl=line.parentElement, rect=tl.getBoundingClientRect();
+  let raf=0;
   const move=ev=>{ scrubFrac=Math.min(1,Math.max(0,(ev.clientX-rect.left)/rect.width));
-    line.style.left=(scrubFrac*100)+"%"; };
+    if(!raf) raf=requestAnimationFrame(()=>{ raf=0; renderSessions(); }); };
   move(e);
   const up=()=>{ document.removeEventListener("pointermove",move);
     document.removeEventListener("pointerup",up);
