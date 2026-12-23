@@ -127,7 +127,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-axis-row,.sess-tl-row{display:grid;
   grid-template-columns:var(--sess-name) minmax(0,1fr) var(--sess-status);
   column-gap:12px;align-items:center}
-.sess-vol{position:relative;height:40px;margin-top:4px;border-bottom:1px solid var(--border);overflow:hidden}
+.sess-vol{position:relative;height:26px;margin-top:4px;border-bottom:1px solid var(--border);overflow:hidden}
 .sess-axis{position:relative;height:38px;color:var(--muted);background-image:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 4.1667%);background-size:100% 5px;background-repeat:no-repeat;background-position:bottom;
   font-size:11px;font-weight:600}
 .sess-axis span{position:absolute;top:15px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.2</p>
+        <p class="version-note">v2.35.3</p>
       </div>
     </div>
 
@@ -1379,11 +1379,10 @@ function renderSessions(){
     const cols={L:"#344052",M:"#b48232",H:"#2daa50"};
     let segs="",i=0;
     const lv=Array.from({length:24},(_,h)=>LV[((h-off+2)%24+24)%24]);
-    for(i=0;i<24;i++){
-      const hh={L:10,M:20,H:32}[lv[i]];
-      segs+='<rect x="'+(i*10+0.7)+'" y="'+(38-hh)+'" width="8.6" height="'+hh+'" rx="2" fill="'+cols[lv[i]]+'"/>';
-    }
-    return '<svg viewBox="0 0 240 40" preserveAspectRatio="none" style="width:100%;height:40px;display:block">'+segs+'</svg>';})();
+    while(i<24){let j=i;while(j<24&&lv[j]===lv[i])j++;
+      segs+='<rect x="'+(i*10+1)+'" y="6" width="'+((j-i)*10-2)+'" height="14" rx="4" fill="'+cols[lv[i]]+'"/>';
+      i=j;}
+    return '<svg viewBox="0 0 240 26" preserveAspectRatio="none" style="width:100%;height:26px;display:block">'+segs+'</svg>';})();
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
