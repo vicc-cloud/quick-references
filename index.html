@@ -84,6 +84,9 @@ button:focus-visible,select:focus-visible,a:focus-visible,.day:focus-visible{
 .sidebar-foot{margin-top:auto;border-top:1px solid var(--border);padding:14px 8px 2px;
   display:flex;flex-direction:column;gap:7px}
 .sidebar-foot label{font-size:12px;font-weight:600;color:var(--text)}
+.foot-row{display:flex;gap:6px}
+.foot-row #tz{flex:1;min-width:0}
+.foot-row #h12Select{flex:none;width:68px}
 select{width:100%;height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--input);
   background:var(--surface);color:var(--text);font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
 select:hover{border-color:var(--muted)}
@@ -628,7 +631,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.30.1</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.30.2</p>
       </div>
     </div>
 
@@ -657,12 +660,13 @@ a:hover{text-decoration:underline}
 
     <div class="sidebar-foot">
       <label for="tz">Time zone</label>
-      <select id="tz" aria-label="Time zone"></select>
-      <label for="h12Select">Clock format</label>
-      <select id="h12Select" aria-label="Clock format">
-        <option value="24">24h</option>
-        <option value="12">12h</option>
-      </select>
+      <div class="foot-row">
+        <select id="tz" aria-label="Time zone"></select>
+        <select id="h12Select" aria-label="Clock format">
+          <option value="24">24h</option>
+          <option value="12">12h</option>
+        </select>
+      </div>
       <div class="nowline" id="nowline"></div>
       <p class="foot-note">Standalone page — no account. Your time zone choice is saved on this device.</p>
     </div>
