@@ -631,7 +631,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.32.8</p>
+        <p class="version-note">v2.33.0</p>
       </div>
     </div>
 
@@ -1375,7 +1375,7 @@ function renderSessions(){
   }).join("");
   const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
     .map(s=>s.name).join(", ");
-  const volPath=(()=>{const H=[27,43,49,46,43,46,66,81,94,100,75,45,27,21,11,2,0,5,14,17,10,5,8,12];
+  const volPath=(()=>{const H=[28,44,50,47,44,47,67,82,94,100,76,46,28,22,12,3,1,4,15,19,11,6,9,13];
     const et0=zonedToUtc(tp.y,tp.m,tp.d,0,0,"America/New_York");
     const off=Math.round((et0-dayStart)/3600e3);
     const vals=Array.from({length:25},(_,i)=>H[((i-off)%24+24)%24]);
