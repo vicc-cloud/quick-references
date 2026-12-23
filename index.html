@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.24</p>
+        <p class="version-note">v2.35.25</p>
       </div>
     </div>
 
@@ -1375,7 +1375,7 @@ function renderSessions(){
   const volSvg=(()=>{const SEG=[[3,75],[9.5,100],[10.5,75],[12,50],[15,100],[16,20],[20,50],[27,75]];
     const et0=zonedToUtc(tp.y,tp.m,tp.d,0,0,"America/New_York");
     const off=(et0-dayStart)/3600e3;
-    const lvl=et=>{let v=SEG[SEG.length-1][1];for(let i=0;i<SEG.length-1;i++)if(et>=SEG[i][0]&&et<SEG[i+1][0])v=SEG[i][1];return v;};
+    const lvl=et=>{let v=50;for(let i=0;i<SEG.length-1;i++)if(et>=SEG[i][0]&&et<SEG[i+1][0])v=SEG[i][1];return v;};
     let html='<div style="position:relative;height:44px">';
     for(let i=0;i<48;i++){
       const v=lvl(i/2-off), h=v/100*40;
