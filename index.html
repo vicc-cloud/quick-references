@@ -294,6 +294,15 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .seg button:hover{color:var(--text)}
 .seg button.active{background:var(--surface);color:var(--text);font-weight:600;
   border-color:var(--border);box-shadow:var(--shadow)}
+.ftoggle{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px;
+  background:var(--hover);border:1px solid transparent;border-radius:9px;cursor:pointer;
+  color:var(--text);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ftoggle .track{flex:none;width:34px;height:20px;border-radius:999px;background:var(--border);
+  position:relative;transition:background .15s}
+.ftoggle .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
+  border-radius:50%;background:var(--surface);box-shadow:var(--shadow);transition:left .15s}
+.ftoggle[aria-checked="true"] .track{background:var(--accent)}
+.ftoggle[aria-checked="true"] .track::after{left:16px}
 .weekrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:16px}
 /* Week day squares: same system as month cells — fixed border,
    today in ring slot 1, selected = outside outline + tint overlay. */
@@ -643,7 +652,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.36.2</p>
+        <p class="version-note">v2.36.3</p>
       </div>
     </div>
 
@@ -719,14 +728,8 @@ a:hover{text-decoration:underline}
           <div class="weekrow" id="weekRow"></div>
           <div class="week-toolbar">
             <div class="filters">
-              <div class="seg" role="group" aria-label="Impact filter">
-                <button id="fRed" class="active"><span class="fdot" style="background:var(--red)"></span>High impact</button>
-                <button id="fOrange"><span class="fdot" style="background:var(--orange)"></span><span class="fdot" style="background:var(--yellow);margin-left:-4px"></span>Mid / low impact</button>
-              </div>
-              <div class="seg" role="group" aria-label="Currency filter">
-                <button id="fUsd" class="active">USD only</button>
-                <button id="fAll">All currencies</button>
-              </div>
+              <button id="fImpact" class="ftoggle" role="switch" aria-checked="false"><span class="fdot" style="background:var(--red)"></span>Red only<span class="track"></span></button>
+              <button id="fCurrency" class="ftoggle" role="switch" aria-checked="false">USD only<span class="track"></span></button>
             </div>
           </div>
           <div id="weekEvents"></div>
@@ -1143,16 +1146,13 @@ function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,
   c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function setFilter(){
   expandedEv=null;
-  document.getElementById("fRed").classList.toggle("active",impactFilter==="red");
-  document.getElementById("fOrange").classList.toggle("active",impactFilter!=="red");
-  document.getElementById("fUsd").classList.toggle("active",currencyFilter==="USD");
-  document.getElementById("fAll").classList.toggle("active",currencyFilter!=="USD");
+  document.getElementById("fImpact").setAttribute("aria-checked",impactFilter==="red");
+  document.getElementById("fCurrency").setAttribute("aria-checked",currencyFilter==="USD");
   renderWeek();
 }
-document.getElementById("fRed").addEventListener("click",()=>{impactFilter="red";setFilter();});
-document.getElementById("fOrange").addEventListener("click",()=>{impactFilter="all";setFilter();});
-document.getElementById("fUsd").addEventListener("click",()=>{currencyFilter="USD";setFilter();});
-document.getElementById("fAll").addEventListener("click",()=>{currencyFilter="ALL";setFilter();});
+document.getElementById("fImpact").addEventListener("click",()=>{impactFilter=impactFilter==="red"?"all":"red";setFilter();});
+document.getElementById("fCurrency").addEventListener("click",()=>{currencyFilter=currencyFilter==="USD"?"ALL":"USD";setFilter();});
+setFilter();
 /* The feed sends no CORS header, so a direct browser fetch from another
    origin is usually blocked; fall back to a same-origin copy of the feed
    (ff_calendar_thisweek.json next to this file, e.g. refreshed by a
