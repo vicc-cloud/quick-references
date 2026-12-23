@@ -132,7 +132,11 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-vol-col{position:absolute;bottom:0;width:3.6%;min-height:3px;border-radius:2px 2px 0 0;background:#37b24d;opacity:.75}
 .sess-vol-bar{position:absolute;bottom:0;width:3.2%;border-radius:2px 2px 0 0;background:var(--accent);opacity:.55}
 .sess-now-row{display:flex;align-items:center;gap:10px}
-.h12-select{padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px}
+.h24-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted);font-weight:600}
+.h24-toggle{width:52px;height:28px;border-radius:999px;border:none;background:var(--border);position:relative;cursor:pointer;padding:0;transition:background .2s}
+.h24-toggle i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.h24-toggle.on{background:#7048c9}
+.h24-toggle.on i{left:27px}
 .h12-toggle{margin-top:8px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;cursor:pointer}
 .h12-toggle.active{color:var(--accent);border-color:var(--accent)}
 .sess-vol-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -619,7 +623,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.29.4</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.29.5</p>
       </div>
     </div>
 
@@ -1372,9 +1376,8 @@ function renderSessions(){
     return vals.map((v,h)=>'<span class="sess-vol-col" style="left:'+(h/24*100)+'%;height:'+Math.round(v*100)+'%"></span>').join("");})();
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-row"><div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
-    '<select id="h12Select" class="h12-select" aria-label="Clock format">'+
-    '<option value="24"'+(H12?"":" selected")+'>24h</option>'+
-    '<option value="12"'+(H12?" selected":"")+'>12h</option></select></div>'+
+    '<label class="h24-wrap"><span>24 Hour Time</span>'+
+    '<button id="h24Toggle" class="h24-toggle'+(H12?"":" on")+'" type="button" role="switch" aria-checked="'+(!H12)+'" aria-label="24 hour time"><i></i></button></label></div>'+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
     '<div class="sess-open-now">'+
     (openNames?"Open now: <strong>"+escapeHtml(openNames)+"</strong>"
@@ -1412,9 +1415,9 @@ function setTimeZone(zone){
   renderNow(); renderMonth(); renderWeek(); renderSessions();
 }
 tzSelect.addEventListener("change",()=>setTimeZone(tzSelect.value));
-document.addEventListener("change",e=>{
-  if(e.target.id!=="h12Select") return;
-  H12=e.target.value==="12";
+document.addEventListener("click",e=>{
+  if(e.target.id!=="h24Toggle"&&!e.target.closest("#h24Toggle")) return;
+  H12=!H12;
   try{ localStorage.setItem("market-hub-h12",H12?"1":"0"); }catch(err){}
   renderNow(); renderWeek(); renderSessions(); });
 
