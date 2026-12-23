@@ -130,6 +130,8 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-axis .sess-sunrise,.sess-axis .sess-sunset{top:0}
 .sess-vol{position:relative;height:26px;margin-top:2px}
 .sess-vol-bar{position:absolute;bottom:0;width:3.2%;border-radius:2px 2px 0 0;background:var(--accent);opacity:.55}
+.h12-toggle{margin-top:8px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;cursor:pointer}
+.h12-toggle.active{color:var(--accent);border-color:var(--accent)}
 .sess-vol-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .sess-tl-row{padding:7px 0;border-bottom:1px solid var(--border)}
 .sess-tl-row:last-of-type{border-bottom:none}
@@ -614,7 +616,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.28.11</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.29.0</p>
       </div>
     </div>
 
@@ -644,6 +646,7 @@ a:hover{text-decoration:underline}
     <div class="sidebar-foot">
       <label for="tz">Time zone</label>
       <select id="tz" aria-label="Time zone"></select>
+      <button id="h12Toggle" class="h12-toggle" type="button">12h / 24h</button>
       <div class="nowline" id="nowline"></div>
       <p class="foot-note">Standalone page — no account. Your time zone choice is saved on this device.</p>
     </div>
@@ -757,7 +760,10 @@ function parts(date,tz){
     .formatToParts(date).forEach(p=>o[p.type]=p.value);
   return {y:+o.year,m:+o.month,d:+o.day,H:+o.hour%24,Min:+o.minute,S:+o.second,wd:o.weekday};
 }
-function fmtTime(date,tz){ return dtf(tz,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date); }
+let H12=false; try{ H12=localStorage.getItem("market-hub-h12")==="1"; }catch(e){}
+function fmtTime(date,tz){ return H12
+  ? dtf(tz,{hour:"numeric",minute:"2-digit",hourCycle:"h12"}).format(date)
+  : dtf(tz,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date); }
 function fmtDate(date,tz){ return dtf(tz,{weekday:"short",day:"numeric",month:"short"}).format(date); }
 /* UTC instant for a wall-clock time in a zone (iterative offset fix) */
 function zonedToUtc(y,m,d,H,Min,tz){
@@ -1407,6 +1413,12 @@ function setTimeZone(zone){
   renderNow(); renderMonth(); renderWeek(); renderSessions();
 }
 tzSelect.addEventListener("change",()=>setTimeZone(tzSelect.value));
+const h12Btn=document.getElementById("h12Toggle");
+function syncH12(){ h12Btn.textContent=H12?"12h":"24h"; h12Btn.classList.toggle("active",H12); }
+syncH12();
+h12Btn.addEventListener("click",()=>{ H12=!H12;
+  try{ localStorage.setItem("market-hub-h12",H12?"1":"0"); }catch(e){}
+  syncH12(); renderNow(); renderWeek(); renderSessions(); });
 
 /* ---------- time zone prompt on first visit ---------- */
 const tzModal=document.getElementById("tzModal");
