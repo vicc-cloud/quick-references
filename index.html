@@ -127,7 +127,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-axis-row,.sess-tl-row{display:grid;
   grid-template-columns:var(--sess-name) minmax(0,1fr) var(--sess-status);
   column-gap:12px;align-items:center}
-.sess-vol{position:relative;height:26px;margin-top:4px;border-bottom:1px solid var(--border);overflow:hidden}
+.sess-vol{position:relative;height:44px;margin-top:4px;border-bottom:1px solid var(--border);overflow:hidden}
 .sess-axis{position:relative;height:38px;color:var(--muted);background-image:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 4.1667%);background-size:100% 5px;background-repeat:no-repeat;background-position:bottom;
   font-size:11px;font-weight:600}
 .sess-axis span{position:absolute;top:15px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.20</p>
+        <p class="version-note">v2.35.21</p>
       </div>
     </div>
 
@@ -1372,19 +1372,21 @@ function renderSessions(){
   }).join("");
   const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
     .map(s=>s.name).join(", ");
-  const volSvg=(()=>{const SEG=[[3,"H"],[9.5,"X"],[10.5,"H"],[12,"M"],[15,"X"],[16,"L"],[20,"M"],[27,"H"]];
+  const volSvg=(()=>{const SEG=[[3,75],[9.5,100],[10.5,75],[12,50],[15,100],[16,20],[20,50],[27,75]];
     const et0=zonedToUtc(tp.y,tp.m,tp.d,0,0,"America/New_York");
     const off=(et0-dayStart)/3600e3;
-    const cols={L:"#1f2937",M:"#0f766e",H:"#14b8a6",X:"#99f6e4"};
-    let html='<div style="position:relative;height:14px;margin:6px 0;border-radius:7px;overflow:hidden;filter:blur(.6px)">';
-    for(let k=-1;k<=1;k++)for(let i=0;i<SEG.length-1;i++){
-      const a=(SEG[i][0]+off+k*24)/24*100, b=(SEG[i+1][0]+off+k*24)/24*100;
-      if(b<0||a>100) continue;
-      const l=Math.max(0,a), w=Math.min(100,b)-l;
-      html+='<span style="position:absolute;left:'+l.toFixed(2)+'%;width:'+w.toFixed(2)+
-        '%;top:0;bottom:0;background:'+cols[SEG[i][1]]+'"></span>';
-    }
-    return html+"</div>";})();
+    let pts=[];
+    for(let k=-1;k<=1;k++)for(const [h,v] of SEG)pts.push([(h+off+k*24)*10,38-v/100*34]);
+    pts=pts.filter(p=>p[0]>=-30&&p[0]<=270);
+    let d="M"+pts[0][0].toFixed(1)+","+pts[0][1].toFixed(1)+" ";
+    for(let i=0;i<pts.length-1;i++){
+      const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+      d+="C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+","+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+" "+
+        (p2[0]-(p3[0]-p1[0])/6).toFixed(1)+","+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+" "+
+        p2[0].toFixed(1)+","+p2[1].toFixed(1)+" ";}
+    return '<svg viewBox="0 0 240 40" preserveAspectRatio="none" style="width:100%;height:44px;display:block">'+
+      '<path d="'+d+'L270,40 L-30,40 Z" fill="#14b8a6" opacity="0.15"/>'+
+      '<path d="'+d+'" fill="none" stroke="#14b8a6" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>';})();
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
