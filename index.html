@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.29</p>
+        <p class="version-note">v2.35.30</p>
       </div>
     </div>
 
@@ -1372,17 +1372,6 @@ function renderSessions(){
   }).join("");
   const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
     .map(s=>s.name).join(", ");
-  const volSvg=(()=>{const SEG=[[3,75],[9.5,100],[10.5,75],[12,50],[15,100],[16,20],[20,50],[27,75]];
-    const et0=zonedToUtc(tp.y,tp.m,tp.d,0,0,"America/New_York");
-    const off=(et0-dayStart)/3600e3;
-    const lvl=et=>{let v=50;for(let i=0;i<SEG.length-1;i++)if(et>=SEG[i][0]&&et<SEG[i+1][0])v=SEG[i][1];return v;};
-    let html='<div style="position:relative;height:52px">';const cur=Math.floor(nowFrac*96);
-    for(let i=0;i<96;i++){
-      const v=lvl(i/4-off), h=v/100*48;
-      html+='<span style="position:absolute;left:calc('+(i/96*100).toFixed(2)+'% + 1px);width:calc('+(100/96).toFixed(2)+
-        '% - 2px);bottom:0;height:'+h.toFixed(0)+'px;border-radius:2px;background:#14b8a6;opacity:'+(0.35+v/100*0.65).toFixed(2)+(i===cur?';box-shadow:0 0 10px 1px #14b8a6;opacity:1':'')+'"></span>';
-    }
-    return html+"</div>";})();
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
@@ -1392,8 +1381,6 @@ function renderSessions(){
     '<div class="sess-timeline" style="--now-frac:'+nowFrac.toFixed(4)+'">'+
     '<div class="sess-axis-row"><span></span><div class="sess-axis">'+axis+
     "</div><span></span></div>"+rows+
-    '<div class="sess-axis-row"><span class="sess-vol-label">Volume</span>'+
-    '<div class="sess-vol">'+volSvg+'</div><span></span></div>'+
     '<div class="sess-nowline"></div></div>'+
     '<p class="muted sess-foot">Forex session hours, Mon\u2013Fri local time. '+
     "Bars show today in your selected time zone; exchange holidays not shown.</p>";
