@@ -629,7 +629,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.35.18</p>
+        <p class="version-note">v2.35.19</p>
       </div>
     </div>
 
@@ -1376,15 +1376,15 @@ function renderSessions(){
     const et0=zonedToUtc(tp.y,tp.m,tp.d,0,0,"America/New_York");
     const off=(et0-dayStart)/3600e3;
     const cols={L:"#1f2937",M:"#0f766e",H:"#14b8a6",X:"#99f6e4"};
-    let stops=[];
+    let html='<div style="position:relative;height:14px;margin:6px 0;border-radius:7px;overflow:hidden">';
     for(let k=-1;k<=1;k++)for(let i=0;i<SEG.length-1;i++){
-      const x0=(SEG[i][0]+off+k*24)/24*100, x1=(SEG[i+1][0]+off+k*24)/24*100;
-      if(x1<0||x0>100) continue;
-      const c=cols[SEG[i][1]], a=Math.max(0,x0), b=Math.min(100,x1), f=Math.min(3,(b-a)/3);
-      stops.push(c+" "+a.toFixed(1)+"%", c+" "+Math.max(a,b-f).toFixed(1)+"%");
+      const a=(SEG[i][0]+off+k*24)/24*100, b=(SEG[i+1][0]+off+k*24)/24*100;
+      if(b<0||a>100) continue;
+      const l=Math.max(0,a), w=Math.min(100,b)-l;
+      html+='<span style="position:absolute;left:'+l.toFixed(2)+'%;width:'+w.toFixed(2)+
+        '%;top:0;bottom:0;background:'+cols[SEG[i][1]]+'"></span>';
     }
-    return '<div style="height:14px;margin:6px 0;border-radius:7px;background:linear-gradient(90deg,'+
-      stops.join(",")+');box-shadow:0 0 12px 2px rgba(20,184,166,.45);filter:brightness(1.12)"></div>';})();
+    return html+"</div>";})();
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
