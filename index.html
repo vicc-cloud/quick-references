@@ -615,7 +615,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p>Everything you need in one place</p><p class="version-note">v2.28.2</p>
+        <p>Everything you need in one place</p><p class="version-note">v2.28.3</p>
       </div>
     </div>
 
@@ -1355,7 +1355,10 @@ function renderSessions(){
         for(let h=0;h<24;h++){const c=h*60+30;
           if(c>=m0&&c<m1) vals[h]+=w[sess.name]||1;}});});
     const mx=Math.max(...vals,1);
-    return vals.map((v,h)=>'<div class="sess-vol-bar" style="left:'+(h/24*100+0.5)+'%;height:'+Math.max(8,v/mx*100)+'%"></div>').join("");})();
+    const pts=vals.map((v,h)=>((h+0.5)/24*100).toFixed(2)+","+(24-v/mx*21).toFixed(2)).join(" ");
+    return '<svg viewBox="0 0 100 26" preserveAspectRatio="none" style="width:100%;height:26px;display:block">'+
+      '<polygon points="0,26 '+pts+' 100,26" fill="var(--accent)" opacity="0.18"/>'+
+      '<polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';})();
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
