@@ -129,7 +129,10 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-axis{position:relative;height:38px;color:var(--muted);background-image:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 4.1667%);background-size:100% 5px;background-repeat:no-repeat;background-position:bottom;
   font-size:11px;font-weight:600}
 .sess-axis span{position:absolute;top:15px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
-.sess-icon{display:block;line-height:0}
+.sess-icon{display:block;line-height:0;opacity:.45;transition:opacity .3s,filter .3s}
+.sess-icon.active{opacity:1}
+.sess-sunrise .sess-icon.active{filter:drop-shadow(0 0 5px #e8a33d)}
+.sess-sunset .sess-icon.active{filter:drop-shadow(0 0 5px #7c8db0)}
 .sess-axis .sess-sunrise,.sess-axis .sess-sunset{top:0}
 .sess-vol-row{margin-top:10px}
 .sess-vol{position:relative;height:44px;margin-top:4px;border-bottom:1px solid var(--border);overflow:hidden}
@@ -631,7 +634,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.33.3</p>
+        <p class="version-note">v2.33.4</p>
       </div>
     </div>
 
@@ -1301,8 +1304,8 @@ function renderSessions(){
   const moon='<svg viewBox="0 0 24 24" width="10" height="10" fill="#7c8db0"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
   const axis=Array.from({length:13},(_,i)=>i*2).map(h=>
     '<span style="left:'+(h/24*100)+'%">'+h+"</span>").join("")+
-    '<span class="sess-sunrise" style="left:25%" title="Sunrise ~06:00"><i class="sess-icon">'+sun+"</i></span>"+
-    '<span class="sess-sunset" style="left:75%" title="Sunset ~18:00"><i class="sess-icon">'+moon+"</i></span>";
+    '<span class="sess-sunrise" style="left:25%" title="Sunrise ~06:00"><i class="sess-icon'+(tp.h>=6&&tp.h<18?" active":"")+'">'+sun+"</i></span>"+
+    '<span class="sess-sunset" style="left:75%" title="Sunset ~18:00"><i class="sess-icon'+(tp.h<6||tp.h>=18?" active":"")+'">'+moon+"</i></span>";
   const rows=SESSIONS.map(sess=>{
     const st=sessState(sess,now);
     /* Bars for today in the selected zone; a session crossing
