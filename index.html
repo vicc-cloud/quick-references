@@ -645,7 +645,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.44.18</p>
+        <p class="version-note">v2.44.19</p>
       </div>
     </div>
 
@@ -955,7 +955,7 @@ function renderMonth(){
   grid.querySelectorAll('.day').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;renderMonth();});
   const selEvs=MONTH_EVENTS.filter(e=>e.date===selectedMonthDay&&monthFilters[e.cat]&&monthImpact[e.impact]);
   const pop0=document.getElementById('monthPopover'); pop0.hidden=false;
-  pop0.innerHTML=selEvs.length?selEvs.map(e=>'<div><strong>'+e.title+'</strong> <span class="muted">'+e.cat+' · '+e.impact+'</span></div>').join(''):(selectedMonthDay===new Date().toLocaleDateString('en-CA',{timeZone:TZ})?'No events today':'Select a day to view events');
+  pop0.innerHTML=selEvs.length?selEvs.map(e=>'<div><strong>'+e.title+'</strong> <span class="muted">'+e.cat+' · '+e.impact+' impact'+'</span></div>').join(''):(selectedMonthDay===new Date().toLocaleDateString('en-CA',{timeZone:TZ})?'No events today':'Select a day to view events');
   document.getElementById('monthList').innerHTML=listEvents.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[e.cat]+';margin-right:8px"></span><strong>'+e.date.slice(8)+' '+e.title+'</strong></div>').join('')||'<p class="muted">'+(Object.values(monthFilters).some(Boolean)?'No events':'No categories selected')+'</p>';
   const opt=document.getElementById('monthOptions'), pop2=document.getElementById('monthOptionsPop');
   opt.onclick=()=>{pop2.hidden=!pop2.hidden;pop2.innerHTML='<div class="muted" style="font-weight:600">Impact</div>'+Object.keys(monthImpact).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-impact="'+k+'" '+(monthImpact[k]?'checked':'')+'> '+k+' impact</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Assets</div>'+['indices','forex','commodities'].map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-asset="'+k+'" '+(monthAssets[k]?'checked':'')+'> '+k+'</label>').join('')+'<p class="muted">As of 23 Dec 2026</p>';
