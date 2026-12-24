@@ -643,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.41.3</p>
+        <p class="version-note">v2.41.4</p>
       </div>
     </div>
 
@@ -1507,10 +1507,21 @@ function renderEarnings(){
   const box=document.getElementById("earningsCard"); if(!box) return;
   const list=(earningsLive&&earningsLive.length?earningsLive:EARNINGS).filter(e=>EARNINGS_FOCUS.includes(e.t)&&e.date)
     .sort((a,b)=>a.date<b.date?-1:1);
-  const nextCore=list.find(e=>e.bucket==='Core'), nextAI=list.find(e=>e.bucket==='AI');
+  const clusters={};
+  list.forEach(e=>{const k=e.date+'|'+e.when;(clusters[k]=clusters[k]||[]).push(e);});
+  const clusterList=Object.keys(clusters).sort().map(k=>{
+    const items=clusters[k].sort((a,b)=>(a.bucket===b.bucket?0:a.bucket==='Core'?-1:1));
+    return {date:items[0].date,when:items[0].when,items:items};
+  });
   const fmtD=e=>earnDate(e).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
   const strip='<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--border)">'+
-    [nextCore,nextAI].filter(Boolean).sort((a,b)=>a.date<b.date?-1:1).map(e=>'<span style="white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+(e.bucket==='Core'?'var(--accent)':'#38bdf8')+';margin-right:6px"></span><strong>'+e.t+'</strong> · '+e.when+' · '+fmtD(e)+'</span>').join("")+'</div>';
+    clusterList.slice(0,2).map(c=>{
+      const names=c.items.map(e=>e.t);
+      const label=names.length<=3?names.join(', '):names.slice(0,2).join(', ')+' +'+(names.length-2);
+      const hasCore=c.items.some(e=>e.bucket==='Core'), hasAI=c.items.some(e=>e.bucket==='AI');
+      const bg=hasCore&&hasAI?'linear-gradient(90deg,var(--accent) 50%,#38bdf8 50%)':hasCore?'var(--accent)':'#38bdf8';
+      return '<span title="'+names.join(', ')+'" style="white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+bg+';margin-right:6px"></span><strong>'+label+'</strong> · '+c.when+' · '+fmtD(c.items[0])+'</span>';
+    }).join("")+'</div>';
   const now=new Date(), weekEnd=new Date(now.getTime()+7*864e5);
   const week=list.filter(e=>earnDate(e)>=now&&earnDate(e)<=weekEnd);
   let body;
