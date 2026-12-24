@@ -645,7 +645,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.44.10</p>
+        <p class="version-note">v2.44.11</p>
       </div>
     </div>
 
@@ -951,11 +951,7 @@ function renderMonth(){
     html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative">'+(k===todayK?'<span style="position:absolute;top:2px;right:4px;font-size:8px;letter-spacing:.5px;color:var(--accent)">TODAY</span>':'')+'<span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:6px;height:6px;border-radius:50%;background:'+colors[c]+'"></span>').join('')+'</span></div>';
   }
   const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
-  grid.querySelectorAll('.day').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;renderMonth();
-    const evs=MONTH_EVENTS.filter(e=>e.date===el.dataset.k&&monthFilters[e.cat]&&monthImpact[e.impact]);
-    const pop=document.getElementById('monthPopover'); pop.hidden=false; if(!evs.length)pop.innerHTML=el.dataset.k+' · No events for current filters';
-    pop.innerHTML=evs.map(e=>'<div><strong>'+e.title+'</strong> <span class="muted">'+e.cat+' · '+e.impact+'</span></div>').join('');
-  });
+  grid.querySelectorAll('.day').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;renderMonth();});
   const selEvs=MONTH_EVENTS.filter(e=>e.date===selectedMonthDay&&monthFilters[e.cat]&&monthImpact[e.impact]);
   const pop0=document.getElementById('monthPopover'); pop0.hidden=false;
   pop0.innerHTML=selEvs.length?selEvs.map(e=>'<div><strong>'+e.title+'</strong> <span class="muted">'+e.cat+' · '+e.impact+'</span></div>').join(''):(selectedMonthDay===new Date().toLocaleDateString('en-CA',{timeZone:TZ})?'No events today':'Select a day to view events');
