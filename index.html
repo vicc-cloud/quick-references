@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.44.26</p>
+        <p class="version-note">v2.45.0</p>
       </div>
     </div>
 
@@ -724,12 +724,15 @@ a:hover{text-decoration:underline}
         <div class="card">
           <div class="next-up" id="nextUp" hidden></div>
           <div class="weekrow" id="weekRow"></div>
-          <div class="week-toolbar">
-            <div class="filters">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0">
+            <div id="weekChips" style="display:flex;gap:6px"></div>
+            <button class="navbtn" id="weekFilter" style="width:auto;padding:5px 12px;height:auto;margin-left:auto">Filter ▾</button>
+          </div>
+          <div id="weekFilterPop" hidden style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px"></div>
+          <div class="week-toolbar" hidden><div class="filters">
               <button id="fImpact" class="ftoggle" role="switch" aria-checked="false">High impact only<span class="track"></span></button>
               <button id="fCurrency" class="ftoggle" role="switch" aria-checked="false">USD only<span class="track"></span></button>
-            </div>
-          </div>
+          </div></div>
           <div id="weekEvents"></div>
           <p class="muted source">Source: <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Forex Factory</a></p>
         </div>
@@ -1025,6 +1028,13 @@ function evDetailHtml(e){
     ffDayParam(e)+'" target="_blank" rel="noopener">Open on Forex Factory ↗</a></div>';
 }
 function renderWeek(){
+  const wc=document.getElementById("weekChips");
+  if(wc){const cats=[["macro","#e03131"],["holidays","#ced4da"],["earnings","var(--accent)"]];
+    wc.innerHTML=cats.map(([k,c])=>'<button data-cat="'+k+'" style="color:'+(monthFilters[k]?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(monthFilters[k]?'var(--surface)':'transparent')+';opacity:'+(monthFilters[k]?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+c+';margin-right:6px"></span>'+k+'</button>').join('');
+    wc.querySelectorAll('button').forEach(b=>b.onclick=()=>{monthFilters[b.dataset.cat]=!monthFilters[b.dataset.cat];renderWeek();renderMonth();});
+    const wf=document.getElementById("weekFilter"),wp=document.getElementById("weekFilterPop");
+    wf.onclick=()=>{wp.hidden=!wp.hidden;wp.innerHTML='<div class="muted" style="font-weight:600">Impact</div>'+Object.keys(monthImpact).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-impact="'+k+'" '+(monthImpact[k]?'checked':'')+'> '+k+' impact</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Assets</div>'+['indices','forex','commodities'].map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-asset="'+k+'" '+(monthAssets[k]?'checked':'')+'> '+k+'</label>').join('');
+      wp.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(i.dataset.impact)monthImpact[i.dataset.impact]=i.checked;if(i.dataset.asset)monthAssets[i.dataset.asset]=i.checked;renderWeek();document.getElementById("weekFilterPop").hidden=false;});};}
   const row=document.getElementById("weekRow"), box=document.getElementById("weekEvents");
   const nextEl=document.getElementById("nextUp");
   if(ffError){
