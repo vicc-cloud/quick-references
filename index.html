@@ -652,7 +652,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.37.1</p>
+        <p class="version-note">v2.37.2</p>
       </div>
     </div>
 
@@ -1371,7 +1371,7 @@ function renderSessions(){
         if(m>=0&&m<=1440){
           const pct=(m/1440*100).toFixed(2);
           tick+='<span class="sess-tick" title="NYSE open '+fmtTime(openUtc,TZ)+'" style="left:'+pct+'%"></span>'+
-            '<span class="sess-tick-label" style="left:'+pct+'%">NYSE '+fmtTime(openUtc,TZ)+"</span>";
+            '<span class="sess-tick-label" style="left:'+pct+'%">NYSE</span>";
         }
         const phUtc=zonedToUtc(lp.y,lp.m,lp.d,early?12:15,0,"America/New_York");
         const pm=toMins(phUtc);
