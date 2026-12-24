@@ -643,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.41.0</p>
+        <p class="version-note">v2.41.1</p>
       </div>
     </div>
 
@@ -1482,9 +1482,30 @@ const EARNINGS=[
  {t:'MU',name:'Micron',bucket:'AI',date:'',when:'',eps:'',w:''}
 ];
 function earnDate(e){return e.date?new Date(e.date+'T12:00:00Z'):null;}
+async function fetchNasdaqEarnings(){
+  const dates=[]; const now=new Date();
+  for(let i=0;i<70;i+=7){const d=new Date(now.getTime()+i*864e5);dates.push(d.toISOString().slice(0,10));}
+  const found=[];
+  for(const date of dates){
+    try{
+      const r=await fetch('https://api.nasdaq.com/api/calendar/earnings?date='+date,{headers:{'Accept':'application/json'}});
+      if(!r.ok) continue;
+      const j=await r.json();
+      const rows=(j&&j.data&&j.data.rows)||[];
+      rows.forEach(row=>{
+        const t=(row.symbol||'').toUpperCase();
+        if(!EARNINGS_FOCUS.includes(t)) return;
+        const when=/before/i.test(row.time||'')?'BMO':/after/i.test(row.time||'')?'AMC':'';
+        found.push({t:t,name:row.name||t,bucket:['AVGO','MU','AMD','TSM'].includes(t)?'AI':'Core',date:date,when:when,eps:(row.epsForecast||'').replace('$',''),w:''});
+      });
+    }catch(e){}
+  }
+  return found;
+}
+let earningsLive=null;
 function renderEarnings(){
   const box=document.getElementById("earningsCard"); if(!box) return;
-  const list=EARNINGS.filter(e=>EARNINGS_FOCUS.includes(e.t)&&e.date)
+  const list=(earningsLive&&earningsLive.length?earningsLive:EARNINGS).filter(e=>EARNINGS_FOCUS.includes(e.t)&&e.date)
     .sort((a,b)=>a.date<b.date?-1:1);
   const nextCore=list.find(e=>e.bucket==='Core'), nextAI=list.find(e=>e.bucket==='AI');
   const fmtD=e=>earnDate(e).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
@@ -1591,7 +1612,7 @@ function setView(name){ /* name: month | week | fedwatch | sessions | calendar *
 ["month","week","fedwatch","sessions","earnings","calendar"].forEach(name=>{
   document.getElementById("tab-"+name).addEventListener("click",()=>setView(name));
 });
-renderNow(); renderMonth(); renderWeek(); renderFedwatch(); renderSessions(); renderEarnings();
+renderNow(); renderMonth(); renderWeek(); renderFedwatch(); renderSessions(); renderEarnings(); fetchNasdaqEarnings().then(f=>{if(f.length){earningsLive=f;renderEarnings();renderMonth();}});
 setInterval(()=>{ renderNow(); renderWeek(); renderSessions(); },30000);
 </script>
 </body>
