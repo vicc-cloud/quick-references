@@ -645,7 +645,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.44.17</p>
+        <p class="version-note">v2.44.18</p>
       </div>
     </div>
 
@@ -932,7 +932,7 @@ let monthCursor2=null, selectedMonthDay=new Date().toLocaleDateString('en-CA',{t
 function renderMonth(){
   const chips=document.getElementById('monthChips'); if(!chips) return;
   const now0=new Date(); if(!monthCursor2) monthCursor2={y:now0.getFullYear(),m:now0.getMonth()}; const y=monthCursor2.y,m=monthCursor2.m;
-  const colors={macro:'#e03131',holidays:'#adb5bd',earnings:'var(--accent)'};
+  const colors={macro:'#e03131',holidays:'#ced4da',earnings:'var(--accent)'};
   const counts={};Object.keys(monthFilters).forEach(k=>counts[k]=MONTH_EVENTS.filter(e=>e.cat===k&&e.date.startsWith(y+'-'+String(m+1).padStart(2,'0'))).length);
   chips.innerHTML=Object.keys(monthFilters).map(k=>'<button data-cat="'+k+'" style="color:'+(monthFilters[k]?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(monthFilters[k]?'var(--surface)':'transparent')+';opacity:'+(monthFilters[k]?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[k]+';margin-right:6px"></span>'+k+'</button>').join('');
   chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{monthFilters[b.dataset.cat]=!monthFilters[b.dataset.cat];renderMonth();});
