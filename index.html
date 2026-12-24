@@ -645,7 +645,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.44.0</p>
+        <p class="version-note">v2.44.1</p>
       </div>
     </div>
 
@@ -1415,18 +1415,18 @@ document.addEventListener("dblclick",e=>{
 const EARNINGS_FOCUS=['AAPL','MSFT','NVDA','AMZN','SPCX','ANT','AVGO','META','GOOGL','GOOG','TSLA'];
 const EARNINGS=[
  {t:'TSM',name:'TSMC',bucket:'AI',date:'2027-01-14',when:'BMO',eps:'5.16',w:'—'},
- {t:'MSFT',name:'Microsoft',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'4.85',w:'8.26%'},
- {t:'META',name:'Meta',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'8.32',w:'4.51%'},
- {t:'TSLA',name:'Tesla',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'0.50',w:'3.77%'},
- {t:'AAPL',name:'Apple',bucket:'Core',date:'2027-01-28',when:'AMC',eps:'2.92',w:'12.03%'},
+ {t:'MSFT',name:'Microsoft',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'4.85',w:'8.26%',batch:'nasdaq'},
+ {t:'META',name:'Meta',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'8.32',w:'4.51%',batch:'nasdaq'},
+ {t:'TSLA',name:'Tesla',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'0.50',w:'3.77%',batch:'nasdaq'},
+ {t:'AAPL',name:'Apple',bucket:'Core',date:'2027-01-28',when:'AMC',eps:'2.92',w:'12.03%',batch:'nasdaq'},
  {t:'AMD',name:'AMD',bucket:'AI',date:'2027-02-02',when:'AMC',eps:'2.94',w:'~1%'},
- {t:'GOOGL',name:'Alphabet',bucket:'Core',date:'2027-02-03',when:'AMC',eps:'3.19',w:'4.42%'},
- {t:'AMZN',name:'Amazon',bucket:'Core',date:'2027-02-04',when:'AMC',eps:'2.39',w:'7.14%'},
- {t:'NVDA',name:'Nvidia',bucket:'Core',date:'2027-02-24',when:'AMC',eps:'2.87',w:'8.17%'},
- {t:'AVGO',name:'Broadcom',bucket:'AI',date:'2027-03-03',when:'AMC',eps:'4.26',w:'4.61%'},
- {t:'SPCX',name:'SpaceX',bucket:'Core',date:'',when:'',eps:'',w:'5.09%'},
- {t:'ANT',name:'Anthropic',bucket:'Core',date:'',when:'',eps:'',w:'4.94%'},
- {t:'GOOG',name:'Alphabet C',bucket:'Core',date:'2027-02-03',when:'AMC',eps:'',w:'4.13%'}
+ {t:'GOOGL',name:'Alphabet',bucket:'Core',date:'2027-02-03',when:'AMC',eps:'3.19',w:'4.42%',batch:'nasdaq'},
+ {t:'AMZN',name:'Amazon',bucket:'Core',date:'2027-02-04',when:'AMC',eps:'2.39',w:'7.14%',batch:'nasdaq'},
+ {t:'NVDA',name:'Nvidia',bucket:'Core',date:'2027-02-24',when:'AMC',eps:'2.87',w:'8.17%',batch:'nasdaq'},
+ {t:'AVGO',name:'Broadcom',bucket:'AI',date:'2027-03-03',when:'AMC',eps:'4.26',w:'4.61%',batch:'nasdaq'},
+ {t:'SPCX',name:'SpaceX',bucket:'Core',date:'',when:'',eps:'',w:'5.09%',batch:'nasdaq'},
+ {t:'ANT',name:'Anthropic',bucket:'Core',date:'',when:'',eps:'',w:'4.94%',batch:'nasdaq'},
+ {t:'GOOG',name:'Alphabet C',bucket:'Core',date:'2027-02-03',when:'AMC',eps:'',w:'4.13%',batch:'nasdaq'}
 ];
 function earnDate(e){return e.date?new Date(e.date+'T12:00:00Z'):null;}
 async function fetchNasdaqEarnings(){
