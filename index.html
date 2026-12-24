@@ -643,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.41.7</p>
+        <p class="version-note">v2.41.8</p>
       </div>
     </div>
 
@@ -1515,7 +1515,7 @@ function renderEarnings(){
   });
   const fmtD=e=>earnDate(e).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
   const strip='<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--border)">'+
-    clusterList.slice(0,2).map(c=>{
+    clusterList.filter(c=>c.date<=new Date(new Date(clusterList[0].date).getTime()+864e5).toISOString().slice(0,10)).map(c=>{
       const names=c.items.map(e=>e.t);
       const label=names.length<=3?names.join(', '):names.slice(0,2).join(', ')+' +'+(names.length-2);
       const bg='var(--muted)';
