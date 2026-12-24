@@ -662,7 +662,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.49.1</p>
+        <p class="version-note">v2.49.2</p>
       </div>
     </div>
 
@@ -737,15 +737,6 @@ a:hover{text-decoration:underline}
         <h2 class="section-head">This week</h2>
         <div class="card">
           <div class="next-up" id="nextUp" hidden></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0">
-            <div id="weekChips" style="display:flex;gap:6px"></div>
-            <button class="navbtn" id="weekFilter" style="width:auto;padding:5px 12px;height:auto;margin-left:auto">Filter ▾</button>
-          </div>
-          <div id="weekFilterPop" hidden style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px"></div>
-          <div class="week-toolbar" hidden><div class="filters">
-              <button id="fImpact" class="ftoggle" role="switch" aria-checked="false">High impact only<span class="track"></span></button>
-              <button id="fCurrency" class="ftoggle" role="switch" aria-checked="false">USD only<span class="track"></span></button>
-          </div></div>
           <div id="weekEvents"></div>
           <p class="muted source">Source: <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Forex Factory</a></p>
         </div>
@@ -989,6 +980,7 @@ function renderMonth(){
   const opt=document.getElementById('monthOptions'), pop2=document.getElementById('monthOptionsPop');
   opt.onclick=()=>{pop2.hidden=!pop2.hidden;pop2.innerHTML='<div class="muted" style="font-weight:600">Assets <button data-sec="assets" data-v="1" style="margin-left:8px">All</button><button data-sec="assets" data-v="0">None</button></div>'+['indices','forex','commodities'].map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-asset="'+k+'" '+(monthAssets[k]?'checked':'')+'> '+k+'</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Currency <button data-sec="curr" data-v="1" style="margin-left:8px">All</button><button data-sec="curr" data-v="0">None</button></div>'+Object.keys(monthCurr).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-curr="'+k+'" '+(monthCurr[k]?'checked':'')+'> '+k+'</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Event type <button data-sec="type" data-v="1" style="margin-left:8px">All</button><button data-sec="type" data-v="0">None</button></div>'+Object.keys(monthType).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-type="'+k+'" '+(monthType[k]?'checked':'')+'> '+k+'</label>').join('');
     pop2.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const map={impact:monthImpact,assets:monthAssets,curr:monthCurr,type:monthType}[b.dataset.sec];Object.keys(map).forEach(k=>map[k]=b.dataset.v==='1');saveFilters();renderMonth();const o=document.getElementById('monthOptions');o.click();document.getElementById('monthOptionsPop').hidden=false;});pop2.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(i.dataset.cat)monthFilters[i.dataset.cat]=i.checked;if(i.dataset.impact)monthImpact[i.dataset.impact]=i.checked;if(i.dataset.asset)monthAssets[i.dataset.asset]=i.checked;if(i.dataset.curr)monthCurr[i.dataset.curr]=i.checked;if(i.dataset.type)monthType[i.dataset.type]=i.checked;saveFilters();renderMonth();document.getElementById('monthOptionsPop').hidden=false;});};
+  try{renderWeek();}catch(e){}
 }
 
 document.getElementById("prevMonth").addEventListener("click",()=>{
@@ -1086,15 +1078,7 @@ function renderWeek(){
 }
 function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,
   c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function setFilter(){
-  expandedEv=null;
-  document.getElementById("fImpact").setAttribute("aria-checked",impactFilter==="red");
-  document.getElementById("fCurrency").setAttribute("aria-checked",currencyFilter==="USD");
-  renderWeek();
-}
-document.getElementById("fImpact").addEventListener("click",()=>{impactFilter=impactFilter==="red"?"all":"red";setFilter();});
-document.getElementById("fCurrency").addEventListener("click",()=>{currencyFilter=currencyFilter==="USD"?"ALL":"USD";setFilter();});
-setFilter();
+renderWeek();
 /* The feed sends no CORS header, so a direct browser fetch from another
    origin is usually blocked; fall back to a same-origin copy of the feed
    (ff_calendar_thisweek.json next to this file, e.g. refreshed by a
