@@ -636,6 +636,7 @@ a:hover{text-decoration:underline}
   .wday .wd{font-size:10px;letter-spacing:.03em}
 }
 #monthList{display:none}@media(max-width:700px){#monthGrid{display:none}#monthList{display:block}}
+.day.is-today{border:1px solid var(--text);background:rgba(255,255,255,.06)}.day.is-today .num{font-weight:700;color:var(--text)}
 </style>
 </head>
 <body>
@@ -644,7 +645,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.43.4</p>
+        <p class="version-note">v2.43.5</p>
       </div>
     </div>
 
@@ -946,7 +947,8 @@ function renderMonth(){
     const evs=MONTH_EVENTS.filter(e=>e.date===k&&monthFilters[e.cat]&&monthImpact[e.impact]);
     evs.forEach(e=>listEvents.push(e));
     const cats=[...new Set(evs.map(e=>e.cat))];
-    html+='<div class="day" data-k="'+k+'" style="cursor:pointer"><span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:6px;height:6px;border-radius:50%;background:'+colors[c]+'"></span>').join('')+'</span></div>';
+    const todayK=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+    html+='<div class="day'+(k===todayK?' is-today':'')+'" data-k="'+k+'" style="cursor:pointer"><span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:6px;height:6px;border-radius:50%;background:'+colors[c]+'"></span>').join('')+'</span></div>';
   }
   const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
   grid.querySelectorAll('.day').forEach(el=>el.onclick=()=>{
