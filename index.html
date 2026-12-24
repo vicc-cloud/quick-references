@@ -129,7 +129,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-axis-row,.sess-tl-row{display:grid;
   grid-template-columns:var(--sess-name) minmax(0,1fr) var(--sess-status);
   column-gap:12px;align-items:center}
-.sess-axis{position:relative;height:38px;box-shadow:inset -1px 0 0 var(--muted);background-clip:padding-box;color:var(--muted);background-image:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 4.1667%);background-size:100% 5px;background-repeat:no-repeat;background-position:bottom;
+.sess-axis{position:relative;height:38px;background-clip:padding-box;color:var(--muted);background-image:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 4.1667%);background-size:100% 5px;background-repeat:no-repeat;background-position:bottom;
   font-size:11px;font-weight:600}
 .sess-axis span{position:absolute;top:15px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
 .sess-icon{display:block;line-height:0;transition:filter .3s}
@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.46.14</p>
+        <p class="version-note">v2.46.15</p>
       </div>
     </div>
 
@@ -1295,7 +1295,7 @@ function renderSessions(){
   const moon='<svg viewBox="0 0 24 24" width="10" height="10" fill="#7c8db0"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
   const axis=Array.from({length:13},(_,i)=>i*2).map(h=>
     '<span style="left:'+(h/24*100)+'%">'+h+"</span>").join("")+
-    '<span class="sess-sunrise" style="left:25%" title="Sunrise ~06:00"><i class="sess-icon'+(tp.h>=6&&tp.h<18?" active":"")+'">'+sun+"</i></span>"+
+    '<span style="left:100%;top:auto;bottom:0;height:5px;width:1px;background:var(--muted);transform:none"></span><span class="sess-sunrise" style="left:25%" title="Sunrise ~06:00"><i class="sess-icon'+(tp.h>=6&&tp.h<18?" active":"")+'">'+sun+"</i></span>"+
     '<span class="sess-sunset" style="left:75%" title="Sunset ~18:00"><i class="sess-icon'+(tp.h<6||tp.h>=18?" active":"")+'">'+moon+"</i></span>";
   const rows=SESSIONS.map(sess=>{
     const st=sessState(sess,now);
