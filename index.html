@@ -662,7 +662,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.49.2</p>
+        <p class="version-note">v2.50.0</p>
       </div>
     </div>
 
@@ -676,7 +676,7 @@ a:hover{text-decoration:underline}
         </button>
         <button id="tab-week" class="mobile-only">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-          This week
+          Selected day
         </button>
         <button id="tab-fedwatch">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 5v13"/></svg>
@@ -710,7 +710,7 @@ a:hover{text-decoration:underline}
   <div class="main">
     <header class="topbar">
       <h2 class="view-title-month">Expiry &amp; Events</h2>
-      <h2 class="view-title-week">This week</h2>
+      <h2 class="view-title-week">Selected day</h2>
       <h2 class="view-title-fedwatch">FedWatch</h2>
       <h2 class="view-title-sessions">Sessions</h2>
       <h2 class="view-title-earnings">Earnings</h2>
@@ -734,7 +734,7 @@ a:hover{text-decoration:underline}
       </section>
 
       <section class="panel" id="panel-week">
-        <h2 class="section-head">This week</h2>
+        <h2 class="section-head">Selected day</h2>
         <div class="card">
           <div class="next-up" id="nextUp" hidden></div>
           <div id="weekEvents"></div>
@@ -1062,19 +1062,15 @@ function renderWeek(){
     if(wf)wf.onclick=()=>{document.getElementById("monthOptions").click();};}
   const box=document.getElementById("weekEvents"), nextEl=document.getElementById("nextUp");
   const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
-  const td=new Date(today+'T12:00:00Z'); const dow=(td.getUTCDay()+6)%7;
-  const monday=new Date(td.getTime()-dow*864e5);
-  const days=Array.from({length:7},(_,i)=>new Date(monday.getTime()+i*864e5).toISOString().slice(0,10));
-  const evs=MONTH_EVENTS.filter(e=>days.includes(e.date)&&(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
-  const upcoming=evs.filter(e=>e.date>=today).sort((a,b)=>a.date<b.date?-1:1)[0];
-  if(nextEl){nextEl.hidden=false;nextEl.className="next-up";nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+upcoming.date+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news this week</span>';}
+  const pass=e=>(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]);
+  const upcoming=MONTH_EVENTS.filter(e=>e.date>=today&&pass(e)).sort((a,b)=>a.date<b.date?-1:1)[0];
+  if(nextEl){nextEl.hidden=false;nextEl.className="next-up";nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+upcoming.date+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news</span>';}
   const impColor={high:'#e03131',medium:'#f08c00',low:'#fab005'};
   const tmins=t=>{const m=/^(\d+):(\d+)(am|pm)$/i.exec(t||'');if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2];};
-  box.innerHTML=days.map(k=>{const d=new Date(k+'T12:00:00Z');
-    const dayEvs=evs.filter(e=>e.date===k).sort((a,b)=>tmins(a.time)-tmins(b.time));
-    const head='<div style="display:flex;align-items:baseline;gap:8px;margin:14px 0 4px"><strong>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(d.getUTCDay()+6)%7]+' '+d.getUTCDate()+' '+d.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+'</strong>'+(k===today?'<span class="muted" style="font-size:12px">today</span>':'')+'</div>';
-    const rows=dayEvs.length?dayEvs.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border);border-left:3px solid '+(impColor[e.impact]||colors[e.cat])+';padding-left:10px;'+(k<today?'opacity:.45':'')+'"><strong>'+escapeHtml(e.title)+'</strong> <span class="muted">'+(e.time||'')+' · '+e.impact+' impact</span></div>').join(''):'<p class="muted" style="margin:2px 0 6px">No events</p>';
-    return head+rows;}).join('');
+  const k=selectedMonthDay||today, d=new Date(k+'T12:00:00Z');
+  const dayEvs=MONTH_EVENTS.filter(e=>e.date===k&&pass(e)).sort((a,b)=>tmins(a.time)-tmins(b.time));
+  const head='<div style="display:flex;align-items:baseline;gap:8px;margin:14px 0 4px"><strong>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(d.getUTCDay()+6)%7]+' '+d.getUTCDate()+' '+d.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+'</strong>'+(k===today?'<span class="muted" style="font-size:12px">today</span>':'')+'</div>';
+  box.innerHTML=head+(dayEvs.length?dayEvs.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border);border-left:3px solid '+(impColor[e.impact]||colors[e.cat])+';padding-left:10px;'+(k<today?'opacity:.45':'')+'"><strong>'+escapeHtml(e.title)+'</strong> <span class="muted">'+(e.time||'')+' · '+e.impact+' impact</span></div>').join(''):'<p class="muted" style="margin:2px 0 6px">No events</p>');
 }
 function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,
   c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
