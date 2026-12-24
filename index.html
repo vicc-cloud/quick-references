@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.47.6</p>
+        <p class="version-note">v2.47.7</p>
       </div>
     </div>
 
@@ -949,7 +949,7 @@ function renderMonth(){
   document.getElementById('nextMonth').onclick=()=>{monthCursor2.m++;if(monthCursor2.m>11){monthCursor2.m=0;monthCursor2.y++;}renderMonth();};
   const first=new Date(Date.UTC(y,m,1)), start=(first.getUTCDay()+6)%7, days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
   let html=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<div class="muted" style="text-align:center;font-size:12px">'+d+'</div>').join('');
-  for(let i=0;i<start;i++) html+='<div></div>';
+  const prevDays=new Date(Date.UTC(y,m,0)).getUTCDate();for(let i=start-1;i>=0;i--) html+='<div class="day" style="opacity:.35"><span class="num">'+(prevDays-i)+'</span></div>';
   const listEvents=[];
   for(let d=1;d<=days;d++){
     const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
@@ -960,6 +960,7 @@ function renderMonth(){
     const micro=evs.some(e=>/FOMC|Federal Funds Rate/i.test(e.title))?'FOMC':evs.some(e=>/\bCPI\b/i.test(e.title))?'CPI':'';
     html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative"><span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+colors[c]+'"></span>').join('')+'</span></div>';
   }
+  const tail=(7-((start+days)%7))%7;for(let d=1;d<=tail;d++) html+='<div class="day" style="opacity:.35"><span class="num">'+d+'</span></div>';
   const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
   grid.querySelectorAll('.day').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;saveFilters();renderMonth();});
   const selEvs=MONTH_EVENTS.filter(e=>e.date===selectedMonthDay&&monthFilters[e.cat]&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
