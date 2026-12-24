@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.47.4</p>
+        <p class="version-note">v2.47.5</p>
       </div>
     </div>
 
@@ -1491,7 +1491,7 @@ function renderEarnCard(batch,label,boxId){
   });
   const fmtD=e=>earnDate(e).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
   const strip='<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--border)">'+
-    clusterList.filter(c=>c.date<=new Date(new Date(clusterList[0].date).getTime()+864e5).toISOString().slice(0,10)).map((c,ci,arr)=>{
+    clusterList.slice(0,1).map((c,ci,arr)=>{
       const names=c.items.map(e=>e.t);
       const label=names.length<=3?names.join(', '):names.slice(0,2).join(', ')+' +'+(names.length-2);
       const bg='var(--muted)';
