@@ -652,7 +652,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.36.8</p>
+        <p class="version-note">v2.36.9</p>
       </div>
     </div>
 
@@ -1098,7 +1098,7 @@ function renderWeek(){
       '<span class="ntitle"><b>'+escapeHtml(nextRed.country)+'</b> '+escapeHtml(nextRed.title)+'</span>'+
       '<span class="nwhen">'+fmtDate(new Date(nextRed.date),TZ)+' · '+fmtTime(new Date(nextRed.date),TZ)+'</span>'
     : '<span class="ndot"></span><span class="nmain">Next up</span>'+
-      '<span class="ntitle">No more '+(impactFilter==="red"?"red ":"")+(currencyFilter==="USD"?"USD ":"")+'events this week</span>';
+      '<span class="ntitle">No more '+(impactFilter==="red"?"high impact ":"")+(currencyFilter==="USD"?"USD ":"")+'news this week</span>';
   const evs=filteredEvents(), days=weekDays();
   const nowP=parts(new Date(),TZ), todayK=key(nowP.y,nowP.m,nowP.d);
   /* No day highlighted by default, but today's events show below;
