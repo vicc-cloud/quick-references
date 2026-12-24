@@ -644,7 +644,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.43.2</p>
+        <p class="version-note">v2.43.3</p>
       </div>
     </div>
 
@@ -704,7 +704,7 @@ a:hover{text-decoration:underline}
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <div style="display:flex;gap:6px" id="monthChips"></div>
-            <button class="navbtn" id="monthOptions" style="width:auto;padding:0 12px">Filter</button>
+            <button class="navbtn" id="monthOptions" style="width:auto;padding:5px 12px;height:auto;margin-left:auto">Filter ▾</button>
           </div>
           <div id="monthOptionsPop" hidden style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px"></div>
           <div class="monthhead" style="margin-top:12px">
@@ -928,11 +928,11 @@ const monthFilters={macro:true,holidays:true,earnings:true};
 let monthCursor2=null;
 function renderMonth(){
   const chips=document.getElementById('monthChips'); if(!chips) return;
+  const now0=new Date(); if(!monthCursor2) monthCursor2={y:now0.getFullYear(),m:now0.getMonth()}; const y=monthCursor2.y,m=monthCursor2.m;
   const colors={macro:'#e03131',holidays:'#868e96',earnings:'var(--accent)'};
-  chips.innerHTML=Object.keys(monthFilters).map(k=>'<button data-cat="'+k+'" style="border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(monthFilters[k]?'var(--surface)':'transparent')+';opacity:'+(monthFilters[k]?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[k]+';margin-right:6px"></span>'+k+'</button>').join('');
+  const counts={};Object.keys(monthFilters).forEach(k=>counts[k]=MONTH_EVENTS.filter(e=>e.cat===k&&e.date.startsWith(y+'-'+String(m+1).padStart(2,'0'))).length);
+  chips.innerHTML=Object.keys(monthFilters).map(k=>'<button data-cat="'+k+'" style="color:'+(monthFilters[k]?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(monthFilters[k]?'var(--surface)':'transparent')+';opacity:'+(monthFilters[k]?(counts[k]?1:.6):.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[k]+';margin-right:6px"></span>'+k+'</button>').join('');
   chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{monthFilters[b.dataset.cat]=!monthFilters[b.dataset.cat];renderMonth();});
-  const now=new Date(); if(!monthCursor2) monthCursor2={y:now.getFullYear(),m:now.getMonth()};
-  const {y,m}=monthCursor2;
   document.getElementById('monthTitle').textContent=new Date(Date.UTC(y,m,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
   document.getElementById('prevMonth').onclick=()=>{monthCursor2.m--;if(monthCursor2.m<0){monthCursor2.m=11;monthCursor2.y--;}renderMonth();};
   document.getElementById('nextMonth').onclick=()=>{monthCursor2.m++;if(monthCursor2.m>11){monthCursor2.m=0;monthCursor2.y++;}renderMonth();};
@@ -953,7 +953,7 @@ function renderMonth(){
     const pop=document.getElementById('monthPopover'); pop.hidden=!evs.length;
     pop.innerHTML=evs.map(e=>'<div><strong>'+e.title+'</strong> <span class="muted">'+e.cat+' · '+e.impact+'</span></div>').join('');
   });
-  document.getElementById('monthList').innerHTML=listEvents.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[e.cat]+';margin-right:8px"></span><strong>'+e.date.slice(8)+' '+e.title+'</strong></div>').join('')||'<p class="muted">No events</p>';
+  document.getElementById('monthList').innerHTML=listEvents.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[e.cat]+';margin-right:8px"></span><strong>'+e.date.slice(8)+' '+e.title+'</strong></div>').join('')||'<p class="muted">'+(Object.values(monthFilters).some(Boolean)?'No events':'No categories selected')+'</p>';
   const opt=document.getElementById('monthOptions'), pop2=document.getElementById('monthOptionsPop');
   opt.onclick=()=>{pop2.hidden=!pop2.hidden;pop2.innerHTML=Object.keys(monthFilters).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-cat="'+k+'" '+(monthFilters[k]?'checked':'')+'> '+k+'</label>').join('')+'<p class="muted">As of 23 Dec 2026</p>';
     pop2.querySelectorAll('input').forEach(i=>i.onchange=()=>{monthFilters[i.dataset.cat]=i.checked;renderMonth();});};
