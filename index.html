@@ -643,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.41.8</p>
+        <p class="version-note">v2.42.0</p>
       </div>
     </div>
 
@@ -698,24 +698,7 @@ a:hover{text-decoration:underline}
     </header>
 
     <main class="content">
-      <section class="panel active" id="panel-month">
-        <h2 class="section-head">Option expiry and High Impact Events</h2>
-        <div class="month-layout">
-          <div class="card">
-            <div class="monthhead">
-              <button class="navbtn" id="prevMonth" aria-label="Previous month">‹</button>
-              <h2 id="monthTitle"></h2>
-              <button class="navbtn" id="nextMonth" aria-label="Next month">›</button>
-            </div>
-            <div class="grid" id="monthGrid"></div>
-          </div>
-          <div class="card">
-            <h3 class="sidehead">Legend</h3>
-            <div class="legend" id="monthLegend"></div>
-          </div>
-          <div id="dayExplain" hidden></div>
-        </div>
-      </section>
+      <section class="panel active" id="panel-month"><div class="card"><p class="muted">Monthly calendar — rebuilding.</p></div></section>
 
       <section class="panel" id="panel-week">
         <h2 class="section-head">This week</h2>
@@ -912,111 +895,7 @@ function etTimeInTz(k,H,Min){ const p=parseKey(k);
 
 /* ---------- Month tab ---------- */
 let monthCursor=null, selectedDay=null, lastLegendHtml=null;
-function renderMonth(){
-  const nowP=parts(new Date(),TZ);
-  if(!monthCursor) monthCursor={y:nowP.y,m:nowP.m};
-  const {y,m}=monthCursor;
-  document.getElementById("monthTitle").textContent =
-    dtf("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,1)));
-  const legendEl=document.getElementById("monthLegend");
-  const legendHtml=
-    '<span data-marker="triple"><i class="sw triple"></i><span class="lg-label">Triple witching</span></span>'+
-    '<span data-marker="exp"><i class="sw exp"></i><span class="lg-label">Monthly expiry</span></span>'+
-    '<span data-marker="am"><i class="sw am"></i><span class="lg-label">A.M.-settled cease trading</span></span>'+
-    '<span data-marker="qexp"><i class="sw qexp"></i><span class="lg-label">Quarterly expiration</span></span>'+
-    '<span data-marker="fomc"><i class="sw fomc"></i><span class="lg-label">FOMC</span></span>'+
-    '<span data-marker="cpi"><i class="sw cpi"></i><span class="lg-label">CPI</span></span>'+
-    '<span data-marker="hol"><i class="sw hol"></i><span class="lg-label">Exchange holiday</span></span>'+
-    '<span data-marker="bank"><i class="sw bank"></i><span class="lg-label">Bank holiday</span></span>'+
-    "<span data-marker=\"today\"><i class=\"sw today\"></i><span class=\"lg-label\">Today</span></span>"+
-    '<span data-marker="earn"><i class="sw" style="background:var(--accent);border-radius:50%"></i><span class="lg-label">Earnings (Mag7/AI)</span></span>';
-  if(lastLegendHtml!==legendHtml){ legendEl.innerHTML=legendHtml; lastLegendHtml=legendHtml; }
-  /* Highlight legend entries matching the selected day's markers;
-     a day with no markers (or no selection) leaves the legend normal. */
-  const selMarkers=new Set();
-  if(selectedDay){
-    const sExp=expiryTag(selectedDay);
-    if(isTripleWitching(selectedDay)) selMarkers.add("triple");
-    if(sExp==="EXP") selMarkers.add("exp");
-    else if(sExp==="QEXP") selMarkers.add("qexp");
-    else if(sExp==="AM") selMarkers.add("am");
-    if(FOMC.has(selectedDay)) selMarkers.add("fomc");
-    if(CPI.has(selectedDay)) selMarkers.add("cpi");
-    if(holidayName(selectedDay)) selMarkers.add("hol");
-    if(bankHolidayName(selectedDay)) selMarkers.add("bank");
-    if(selectedDay===key(nowP.y,nowP.m,nowP.d)) selMarkers.add("today");
-  }
-  legendEl.classList.toggle("has-sel",selMarkers.size>0);
-  legendEl.querySelectorAll("[data-marker]").forEach(el=>
-    el.classList.toggle("match",selMarkers.has(el.dataset.marker)));
-  /* Explanation cards for the selected day's markers (OIC wording),
-     stacked under the legend. Today alone, no markers, or no
-     selection hides the block. */
-  const explainEl=document.getElementById("dayExplain");
-  const explanations=[];
-  if(selectedDay){
-    const sExp=expiryTag(selectedDay);
-    if(isTripleWitching(selectedDay)) explanations.push(["triple","Triple witching",
-      "Stock options, index options and index futures expire together (quarterly). Impact on indices: volume spikes, pinning near large strikes, choppy reversals and extra volatility, plus index rebalancing flows the same day."]);
-    if(sExp==="EXP") explanations.push(["exp","Monthly expiry",
-      "Monthly equity, index, and cash-settled currency options expiration date. "+
-      "Monthly expiring equity and P.M.-settled index options cease trading; "+
-      "expiring cash-settled currency options cease trading at 12:00 p.m. ET. Impact: pinning near large strikes, volume rises into the close, hedging flows can chop indices late in the day."]);
-    else if(sExp==="AM") explanations.push(["am","A.M.-settled cease trading",
-      "Monthly A.M.-settled index options cease trading (business day before monthly expiration); settlement is based on the next morning\u2019s opening prices. Impact: positioning and hedging flows ahead of the open print."]);
-    else if(sExp==="QEXP") explanations.push(["qexp","Quarterly expiration",
-      "Quarterly expiration date (last trading day of Mar/Jun/Sep/Dec). Impact: quarter-end window dressing and rebalancing flows; volume and volatility can pick up into the close."]);
-    if(FOMC.has(selectedDay)) explanations.push(["fomc","FOMC",
-      "Rate decision at "+etTimeInTz(selectedDay,14,0)+" ("+TZ.replace(/_/g," ")+"). "+
-      "The Fed sets the target range for the federal funds rate; statement, projections (quarterly) and press conference follow. Impact: rate path repricing moves indices, yields and the dollar \u2014 volatility spikes around the release and presser."]);
-    if(CPI.has(selectedDay)) explanations.push(["cpi","CPI",
-      "Release at "+etTimeInTz(selectedDay,8,30)+" ("+TZ.replace(/_/g," ")+"). "+
-      "US consumer price inflation (headline and core). Impact: hotter than expected pushes rate-cut odds down \u2014 yields and dollar up, indices down; cooler does the opposite. Sharp moves in the first minutes."]);
-    if(holidayName(selectedDay)) explanations.push(["hol","Exchange holiday",
-      "Exchange/OCC holiday \u2014 US market closed. Impact: no cash session; futures trade reduced hours, liquidity thin, moves can gap at the next open."]);
-    if(bankHolidayName(selectedDay)) explanations.push(["bank","Bank holiday",
-      "Bank holiday \u2014 banks closed, market open. Impact: bond market closed and volume usually lighter; indices still trade but with less institutional flow."]);
-  }
-  if(explanations.length){
-    const sp=parseKey(selectedDay);
-    const heading=new Intl.DateTimeFormat("en-US",
-      {weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})
-      .format(new Date(Date.UTC(sp.y,sp.m-1,sp.d)));
-    explainEl.innerHTML='<h3 class="day-explain-head">'+heading+"</h3>"+
-      explanations.map(([cls,title,text])=>
-        '<div class="day-explain-card"><i class="sw '+cls+'"></i><div><h4>'+
-        title+"</h4><p>"+text+"</p></div></div>").join("");
-    explainEl.hidden=false;
-  }else{
-    explainEl.innerHTML=""; explainEl.hidden=true;
-  }
-  const firstDow=(dowOf(y,m,1)+6)%7; /* Mon=0 */
-  const start=addDays(y,m,1,-firstDow);
-  const todayK=key(nowP.y,nowP.m,nowP.d);
-  let html=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<div class="dow">'+d+"</div>").join("");
-  for(let i=0;i<42;i++){
-    const c=addDays(start.y,start.m,start.d,i), k=key(c.y,c.m,c.d);
-    const hol=holidayName(k), exp=expiryTag(k), bank=bankHolidayName(k);
-    const isMacro=FOMC.has(k)||CPI.has(k);
-    const isExpiry=exp==="EXP", isQexp=exp==="QEXP", isAm=exp==="AM";
-    const triple=c.m===m&&isTripleWitching(k);
-    const macroRing=isMacro&&(isExpiry||isQexp||isAm||!!hol);
-    const fill=c.m!==m?"fill-out":isExpiry?"fill-expiry":isQexp?"fill-qexp"
-      :isAm?"fill-am":hol?"fill-holiday":isMacro?"fill-macro":"fill-default";
-    const dim=k<todayK||dowOf(c.y,c.m,c.d)===0||dowOf(c.y,c.m,c.d)===6;
-    const hasRings=(k===selectedDay&&k!==todayK)||k===todayK||macroRing;
-    html+='<div class="day '+fill+(dim?" dim":"")+(hasRings?" has-rings":"")+
-      (k===todayK?" today":"")+
-      (macroRing?" macro-ring":"")+(triple?" triple":"")+(bank&&c.m===m?" bank":"")+
-      (k===selectedDay?" sel":"")+
-      '" data-k="'+k+'"><span class="num">'+c.d+"</span>"+(EARNINGS.some(e=>e.date===k&&EARNINGS_FOCUS.includes(e.t))?'<span title="Earnings: '+EARNINGS.filter(e=>e.date===k).map(e=>e.t).join(", ")+'" style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:block;margin:2px auto 0"></span>':"")+"</div>";
-  }
-  const grid=document.getElementById("monthGrid");
-  grid.innerHTML=html;
-  grid.onclick=e=>{ e.stopPropagation();
-    const el=e.target.closest(".day"); if(!el) return;
-    selectedDay=selectedDay===el.dataset.k?null:el.dataset.k; renderMonth(); };
-}
+function renderMonth(){}
 document.getElementById("prevMonth").addEventListener("click",()=>{
   monthCursor=monthCursor.m===1?{y:monthCursor.y-1,m:12}:{y:monthCursor.y,m:monthCursor.m-1};
   renderMonth(); });
