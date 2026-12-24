@@ -652,7 +652,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.36.11</p>
+        <p class="version-note">v2.36.12</p>
       </div>
     </div>
 
@@ -1268,7 +1268,7 @@ function renderFedwatch(){
 const SESSIONS=[
   {name:"Sydney",   tz:"Australia/Sydney", color:"#14b8a6", segs:[[420,960]]},
   {name:"Tokyo",    tz:"Asia/Tokyo",       color:"#14b8a6", segs:[[540,1080]]},
-  {name:"Hong Kong",tz:"Asia/Hong_Kong",   color:"#14b8a6", segs:[[540,1080]]},
+  {name:"Shanghai Gold",tz:"Asia/Shanghai", color:"#14b8a6", segs:[[540,930],[1200,1590]]},
   {name:"London",   tz:"Europe/London",    color:"#14b8a6", segs:[[480,1020]]},
   {name:"New York", tz:"America/New_York", color:"#14b8a6", segs:[[480,1020]]}
 ];
@@ -1283,7 +1283,8 @@ function sessIntervals(sess,from,to){
     if(dow===0||dow===6) continue;
     sess.segs.forEach(seg=>{
       const a=zonedToUtc(d.y,d.m,d.d,Math.floor(seg[0]/60),seg[0]%60,sess.tz);
-      const b=zonedToUtc(d.y,d.m,d.d,Math.floor(seg[1]/60),seg[1]%60,sess.tz);
+      const ed=addDays(d.y,d.m,d.d,Math.floor(seg[1]/1440));
+      const b=zonedToUtc(ed.y,ed.m,ed.d,Math.floor(seg[1]%1440/60),seg[1]%60,sess.tz);
       if(b>from && a<to) out.push({a:a,b:b,day:key(d.y,d.m,d.d)});
     });
   }
