@@ -627,6 +627,7 @@ a:hover{text-decoration:underline}
 }
 /* Narrower desktop: fluid split instead of fixed 640px, tighter week
    day squares so both columns still fit beside the sidebar. */
+@media (min-width:861px){html{scrollbar-gutter:stable}}
 @media (min-width:861px) and (max-width:1199px){
   .content{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;
     padding:18px 16px 36px}
@@ -662,7 +663,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.48.5</p>
+        <p class="version-note">v2.48.6</p>
       </div>
     </div>
 
