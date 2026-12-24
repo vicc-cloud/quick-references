@@ -638,7 +638,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.37.8</p>
+        <p class="version-note">v2.37.9</p>
       </div>
     </div>
 
@@ -1447,7 +1447,7 @@ function utcOffsetLabel(z){
   }catch(e){ return ""; }
 }
 const tzOptions=allZones().map(z=>'<option value="'+z+'"'+
-  (z===TZ?" selected":"")+">"+utcOffsetLabel(z)+" \u00b7 "+z.replace(/_/g," ")+"</option>").join("");
+  (z===TZ?" selected":"")+">"+utcOffsetLabel(z).replace("UTC+0","UTC").replace(/UTC([+-])0/,"UTC$1")+" \u00b7 "+z.split("/").pop().replace(/_/g," ")+"</option>").join("");
 tzSelect.innerHTML=tzOptions;
 function renderNow(){
   const now=new Date();
