@@ -637,6 +637,7 @@ a:hover{text-decoration:underline}
 }
 #monthList{display:none}@media(max-width:700px){#monthGrid{display:none}#monthList{display:block}}
 .day.is-today .num{font-weight:700;color:var(--accent)}.day.is-selected{border:1px solid var(--text);background:rgba(255,255,255,.08)}
+#monthGrid .day{display:grid;place-items:center;padding-top:12px;padding-bottom:12px;position:relative}#monthGrid .day>span:last-child{position:absolute;bottom:4px;left:0;right:0}
 </style>
 </head>
 <body>
@@ -645,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.44.20</p>
+        <p class="version-note">v2.44.21</p>
       </div>
     </div>
 
