@@ -176,7 +176,7 @@ body:has(#panel-week.active) .view-title-month{display:none}
   background:var(--surface);color:var(--text);font-size:16px;line-height:1;cursor:pointer;
   box-shadow:var(--shadow);display:grid;place-items:center}
 .navbtn:hover{background:var(--hover)}
-.legend{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted)} .legend span{cursor:pointer} .legend .lg-label{display:none} .legend span.match .lg-label,.legend span.open .lg-label{display:inline}
 .legend span{display:inline-flex;align-items:center;gap:8px;
   padding:2px 7px;margin:-2px -7px;border-radius:6px;
   transition:opacity .25s ease,background .25s ease,color .25s ease}
@@ -638,7 +638,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.38.3</p>
+        <p class="version-note">v2.39.0</p>
       </div>
     </div>
 
@@ -905,15 +905,15 @@ function renderMonth(){
     dtf("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,1)));
   const legendEl=document.getElementById("monthLegend");
   const legendHtml=
-    '<span data-marker="triple"><i class="sw triple"></i>Triple witching</span>'+
-    '<span data-marker="exp"><i class="sw exp"></i>Monthly expiry</span>'+
-    '<span data-marker="am"><i class="sw am"></i>A.M.-settled cease trading</span>'+
-    '<span data-marker="qexp"><i class="sw qexp"></i>Quarterly expiration</span>'+
-    '<span data-marker="fomc"><i class="sw fomc"></i>FOMC '+etTimeInTz(key(y,m,15),14,0)+'</span>'+
-    '<span data-marker="cpi"><i class="sw cpi"></i>CPI '+etTimeInTz(key(y,m,15),8,30)+'</span>'+
-    '<span data-marker="hol"><i class="sw hol"></i>Exchange holiday</span>'+
-    '<span data-marker="bank"><i class="sw bank"></i>Bank holiday</span>'+
-    '<span data-marker="today"><i class="sw today"></i>Today</span>';
+    '<span data-marker="triple"><i class="sw triple"></i><span class="lg-label">Triple witching</span></span>'+
+    '<span data-marker="exp"><i class="sw exp"></i><span class="lg-label">Monthly expiry</span></span>'+
+    '<span data-marker="am"><i class="sw am"></i><span class="lg-label">A.M.-settled cease trading</span></span>'+
+    '<span data-marker="qexp"><i class="sw qexp"></i><span class="lg-label">Quarterly expiration</span></span>'+
+    '<span data-marker="fomc"><i class="sw fomc"></i>FOMC '+etTimeInTz(key(y,m,15),14,0)+'</span></span>'+
+    '<span data-marker="cpi"><i class="sw cpi"></i>CPI '+etTimeInTz(key(y,m,15),8,30)+'</span></span>'+
+    '<span data-marker="hol"><i class="sw hol"></i><span class="lg-label">Exchange holiday</span></span>'+
+    '<span data-marker="bank"><i class="sw bank"></i><span class="lg-label">Bank holiday</span></span>'+
+    '<span data-marker="today"><i class="sw today"></i><span class="lg-label">Today</span></span>';
   if(lastLegendHtml!==legendHtml){ legendEl.innerHTML=legendHtml; lastLegendHtml=legendHtml; }
   /* Highlight legend entries matching the selected day's markers;
      a day with no markers (or no selection) leaves the legend normal. */
@@ -1443,6 +1443,7 @@ document.addEventListener("pointerdown",e=>{
   document.addEventListener("pointerup",up);
 });
 document.addEventListener("click",e=>{
+  const lg=e.target.closest("#monthLegend [data-marker]"); if(lg){lg.classList.toggle("open");return;}
   const n=e.target.closest("[data-sess]"); if(!n) return;
   selSess=selSess===n.dataset.sess?null:n.dataset.sess; renderSessions();
 });
