@@ -645,7 +645,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.43.5</p>
+        <p class="version-note">v2.43.6</p>
       </div>
     </div>
 
@@ -1414,17 +1414,17 @@ document.addEventListener("dblclick",e=>{
 /* ---------- Earnings: index movers only ---------- */
 const EARNINGS_FOCUS=['NVDA','AAPL','MSFT','AMZN','GOOGL','META','TSLA','AVGO','MU','AMD','TSM'];
 const EARNINGS=[
- {t:'TSM',name:'TSMC',bucket:'AI',date:'2027-01-14',when:'BMO',eps:'5.16',w:''},
- {t:'MSFT',name:'Microsoft',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'4.85',w:''},
- {t:'META',name:'Meta',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'8.32',w:''},
- {t:'TSLA',name:'Tesla',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'0.50',w:''},
- {t:'AAPL',name:'Apple',bucket:'Core',date:'2027-01-28',when:'AMC',eps:'2.92',w:''},
- {t:'AMD',name:'AMD',bucket:'AI',date:'2027-02-02',when:'AMC',eps:'2.94',w:''},
- {t:'GOOGL',name:'Alphabet',bucket:'Core',date:'2027-02-03',when:'AMC',eps:'3.19',w:''},
- {t:'AMZN',name:'Amazon',bucket:'Core',date:'2027-02-04',when:'AMC',eps:'2.39',w:''},
- {t:'NVDA',name:'Nvidia',bucket:'Core',date:'2027-02-24',when:'AMC',eps:'2.87',w:''},
- {t:'AVGO',name:'Broadcom',bucket:'AI',date:'2027-03-03',when:'AMC',eps:'4.26',w:''},
- {t:'MU',name:'Micron',bucket:'AI',date:'',when:'',eps:'',w:''}
+ {t:'TSM',name:'TSMC',bucket:'AI',date:'2027-01-14',when:'BMO',eps:'5.16',w:'—'},
+ {t:'MSFT',name:'Microsoft',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'4.85',w:'5.1%'},
+ {t:'META',name:'Meta',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'8.32',w:'3.6%'},
+ {t:'TSLA',name:'Tesla',bucket:'Core',date:'2027-01-27',when:'AMC',eps:'0.50',w:'3.5%'},
+ {t:'AAPL',name:'Apple',bucket:'Core',date:'2027-01-28',when:'AMC',eps:'2.92',w:'7.5%'},
+ {t:'AMD',name:'AMD',bucket:'AI',date:'2027-02-02',when:'AMC',eps:'2.94',w:'~1%'},
+ {t:'GOOGL',name:'Alphabet',bucket:'Core',date:'2027-02-03',when:'AMC',eps:'3.19',w:'2.6%'},
+ {t:'AMZN',name:'Amazon',bucket:'Core',date:'2027-02-04',when:'AMC',eps:'2.39',w:'4.4%'},
+ {t:'NVDA',name:'Nvidia',bucket:'Core',date:'2027-02-24',when:'AMC',eps:'2.87',w:'5.1%'},
+ {t:'AVGO',name:'Broadcom',bucket:'AI',date:'2027-03-03',when:'AMC',eps:'4.26',w:'4.3%'},
+ {t:'MU',name:'Micron',bucket:'AI',date:'',when:'',eps:'',w:'~1%'}
 ];
 function earnDate(e){return e.date?new Date(e.date+'T12:00:00Z'):null;}
 async function fetchNasdaqEarnings(){
@@ -1484,7 +1484,7 @@ function renderEarnings(){
       '<div style="text-align:right"><div>'+day+'</div><div class="muted" style="font-size:12px">'+e.when+(e.eps?' · EPS est. $'+e.eps:'')+(e.w?' · '+e.w:'')+'</div></div></div>';
     }).join("");
   }
-  const all=list.map(e=>'<div style="display:flex;justify-content:space-between;padding:5px 0"><span><strong>'+e.t+'</strong></span><span class="muted">'+fmtD(e)+' '+e.when+'</span></div>').join("");
+  const all=list.map(e=>'<div style="display:flex;justify-content:space-between;padding:5px 0"><span><span style="font-size:11px;border:1px solid var(--border);border-radius:999px;padding:1px 7px;margin-right:6px">'+e.w+'</span><strong>'+e.t+'</strong></span><span class="muted">'+fmtD(e)+' '+e.when+'</span></div>').join("");
   box.innerHTML='<div class="muted" style="font-weight:600;margin-bottom:8px">Next index movers</div>'+strip+body+
     '<div class="muted" style="font-weight:600;margin:16px 0 6px">All upcoming</div>'+all+
     "<div class='muted' style='font-weight:600;margin:12px 0 4px'>Recently reported</div><div style='display:flex;justify-content:space-between;padding:5px 0;opacity:.55'><span><strong>MU</strong></span><span class='muted'>Reported 17 Dec 2026</span></div>"+
