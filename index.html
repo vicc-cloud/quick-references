@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.47.2</p>
+        <p class="version-note">v2.47.3</p>
       </div>
     </div>
 
@@ -1476,7 +1476,7 @@ async function fetchNasdaqEarnings(){
 }
 let earningsLive=null; const earningsBatch={nasdaq:false,sp500:false};
 try{const saved=localStorage.getItem('earn-index');if(saved==='nasdaq'||saved==='sp500')earningsBatch[saved]=true;}catch(e){}
-function renderEarnings(){const _b=document.getElementById('earningsCard');if(!_b)return;_b.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px"><div class="card" id="earnNasdaq"></div><div class="card" id="earnSp"></div></div><p class="muted sess-foot">Source: Nasdaq (estimated). Confirm before trading.</p>';renderEarnCard('nasdaq','Nasdaq','earnNasdaq');renderEarnCard('sp500','S&P 500','earnSp');}
+function renderEarnings(){const _b=document.getElementById('earningsCard');if(!_b)return;_b.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px"><div class="card" id="earnNasdaq"></div><div class="card" id="earnSp"></div></div><p class="muted sess-foot">Source: Nasdaq, Slickcharts</p>';renderEarnCard('nasdaq','Nasdaq','earnNasdaq');renderEarnCard('sp500','S&P 500','earnSp');}
 function renderEarnCard(batch,label,boxId){
   const box=document.getElementById(boxId); if(!box) return; earningsBatch.nasdaq=batch==="nasdaq";earningsBatch.sp500=batch==="sp500";
   const merged=EARNINGS.map(e=>{const l=(earningsLive||[]).find(x=>x.t===e.t);return l?{...e,date:l.date||e.date,when:l.when||e.when}:e});
