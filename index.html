@@ -72,7 +72,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,.day:focus-visible{
 .nav-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
   color:var(--muted);padding:0 8px;margin:0 0 6px}
 .tabs{display:flex;flex-direction:column;gap:2px}
-.tabs button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+.tabs button{white-space:nowrap;display:flex;align-items:center;gap:9px;width:100%;text-align:left;
   height:36px;padding:0 10px;border:1px solid transparent;border-radius:8px;
   background:transparent;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;
   transition:background .12s,color .12s}
@@ -486,7 +486,7 @@ a:hover{text-decoration:underline}
   .nav-label{display:none}
   .tabs{flex-direction:row;background:var(--hover);border:1px solid var(--border);
     border-radius:10px;padding:3px;gap:2px}
-  .tabs button{width:auto;flex:1;height:40px;justify-content:center;
+  .tabs button{white-space:nowrap;width:auto;flex:1;height:40px;justify-content:center;
     border-radius:7px;padding:0 10px}
   .tabs button.active{background:var(--surface);box-shadow:var(--shadow),
     inset 0 0 0 1px var(--border)}
@@ -577,7 +577,7 @@ a:hover{text-decoration:underline}
   .brand-mark{width:28px;height:28px}
   .brand h1{font-size:14px}
   .sidebar-foot select{font-size:12.5px}
-  .tabs button{padding:0 6px;font-size:13.5px;gap:6px}
+  .tabs button{white-space:nowrap;padding:0 6px;font-size:13.5px;gap:6px}
   .content{padding:12px 12px 28px}
   .card{padding:11px}
   .monthhead h2{font-size:15.5px}
@@ -643,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.41.1</p>
+        <p class="version-note">v2.41.2</p>
       </div>
     </div>
 
@@ -1510,7 +1510,7 @@ function renderEarnings(){
   const nextCore=list.find(e=>e.bucket==='Core'), nextAI=list.find(e=>e.bucket==='AI');
   const fmtD=e=>earnDate(e).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
   const strip='<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--border)">'+
-    [nextCore,nextAI].filter(Boolean).map(e=>'<span style="white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13px"><strong>'+e.t+'</strong> · '+e.when+' · '+fmtD(e)+'</span>').join("")+'</div>';
+    [nextCore,nextAI].filter(Boolean).sort((a,b)=>a.date<b.date?-1:1).map(e=>'<span style="white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+(e.bucket==='Core'?'var(--accent)':'#38bdf8')+';margin-right:6px"></span><strong>'+e.t+'</strong> · '+e.when+' · '+fmtD(e)+'</span>').join("")+'</div>';
   const now=new Date(), weekEnd=new Date(now.getTime()+7*864e5);
   const week=list.filter(e=>earnDate(e)>=now&&earnDate(e)<=weekEnd);
   let body;
@@ -1524,7 +1524,7 @@ function renderEarnings(){
       const head=day!==lastDay?'<div class="muted" style="margin:12px 0 4px;font-weight:600">'+day+'</div>':'';
       lastDay=day;
       const color=e.bucket==='Core'?'var(--accent)':'#38bdf8';
-      return head+'<div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);border-left:3px solid '+color+';padding-left:10px">'+
+      return head+'<div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 0;min-width:0;flex-wrap:wrap;border-bottom:1px solid var(--border);border-left:3px solid '+color+';padding-left:10px">'+
       '<div><strong>'+e.t+'</strong> <span class="muted">'+e.name+'</span> <span style="font-size:11px;border:1px solid '+color+';color:'+color+';border-radius:999px;padding:1px 7px">'+e.bucket+'</span></div>'+
       '<div style="text-align:right"><div>'+day+'</div><div class="muted" style="font-size:12px">'+e.when+(e.eps?' · EPS est. $'+e.eps:'')+(e.w?' · '+e.w:'')+'</div></div></div>';
     }).join("");
@@ -1532,7 +1532,8 @@ function renderEarnings(){
   const all=list.map(e=>'<div style="display:flex;justify-content:space-between;padding:5px 0"><span><strong>'+e.t+'</strong> <span class="muted">'+e.bucket+'</span></span><span class="muted">'+fmtD(e)+' '+e.when+'</span></div>').join("");
   box.innerHTML='<div class="muted" style="font-weight:600;margin-bottom:8px">Next index movers</div>'+strip+body+
     '<div class="muted" style="font-weight:600;margin:16px 0 6px">All upcoming</div>'+all+
-    '<p class="muted sess-foot">Estimated dates. Confirm before trading.</p>';
+    "<div style='display:flex;justify-content:space-between;padding:5px 0'><span><strong>MU</strong> <span class='muted'>AI</span></span><span class='muted'>Reported 17 Dec 2026</span></div>"+
+    '<p class="muted sess-foot">As of 23 Dec 2026 · Source: Nasdaq (estimated). Confirm before trading.</p>';
 }
 /* ---------- shell: time zone picker, tabs, tick ---------- */
 const tzSelect=document.getElementById("tz");
