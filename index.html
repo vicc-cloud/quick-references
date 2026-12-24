@@ -493,7 +493,7 @@ a:hover{text-decoration:underline}
   .sidebar-foot{grid-area:foot;margin:0;border-top:none;padding:0;min-width:0}
   .sidebar-foot label,.nowline,.foot-note{display:none}
   .sidebar-foot{display:flex;gap:6px}
-  .sidebar-foot select{height:40px;padding:0 8px;font-size:13px;min-width:0}
+  .sidebar-foot select{height:40px;padding:0 6px;font-size:12px;min-width:0}
   #tz{flex:1}
   #h12Select{flex:none;width:52px}
 
@@ -643,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.41.2</p>
+        <p class="version-note">v2.41.3</p>
       </div>
     </div>
 
@@ -1529,10 +1529,10 @@ function renderEarnings(){
       '<div style="text-align:right"><div>'+day+'</div><div class="muted" style="font-size:12px">'+e.when+(e.eps?' · EPS est. $'+e.eps:'')+(e.w?' · '+e.w:'')+'</div></div></div>';
     }).join("");
   }
-  const all=list.map(e=>'<div style="display:flex;justify-content:space-between;padding:5px 0"><span><strong>'+e.t+'</strong> <span class="muted">'+e.bucket+'</span></span><span class="muted">'+fmtD(e)+' '+e.when+'</span></div>').join("");
+  const all=list.map(e=>'<div style="display:flex;justify-content:space-between;padding:5px 0"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+(e.bucket==='Core'?'var(--accent)':'#38bdf8')+';margin-right:6px"></span><strong>'+e.t+'</strong> <span style="color:'+(e.bucket==='Core'?'var(--accent)':'#38bdf8')+'">'+e.bucket+'</span></span><span class="muted">'+fmtD(e)+' '+e.when+'</span></div>').join("");
   box.innerHTML='<div class="muted" style="font-weight:600;margin-bottom:8px">Next index movers</div>'+strip+body+
     '<div class="muted" style="font-weight:600;margin:16px 0 6px">All upcoming</div>'+all+
-    "<div style='display:flex;justify-content:space-between;padding:5px 0'><span><strong>MU</strong> <span class='muted'>AI</span></span><span class='muted'>Reported 17 Dec 2026</span></div>"+
+    "<div class='muted' style='font-weight:600;margin:12px 0 4px'>Recently reported</div><div style='display:flex;justify-content:space-between;padding:5px 0;opacity:.55'><span><strong>MU</strong> <span class='muted'>AI</span></span><span class='muted'>Reported 17 Dec 2026</span></div>"+
     '<p class="muted sess-foot">As of 23 Dec 2026 · Source: Nasdaq (estimated). Confirm before trading.</p>';
 }
 /* ---------- shell: time zone picker, tabs, tick ---------- */
