@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.45.2</p>
+        <p class="version-note">v2.45.3</p>
       </div>
     </div>
 
@@ -1437,7 +1437,17 @@ const EARNINGS=[
  {t:'AVGO',name:'Broadcom',bucket:'AI',date:'2027-03-03',when:'AMC',eps:'4.26',w:'4.61%',batch:'nasdaq'},
  {t:'SPCX',name:'SpaceX',bucket:'Core',date:'',when:'',eps:'',w:'5.09%',batch:'nasdaq'},
  {t:'ANT',name:'Anthropic',bucket:'Core',date:'',when:'',eps:'',w:'4.94%',batch:'nasdaq'},
- {t:'GOOG',name:'Alphabet C',bucket:'Core',date:'2027-02-03',when:'AMC',eps:'',w:'4.13%',batch:'nasdaq'}
+ {t:'GOOG',name:'Alphabet C',bucket:'Core',date:'2027-02-03',when:'AMC',eps:'',w:'4.13%',batch:'nasdaq'},
+ {t:'AAPL',name:'Apple',bucket:'Core',date:'',when:'',eps:'',w:'7.39%',batch:'sp500'},
+ {t:'MSFT',name:'Microsoft',bucket:'Core',date:'',when:'',eps:'',w:'5.07%',batch:'sp500'},
+ {t:'NVDA',name:'Nvidia',bucket:'Core',date:'',when:'',eps:'',w:'5.02%',batch:'sp500'},
+ {t:'AMZN',name:'Amazon',bucket:'Core',date:'',when:'',eps:'',w:'4.39%',batch:'sp500'},
+ {t:'AVGO',name:'Broadcom',bucket:'Core',date:'',when:'',eps:'',w:'2.83%',batch:'sp500'},
+ {t:'META',name:'Meta',bucket:'Core',date:'',when:'',eps:'',w:'2.77%',batch:'sp500'},
+ {t:'GOOGL',name:'Alphabet',bucket:'Core',date:'',when:'',eps:'',w:'2.71%',batch:'sp500'},
+ {t:'GOOG',name:'Alphabet C',bucket:'Core',date:'',when:'',eps:'',w:'2.54%',batch:'sp500'},
+ {t:'TSLA',name:'Tesla',bucket:'Core',date:'',when:'',eps:'',w:'2.31%',batch:'sp500'},
+ {t:'BRK.B',name:'Berkshire',bucket:'Core',date:'',when:'',eps:'',w:'1.85%',batch:'sp500'}
 ];
 function earnDate(e){return e.date?new Date(e.date+'T12:00:00Z'):null;}
 async function fetchNasdaqEarnings(){
