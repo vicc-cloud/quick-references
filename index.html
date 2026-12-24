@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.47.10</p>
+        <p class="version-note">v2.48.0</p>
       </div>
     </div>
 
@@ -1035,76 +1035,25 @@ function evDetailHtml(e){
 }
 function renderWeek(){
   const wc=document.getElementById("weekChips");
-  if(wc){const cats=[["macro","#e03131"],["holidays","#ced4da"],["earnings","var(--accent)"]];
-    wc.innerHTML=cats.map(([k,c])=>'<button data-cat="'+k+'" style="color:'+(monthFilters[k]?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(monthFilters[k]?'var(--surface)':'transparent')+';opacity:'+(monthFilters[k]?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+c+';margin-right:6px"></span>'+(k==='macro'?'indices':k)+'</button>').join('');
-    wc.querySelectorAll('button').forEach(b=>b.onclick=()=>{monthFilters[b.dataset.cat]=!monthFilters[b.dataset.cat];renderWeek();saveFilters();renderMonth();});
+  const colors={macro:'#e03131',forex:'#f08c00',holidays:'#ced4da',earnings:'#9775fa'};
+  if(wc){wc.innerHTML=Object.keys(monthFilters).map(k=>'<button data-cat="'+k+'" style="color:'+(monthFilters[k]?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(monthFilters[k]?'var(--surface)':'transparent')+';opacity:'+(monthFilters[k]?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[k]+';margin-right:6px"></span>'+(k==='macro'?'indices':k)+'</button>').join('');
+    wc.querySelectorAll('button').forEach(b=>b.onclick=()=>{monthFilters[b.dataset.cat]=!monthFilters[b.dataset.cat];saveFilters();renderWeek();renderMonth();});
     const wf=document.getElementById("weekFilter"),wp=document.getElementById("weekFilterPop");
-    wf.onclick=()=>{wp.hidden=!wp.hidden;wp.innerHTML='<div class="muted" style="font-weight:600">Impact</div>'+Object.keys(monthImpact).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-impact="'+k+'" '+(monthImpact[k]?'checked':'')+'> '+k+' impact</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Assets <button data-sec="assets" data-v="1" style="margin-left:8px">All</button><button data-sec="assets" data-v="0">None</button></div>'+['indices','forex','commodities'].map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-asset="'+k+'" '+(monthAssets[k]?'checked':'')+'> '+k+'</label>').join('');
-      wp.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(i.dataset.impact)monthImpact[i.dataset.impact]=i.checked;if(i.dataset.asset)monthAssets[i.dataset.asset]=i.checked;renderWeek();document.getElementById("weekFilterPop").hidden=false;});};}
-  const row=document.getElementById("weekRow"), box=document.getElementById("weekEvents");
-  const nextEl=document.getElementById("nextUp");
-  if(ffError){
-    nextEl.hidden=true;
-    row.innerHTML="";
-    box.innerHTML='<p class="muted">Could not load the Forex Factory feed (network or CORS). '+
-      'Open the calendar directly: <a href="https://www.forexfactory.com/calendar" '+
-      'target="_blank" rel="noopener">forexfactory.com/calendar</a></p>';
-    return;
-  }
-  if(!ffEvents){ nextEl.hidden=true; box.innerHTML='<p class="muted">Loading Forex Factory week…</p>'; return; }
-  const nextRed=ffEvents.filter(e=>(impactFilter==="red"?e.impact==="High":["High","Medium","Low"].includes(e.impact))&&
-      (currencyFilter!=="USD"||e.country==="USD")&&new Date(e.date)>new Date())
-    .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
-  nextEl.hidden=false;
-  nextEl.className="next-up"+(nextRed?" "+nextRed.impact:"");
-  nextEl.innerHTML=nextRed
-    ? '<span class="ndot"></span><span class="nmain">Next up '+countdownText(nextRed)+'</span>'+
-      '<span class="ntitle"><b>'+escapeHtml(nextRed.country)+'</b> '+escapeHtml(nextRed.title)+'</span>'+
-      '<span class="nwhen">'+fmtDate(new Date(nextRed.date),TZ)+' · '+fmtTime(new Date(nextRed.date),TZ)+'</span>'
-    : '<span class="ndot"></span><span class="nmain">Next up</span>'+
-      '<span class="ntitle">No more '+(impactFilter==="red"?"high impact ":"")+(currencyFilter==="USD"?"USD ":"")+'news this week</span>';
-  const evs=filteredEvents(), days=weekDays();
-  const nowP=parts(new Date(),TZ), todayK=key(nowP.y,nowP.m,nowP.d);
-  /* No day highlighted by default, but today's events show below;
-     only clear a stale selection. */
-  if(weekDay && !days.some(d=>key(d.y,d.m,d.d)===weekDay)) weekDay=null;
-  const shownDay=weekDay||todayK;
-  row.innerHTML=days.map(d=>{
-    const k=key(d.y,d.m,d.d), dayEvs=evs.filter(e=>evDayKey(e)===k);
-    const c=i=>dayEvs.filter(e=>e.impact===i).length;
-    const counts=[["High","r"],["Medium","o"],["Low","y"]]
-      .filter(([i])=>c(i)>0).map(([i,cls])=>'<span class="cdot '+cls+'"></span>').join("");
-    return '<button class="wday'+(k<todayK?" past":"")+(k===todayK?" today":"")+
-      (k===weekDay?" sel":"")+'" data-k="'+k+'"><div class="wd">'+
-      ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][(dowOf(d.y,d.m,d.d)+6)%7]+
-      '</div><div class="dn">'+d.d+'</div><div class="counts">'+counts+"</div></button>";
-  }).join("");
-  row.querySelectorAll(".wday").forEach(el=>el.addEventListener("click",()=>{
-    weekDay=weekDay===el.dataset.k?null:el.dataset.k;
-    expandedEv=null; renderWeek(); }));
-  const dayEvs=evs.filter(e=>evDayKey(e)===shownDay)
-    .sort((a,b)=>new Date(a.date)-new Date(b.date));
-  box.innerHTML=dayEvs.length ? dayEvs.map(e=>{
-    const meta=[e.forecast?"Forecast "+e.forecast:"",e.previous?"Previous "+e.previous:""]
-      .filter(Boolean).join(" · ");
-    const open=expandedEv===evKey(e);
-    const isNext=nextRed&&evKey(e)===evKey(nextRed);
-    return '<div class="ev-item"><button type="button" class="ev '+escapeHtml(e.impact)+
-      (new Date(e.date)<new Date()?" past":"")+(isNext?" next":"")+'" data-ev="'+
-      escapeHtml(evKey(e))+'" aria-expanded="'+open+'"><span class="time">'+
-      fmtTime(new Date(e.date),TZ)+
-      '</span><span class="cur">'+
-      escapeHtml(e.country)+'</span><span class="ev-title">'+escapeHtml(e.title)+
-      (meta?'<div class="meta">'+escapeHtml(meta)+"</div>":"")+"</span>"+
-      '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" '+
-      'stroke="currentColor" stroke-width="2" stroke-linecap="round" '+
-      'stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
-      "</button>"+(open?evDetailHtml(e):"")+"</div>";
-  }).join("") : '<p class="muted">No filtered events this day.</p>';
-  box.querySelectorAll(".ev").forEach(el=>el.addEventListener("click",()=>{
-    expandedEv=expandedEv===el.dataset.ev ? null : el.dataset.ev;
-    renderWeek();
-  }));
+    if(wf)wf.onclick=()=>{document.getElementById("monthOptions").click();};}
+  const row=document.getElementById("weekRow"), box=document.getElementById("weekEvents"), nextEl=document.getElementById("nextUp");
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+  const td=new Date(today+'T12:00:00Z'); const dow=(td.getUTCDay()+6)%7;
+  const monday=new Date(td.getTime()-dow*864e5);
+  const days=Array.from({length:7},(_,i)=>new Date(monday.getTime()+i*864e5).toISOString().slice(0,10));
+  const evs=MONTH_EVENTS.filter(e=>days.includes(e.date)&&monthFilters[e.cat]&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
+  const upcoming=evs.filter(e=>e.date>=today).sort((a,b)=>a.date<b.date?-1:1)[0];
+  if(nextEl){nextEl.hidden=false;nextEl.className="next-up";nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+upcoming.date+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news this week</span>';}
+  if(!window._weekDay||!days.includes(window._weekDay))window._weekDay=today;
+  row.innerHTML=days.map(k=>{const d=new Date(k+'T12:00:00Z');const cats=[...new Set(evs.filter(e=>e.date===k).map(e=>e.cat))];
+    return '<button class="wday'+(k===today?' today':'')+(k===window._weekDay?' sel':'')+'" data-k="'+k+'"><div class="wd">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(d.getUTCDay()+6)%7]+'</div><div class="dn">'+d.getUTCDate()+'</div><div class="counts">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+colors[c]+';display:inline-block"></span>').join('')+'</div></button>';}).join('');
+  row.querySelectorAll('.wday').forEach(el=>el.onclick=()=>{window._weekDay=el.dataset.k;renderWeek();});
+  const dayEvs=evs.filter(e=>e.date===window._weekDay);
+  box.innerHTML=dayEvs.length?dayEvs.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border);border-left:3px solid '+colors[e.cat]+';padding-left:10px"><strong>'+escapeHtml(e.title)+'</strong> <span class="muted">'+(e.time||'')+' · '+e.impact+' impact</span></div>').join(''):'<p class="muted">No filtered events this day.</p>';
 }
 function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,
   c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
