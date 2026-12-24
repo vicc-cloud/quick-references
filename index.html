@@ -638,7 +638,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.37.10</p>
+        <p class="version-note">v2.38.0</p>
       </div>
     </div>
 
@@ -1276,6 +1276,14 @@ function sessIntervals(sess,from,to){
   }
   return out.sort((x,y)=>x.a-y.a);
 }
+const SESS_INFO={
+"Sydney":"First session of the day. Thin liquidity, wider spreads. AUD, NZD most active. Sets overnight range before Tokyo.",
+"Tokyo":"Asian main session. JPY pairs, gold steady. Volume moderate, ranges often form. BOJ headlines move it.",
+"SGE":"Shanghai Gold Exchange. Physical gold benchmark for China. Day 9:00-15:30, night 20:00-02:30 Beijing. Chinese demand can push gold, night session overlaps London/NY.",
+"London":"Largest forex session, ~35%+ of daily volume. EUR, GBP, gold active. Breakouts of Asian range common, trend often set here.",
+"New York":"Second largest, overlaps London early. USD data, NYSE 9:30 ET open spike, Power Hour last hour. Highest index/gold volatility around US releases."
+};
+let selSess=null;
 function sessState(sess,now){
   const ivs=sessIntervals(sess,new Date(now-2*864e5),new Date(now.getTime()+5*864e5));
   const cur=ivs.find(iv=>now>=iv.a && now<iv.b);
@@ -1378,7 +1386,7 @@ function renderSessions(){
       ? (st.status==="open"?"closes in ":"opens in ")+fmtCountdown(st.until-now)
       : "";
     return '<div class="sess-tl-row"><div class="sess-name-cell">'+
-      '<div class="sess-name">'+escapeHtml(sess.name)+"</div>"+
+      '<div class="sess-name" data-sess="'+escapeHtml(sess.name)+'" style="cursor:pointer" title="Session info">'+escapeHtml(sess.name)+(selSess===sess.name?" \u25be":" \u25b8")+"</div>"+
       '<div class="sess-hours">'+local+"</div></div>"+
       '<div class="sess-track">'+bars+tick+"</div>"+
       '<div class="sess-status">'+
@@ -1396,6 +1404,7 @@ function renderSessions(){
     '<div class="sess-axis-row"><span></span><div class="sess-axis">'+axis+
     "</div><span></span></div>"+rows+
     '<div class="sess-nowline"></div></div>'+
+    (selSess&&SESS_INFO[selSess]?'<div class="day-explain-card" style="margin-top:12px"><div><h4>'+escapeHtml(selSess)+'</h4><p>'+escapeHtml(SESS_INFO[selSess])+'</p></div></div>':"")+
     '<p class="muted sess-foot">Session hours, Mon\u2013Fri local time. '+
     "Bars show today in your selected time zone; exchange holidays not shown.</p>";
 }
@@ -1432,6 +1441,10 @@ document.addEventListener("pointerdown",e=>{
     } else renderSessions(); };
   document.addEventListener("pointermove",move);
   document.addEventListener("pointerup",up);
+});
+document.addEventListener("click",e=>{
+  const n=e.target.closest("[data-sess]"); if(!n) return;
+  selSess=selSess===n.dataset.sess?null:n.dataset.sess; renderSessions();
 });
 document.addEventListener("dblclick",e=>{
   if(e.target.closest(".sess-nowline")){ scrubFrac=null; renderSessions(); }});
