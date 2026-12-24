@@ -645,7 +645,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.44.19</p>
+        <p class="version-note">v2.44.20</p>
       </div>
     </div>
 
@@ -949,7 +949,7 @@ function renderMonth(){
     evs.forEach(e=>listEvents.push(e));
     const cats=[...new Set(evs.map(e=>e.cat))];
     const todayK=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
-    html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative">'+(k===todayK?'<span style="position:absolute;top:2px;right:4px;font-size:8px;letter-spacing:.5px;color:var(--accent)">TODAY</span>':'')+'<span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+colors[c]+'"></span>').join('')+'</span></div>';
+    html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative"><span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+colors[c]+'"></span>').join('')+'</span></div>';
   }
   const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
   grid.querySelectorAll('.day').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;renderMonth();});
