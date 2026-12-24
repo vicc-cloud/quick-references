@@ -643,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.41.5</p>
+        <p class="version-note">v2.41.6</p>
       </div>
     </div>
 
@@ -1519,7 +1519,7 @@ function renderEarnings(){
       const names=c.items.map(e=>e.t);
       const label=names.length<=3?names.join(', '):names.slice(0,2).join(', ')+' +'+(names.length-2);
       const bg='var(--muted)';
-      return '<span title="'+names.join(', ')+'" style="white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+bg+';margin-right:6px"></span><strong>'+label+'</strong> · '+c.when+' · '+fmtD(c.items[0])+'</span>';
+      return '<span title="'+names.join(', ')+' '+c.when+'" style="white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13px"><strong>'+label+'</strong> '+(c.when==='BMO'?'\u2600':'\u263e')+' '+fmtD(c.items[0])+'</span>';
     }).join("")+'</div>';
   const now=new Date(), weekEnd=new Date(now.getTime()+7*864e5);
   const week=list.filter(e=>earnDate(e)>=now&&earnDate(e)<=weekEnd);
