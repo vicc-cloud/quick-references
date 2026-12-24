@@ -636,7 +636,6 @@ a:hover{text-decoration:underline}
   .wday .dn{font-size:18px}
   .wday .wd{font-size:10px;letter-spacing:.03em}
 }
-#monthList{display:none}
 .day.is-today .num{font-weight:700;color:var(--accent)}.day.is-selected{border:1px solid var(--text);background:rgba(255,255,255,.08)}
 #monthGrid .day{display:grid;place-items:center;padding-top:12px;padding-bottom:12px;position:relative}#monthGrid .day>span:last-child{position:absolute;bottom:8px;left:0;right:0}
 @media(max-width:700px){.content{padding:12px}.grid{gap:3px}#monthGrid .day{padding-top:8px;padding-bottom:14px;font-size:13px}.card{padding:12px}body{overflow-x:hidden}}
@@ -663,7 +662,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.48.7</p>
+        <p class="version-note">v2.49.0</p>
       </div>
     </div>
 
@@ -730,8 +729,6 @@ a:hover{text-decoration:underline}
             <button class="navbtn" id="prevMonth">‹</button><h2 id="monthTitle"></h2><button class="navbtn" id="nextMonth">›</button>
           </div>
           <div class="grid" id="monthGrid"></div>
-          <div id="monthList"></div>
-          <div id="monthPopover" hidden style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px"></div>
           <p class="muted sess-foot">As of 23 Dec 2026</p>
         </div>
       </section>
@@ -740,7 +737,6 @@ a:hover{text-decoration:underline}
         <h2 class="section-head">This week</h2>
         <div class="card">
           <div class="next-up" id="nextUp" hidden></div>
-          <div class="weekrow" id="weekRow"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0">
             <div id="weekChips" style="display:flex;gap:6px"></div>
             <button class="navbtn" id="weekFilter" style="width:auto;padding:5px 12px;height:auto;margin-left:auto">Filter ▾</button>
@@ -990,10 +986,6 @@ function renderMonth(){
   const tail=(7-((start+days)%7))%7;for(let d=1;d<=tail;d++) html+='<div class="day" style="opacity:.35"><span class="num">'+d+'</span></div>';
   const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
   grid.querySelectorAll('.day').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;saveFilters();renderMonth();});
-  const selEvs=MONTH_EVENTS.filter(e=>e.date===selectedMonthDay&&(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
-  const pop0=document.getElementById('monthPopover'); pop0.hidden=false;
-  pop0.innerHTML=selEvs.length?selEvs.map(e=>'<div><strong>'+e.title+'</strong> <span class="muted">'+e.cat+' · '+e.impact+' impact'+'</span></div>').join(''):(selectedMonthDay===new Date().toLocaleDateString('en-CA',{timeZone:TZ})?'No events today':'Select a day to view events');
-  document.getElementById('monthList').innerHTML=listEvents.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[e.cat]+';margin-right:8px"></span><strong>'+e.date.slice(8)+' '+e.title+'</strong></div>').join('')||'<p class="muted">'+(Object.values(monthFilters).some(Boolean)?'No events':'No categories selected')+'</p>';
   const opt=document.getElementById('monthOptions'), pop2=document.getElementById('monthOptionsPop');
   opt.onclick=()=>{pop2.hidden=!pop2.hidden;pop2.innerHTML='<div class="muted" style="font-weight:600">Assets <button data-sec="assets" data-v="1" style="margin-left:8px">All</button><button data-sec="assets" data-v="0">None</button></div>'+['indices','forex','commodities'].map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-asset="'+k+'" '+(monthAssets[k]?'checked':'')+'> '+k+'</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Currency <button data-sec="curr" data-v="1" style="margin-left:8px">All</button><button data-sec="curr" data-v="0">None</button></div>'+Object.keys(monthCurr).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-curr="'+k+'" '+(monthCurr[k]?'checked':'')+'> '+k+'</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Event type <button data-sec="type" data-v="1" style="margin-left:8px">All</button><button data-sec="type" data-v="0">None</button></div>'+Object.keys(monthType).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-type="'+k+'" '+(monthType[k]?'checked':'')+'> '+k+'</label>').join('');
     pop2.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const map={impact:monthImpact,assets:monthAssets,curr:monthCurr,type:monthType}[b.dataset.sec];Object.keys(map).forEach(k=>map[k]=b.dataset.v==='1');saveFilters();renderMonth();const o=document.getElementById('monthOptions');o.click();document.getElementById('monthOptionsPop').hidden=false;});pop2.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(i.dataset.cat)monthFilters[i.dataset.cat]=i.checked;if(i.dataset.impact)monthImpact[i.dataset.impact]=i.checked;if(i.dataset.asset)monthAssets[i.dataset.asset]=i.checked;if(i.dataset.curr)monthCurr[i.dataset.curr]=i.checked;if(i.dataset.type)monthType[i.dataset.type]=i.checked;saveFilters();renderMonth();document.getElementById('monthOptionsPop').hidden=false;});};
@@ -1063,24 +1055,34 @@ function evDetailHtml(e){
 function renderWeek(){
   const wc=document.getElementById("weekChips");
   const colors={macro:'#e03131',forex:'#f08c00',holidays:'#ced4da',earnings:'#9775fa'};
-  if(wc){wc.innerHTML=Object.keys(monthFilters).map(k=>'<button data-cat="'+k+'" style="color:'+(monthFilters[k]?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(monthFilters[k]?'var(--surface)':'transparent')+';opacity:'+(monthFilters[k]?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[k]+';margin-right:6px"></span>'+(k==='macro'?'indices':k)+'</button>').join('');
-    wc.querySelectorAll('button').forEach(b=>b.onclick=()=>{monthFilters[b.dataset.cat]=!monthFilters[b.dataset.cat];saveFilters();renderWeek();renderMonth();});
+  if(wc){const chipDefs=[
+    {key:'high',label:'high impact',color:'#e03131',on:monthImpact.high},
+    {key:'medlow',label:'medium/low impact',color:'#f08c00',on:monthImpact.medium||monthImpact.low},
+    {key:'holidays',label:'holidays',color:colors.holidays,on:monthFilters.holidays},
+    {key:'earnings',label:'earnings',color:colors.earnings,on:monthFilters.earnings}];
+    wc.innerHTML=chipDefs.map(c=>'<button data-chip="'+c.key+'" aria-pressed="'+c.on+'" style="color:'+(c.on?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(c.on?'var(--surface)':'transparent')+';opacity:'+(c.on?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+c.color+';margin-right:6px"></span>'+c.label+'</button>').join('');
+    wc.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.chip;
+      if(k==='high')monthImpact.high=!monthImpact.high;
+      else if(k==='medlow'){const v=!(monthImpact.medium||monthImpact.low);monthImpact.medium=v;monthImpact.low=v;}
+      else monthFilters[k]=!monthFilters[k];
+      saveFilters();renderWeek();renderMonth();});
     const wf=document.getElementById("weekFilter"),wp=document.getElementById("weekFilterPop");
     if(wf)wf.onclick=()=>{document.getElementById("monthOptions").click();};}
-  const row=document.getElementById("weekRow"), box=document.getElementById("weekEvents"), nextEl=document.getElementById("nextUp");
+  const box=document.getElementById("weekEvents"), nextEl=document.getElementById("nextUp");
   const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
   const td=new Date(today+'T12:00:00Z'); const dow=(td.getUTCDay()+6)%7;
   const monday=new Date(td.getTime()-dow*864e5);
   const days=Array.from({length:7},(_,i)=>new Date(monday.getTime()+i*864e5).toISOString().slice(0,10));
-  const evs=MONTH_EVENTS.filter(e=>days.includes(e.date)&&monthFilters[e.cat]&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
+  const evs=MONTH_EVENTS.filter(e=>days.includes(e.date)&&(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
   const upcoming=evs.filter(e=>e.date>=today).sort((a,b)=>a.date<b.date?-1:1)[0];
   if(nextEl){nextEl.hidden=false;nextEl.className="next-up";nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+upcoming.date+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news this week</span>';}
-  if(!window._weekDay||!days.includes(window._weekDay))window._weekDay=today;
-  row.innerHTML=days.map(k=>{const d=new Date(k+'T12:00:00Z');const cats=[...new Set(evs.filter(e=>e.date===k).map(e=>e.cat))];
-    return '<button class="wday'+(k===today?' today':'')+(k===window._weekDay?' sel':'')+'" data-k="'+k+'"><div class="wd">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(d.getUTCDay()+6)%7]+'</div><div class="dn">'+d.getUTCDate()+'</div><div class="counts">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+colors[c]+';display:inline-block"></span>').join('')+'</div></button>';}).join('');
-  row.querySelectorAll('.wday').forEach(el=>el.onclick=()=>{window._weekDay=el.dataset.k;renderWeek();});
-  const dayEvs=evs.filter(e=>e.date===window._weekDay);
-  box.innerHTML=dayEvs.length?dayEvs.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border);border-left:3px solid '+colors[e.cat]+';padding-left:10px"><strong>'+escapeHtml(e.title)+'</strong> <span class="muted">'+(e.time||'')+' · '+e.impact+' impact</span></div>').join(''):'<p class="muted">No filtered events this day.</p>';
+  const impColor={high:'#e03131',medium:'#f08c00',low:'#fab005'};
+  const tmins=t=>{const m=/^(\d+):(\d+)(am|pm)$/i.exec(t||'');if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2];};
+  box.innerHTML=days.map(k=>{const d=new Date(k+'T12:00:00Z');
+    const dayEvs=evs.filter(e=>e.date===k).sort((a,b)=>tmins(a.time)-tmins(b.time));
+    const head='<div style="display:flex;align-items:baseline;gap:8px;margin:14px 0 4px"><strong>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(d.getUTCDay()+6)%7]+' '+d.getUTCDate()+' '+d.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+'</strong>'+(k===today?'<span class="muted" style="font-size:12px">today</span>':'')+'</div>';
+    const rows=dayEvs.length?dayEvs.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border);border-left:3px solid '+(impColor[e.impact]||colors[e.cat])+';padding-left:10px;'+(k<today?'opacity:.45':'')+'"><strong>'+escapeHtml(e.title)+'</strong> <span class="muted">'+(e.time||'')+' · '+e.impact+' impact</span></div>').join(''):'<p class="muted" style="margin:2px 0 6px">No events</p>';
+    return head+rows;}).join('');
 }
 function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,
   c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
