@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.47.3</p>
+        <p class="version-note">v2.47.4</p>
       </div>
     </div>
 
@@ -957,6 +957,7 @@ function renderMonth(){
     evs.forEach(e=>listEvents.push(e));
     const cats=[...new Set(evs.map(e=>e.cat))];
     const todayK=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+    const micro=evs.some(e=>/FOMC|Federal Funds Rate/i.test(e.title))?'FOMC':evs.some(e=>/\bCPI\b/i.test(e.title))?'CPI':'';
     html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative"><span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+colors[c]+'"></span>').join('')+'</span></div>';
   }
   const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
