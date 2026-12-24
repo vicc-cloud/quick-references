@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.46.10</p>
+        <p class="version-note">v2.46.11</p>
       </div>
     </div>
 
@@ -1309,7 +1309,7 @@ function renderSessions(){
       const op=0.45;
       let glow="";
       if(st.status==="open" && (now>=iv.a && now<iv.b || iv.a<dayStart)){
-        const g0=iv.a<dayStart?m0:Math.max(m0,toMins(now));
+        const g0=Math.max(m0,toMins(now));
         if(m1>g0){
           glow='<span class="sess-bar-glow" style="left:'+(g0/1440*100).toFixed(2)+
             "%;width:"+((m1-g0)/1440*100).toFixed(2)+"%;background:"+sess.color+
