@@ -638,7 +638,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.39.1</p>
+        <p class="version-note">v2.39.2</p>
       </div>
     </div>
 
@@ -909,8 +909,8 @@ function renderMonth(){
     '<span data-marker="exp"><i class="sw exp"></i><span class="lg-label">Monthly expiry</span></span>'+
     '<span data-marker="am"><i class="sw am"></i><span class="lg-label">A.M.-settled cease trading</span></span>'+
     '<span data-marker="qexp"><i class="sw qexp"></i><span class="lg-label">Quarterly expiration</span></span>'+
-    '<span data-marker="fomc"><i class="sw fomc"></i>FOMC '+etTimeInTz(key(y,m,15),14,0)+'</span></span>'+
-    '<span data-marker="cpi"><i class="sw cpi"></i>CPI '+etTimeInTz(key(y,m,15),8,30)+'</span></span>'+
+    '<span data-marker="fomc"><i class="sw fomc"></i><span class="lg-label">FOMC</span></span>'+
+    '<span data-marker="cpi"><i class="sw cpi"></i><span class="lg-label">CPI</span></span>'+
     '<span data-marker="hol"><i class="sw hol"></i><span class="lg-label">Exchange holiday</span></span>'+
     '<span data-marker="bank"><i class="sw bank"></i><span class="lg-label">Bank holiday</span></span>'+
     '<span data-marker="today"><i class="sw today"></i><span class="lg-label">Today</span></span>';
