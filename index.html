@@ -99,17 +99,19 @@ select:hover{border-color:var(--muted)}
 .topbar h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}
 .topbar .sub{color:var(--muted);font-size:13px;margin:0;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
-.view-title-week,.view-title-fedwatch,.view-title-sessions{display:none}
+.view-title-week,.view-title-fedwatch,.view-title-sessions,.view-title-earnings{display:none}
 body:has(#panel-sessions.active) .view-title-sessions{display:block}
 body:has(#panel-sessions.active) .view-title-month{display:none}
 body:has(#panel-fedwatch.active) .view-title-fedwatch{display:block}
 body:has(#panel-fedwatch.active) .view-title-month{display:none}
+body:has(#panel-earnings.active) .view-title-earnings{display:block}
+body:has(#panel-earnings.active) .view-title-month{display:none}
 body:has(#panel-week.active) .view-title-week{display:block}
 body:has(#panel-week.active) .view-title-month{display:none}
 .content{padding:22px 24px 40px;width:100%;max-width:1280px;margin:0 auto}
 .panel{display:none}.panel.active{display:block}
 .section-head{display:none}
-#panel-fedwatch .section-head,#panel-sessions .section-head{display:none!important}
+#panel-fedwatch .section-head,#panel-sessions .section-head,#panel-earnings .section-head{display:none!important}
 
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;
   padding:18px;box-shadow:var(--shadow)}
@@ -597,13 +599,16 @@ a:hover{text-decoration:underline}
    fix-up: whichever panel carries .active is the one mobile shows. */
 @media (min-width:861px){
   .tabs .mobile-only{display:none}
-  #panel-fedwatch,#panel-sessions{display:none;max-width:880px;margin:0 auto;width:100%}
+  #panel-fedwatch,#panel-sessions,#panel-earnings{display:none;max-width:880px;margin:0 auto;width:100%}
   body.sess-view .content{display:block}
-  body.sess-view #panel-month,body.sess-view #panel-week,body.sess-view #panel-fedwatch{display:none}
+  body.sess-view #panel-month,body.sess-view #panel-week,body.sess-view #panel-fedwatch,body.sess-view #panel-earnings{display:none}
   body.sess-view #panel-sessions{display:block}
   body.fw-view .content{display:block}
-  body.fw-view #panel-month,body.fw-view #panel-week{display:none}
+  body.fw-view #panel-month,body.fw-view #panel-week,body.fw-view #panel-earnings,body.fw-view #panel-sessions{display:none}
   body.fw-view #panel-fedwatch{display:block}
+  body.earn-view .content{display:block}
+  body.earn-view #panel-month,body.earn-view #panel-week,body.earn-view #panel-fedwatch,body.earn-view #panel-sessions{display:none}
+  body.earn-view #panel-earnings{display:block}
   .content{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);
     gap:24px;align-items:start}
   .panel{display:block;scroll-margin-top:68px;min-width:0}
@@ -638,7 +643,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.39.2</p>
+        <p class="version-note">v2.40.0</p>
       </div>
     </div>
 
@@ -657,6 +662,10 @@ a:hover{text-decoration:underline}
         <button id="tab-fedwatch">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 5v13"/></svg>
           FedWatch
+        </button>
+        <button id="tab-earnings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Earnings
         </button>
         <button id="tab-sessions">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
@@ -685,6 +694,7 @@ a:hover{text-decoration:underline}
       <h2 class="view-title-week">This week</h2>
       <h2 class="view-title-fedwatch">FedWatch</h2>
       <h2 class="view-title-sessions">Sessions</h2>
+      <h2 class="view-title-earnings">Earnings</h2>
     </header>
 
     <main class="content">
@@ -726,6 +736,11 @@ a:hover{text-decoration:underline}
       <section class="panel" id="panel-fedwatch">
         <h2 class="section-head">FedWatch</h2>
         <div class="card" id="fedwatchCard"></div>
+      </section>
+
+      <section class="panel" id="panel-earnings">
+        <h2 class="section-head">Earnings</h2>
+        <div class="card" id="earningsCard"></div>
       </section>
 
       <section class="panel" id="panel-sessions">
@@ -1450,6 +1465,36 @@ document.addEventListener("click",e=>{
 document.addEventListener("dblclick",e=>{
   if(e.target.closest(".sess-nowline")){ scrubFrac=null; renderSessions(); }});
 
+/* ---------- Earnings: index movers only ---------- */
+const EARNINGS_FOCUS=['NVDA','AAPL','MSFT','AMZN','GOOGL','META','TSLA','AVGO','MU','AMD','TSM'];
+const EARNINGS=[
+ {t:'TSM',name:'TSMC',date:'2027-01-14',when:'Before open',eps:'5.16'},
+ {t:'MSFT',name:'Microsoft',date:'2027-01-27',when:'After close',eps:'4.85'},
+ {t:'META',name:'Meta',date:'2027-01-27',when:'After close',eps:'8.32'},
+ {t:'TSLA',name:'Tesla',date:'2027-01-27',when:'After close',eps:'0.50'},
+ {t:'AAPL',name:'Apple',date:'2027-01-28',when:'After close',eps:'2.92'},
+ {t:'AMD',name:'AMD',date:'2027-02-02',when:'After close',eps:'2.94'},
+ {t:'GOOGL',name:'Alphabet',date:'2027-02-03',when:'After close',eps:'3.19'},
+ {t:'AMZN',name:'Amazon',date:'2027-02-04',when:'After close',eps:'2.39'},
+ {t:'NVDA',name:'Nvidia',date:'2027-02-24',when:'After close',eps:'2.87'},
+ {t:'AVGO',name:'Broadcom',date:'2027-03-03',when:'After close',eps:'4.26'},
+ {t:'MU',name:'Micron',date:'',when:'Reported 17 Dec 2026',eps:''}
+];
+function renderEarnings(){
+  const box=document.getElementById("earningsCard"); if(!box) return;
+  const rows=EARNINGS.filter(e=>EARNINGS_FOCUS.includes(e.t))
+    .sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:1)
+    .map(e=>{
+      const d=e.date?new Date(e.date+'T12:00:00Z'):null;
+      const days=d?Math.ceil((d-new Date())/864e5):null;
+      const ds=d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'TBA';
+      return '<div class="sess-tl-row" style="display:flex;justify-content:space-between;gap:12px;align-items:baseline">'+
+      '<div><strong>'+e.t+'</strong> <span class="muted">'+e.name+'</span></div>'+
+      '<div style="text-align:right"><div>'+ds+(days!==null?' <span class="muted">in '+days+'d</span>':'')+'</div>'+
+      '<div class="muted" style="font-size:12px">'+e.when+(e.eps?' · EPS est. $'+e.eps:'')+'</div></div></div>';
+    }).join("");
+  box.innerHTML=rows+'<p class="muted sess-foot">Estimated dates, index movers only. Confirm before trading.</p>';
+}
 /* ---------- shell: time zone picker, tabs, tick ---------- */
 const tzSelect=document.getElementById("tz");
 function utcOffsetLabel(z){
@@ -1511,23 +1556,24 @@ if(!savedTZ){
    FedWatch tabs. Panel .active drives mobile; body.fw-view drives
    desktop. */
 function setView(name){ /* name: month | week | fedwatch | sessions | calendar */
-  const fw=name==="fedwatch", sess=name==="sessions";
+  const fw=name==="fedwatch", sess=name==="sessions", earn=name==="earnings";
   document.body.classList.toggle("fw-view",fw);
   document.body.classList.toggle("sess-view",sess);
-  const mobilePanel=fw?"fedwatch":sess?"sessions":name==="week"?"week":"month";
-  ["month","week","fedwatch","sessions"].forEach(n=>{
+  document.body.classList.toggle("earn-view",earn);
+  const mobilePanel=fw?"fedwatch":sess?"sessions":earn?"earnings":name==="week"?"week":"month";
+  ["month","week","fedwatch","sessions","earnings"].forEach(n=>{
     document.getElementById("tab-"+n).classList.toggle("active",n===mobilePanel);
     document.getElementById("panel-"+n).classList.toggle("active",n===mobilePanel);
   });
-  document.getElementById("tab-calendar").classList.toggle("active",!fw&&!sess);
+  document.getElementById("tab-calendar").classList.toggle("active",!fw&&!sess&&!earn);
   if(name==="week") renderWeek();
   if(sess) renderSessions();
   requestAnimationFrame(()=>window.scrollTo(0,0));
 }
-["month","week","fedwatch","sessions","calendar"].forEach(name=>{
+["month","week","fedwatch","sessions","earnings","calendar"].forEach(name=>{
   document.getElementById("tab-"+name).addEventListener("click",()=>setView(name));
 });
-renderNow(); renderMonth(); renderWeek(); renderFedwatch(); renderSessions();
+renderNow(); renderMonth(); renderWeek(); renderFedwatch(); renderSessions(); renderEarnings();
 setInterval(()=>{ renderNow(); renderWeek(); renderSessions(); },30000);
 </script>
 </body>
