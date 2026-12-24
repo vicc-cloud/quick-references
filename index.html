@@ -646,7 +646,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.47.7</p>
+        <p class="version-note">v2.47.8</p>
       </div>
     </div>
 
@@ -740,7 +740,7 @@ a:hover{text-decoration:underline}
 
       <section class="panel" id="panel-fedwatch">
         <h2 class="section-head">FedWatch</h2>
-        <div class="card" id="fedwatchCard"></div>
+        <div id="fedwatchCard"></div>
       </section>
 
       <section class="panel" id="panel-earnings">
@@ -1199,7 +1199,7 @@ function renderFedwatch(){
     '<span class="fw-prob">'+fmt(m.prob)+"</span></div>").join("");
   const cdBox=(id,label)=>'<div class="fw-count-box"><div class="fw-count-num" id="'+id+
     '">00</div><span class="fw-count-label">'+label+"</span></div>";
-  document.getElementById("fedwatchCard").innerHTML=
+  document.getElementById("fedwatchCard").innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;align-items:start"><div class="card">'+
     '<div class="fw-countdown" role="timer" aria-label="Countdown to the next FOMC meeting">'+
     "<p>The next FOMC meeting is in:</p>"+
     '<div class="fw-count-boxes">'+cdBox("fwCdDays","Days")+cdBox("fwCdHrs","Hrs")+
@@ -1211,13 +1211,13 @@ function renderFedwatch(){
     '</div></div>'+
     '<div class="fw-chart">'+cols+"</div>"+
     '<div class="fw-labels">'+labels+"</div>"+
-    '<p class="fw-axis">Target range (bps)</p>'+history+
+    '<p class="fw-axis">Target range (bps)</p></div><div class="card">'+history+
     '<div class="fw-meetings"><h4>Following meetings — most likely range</h4>'+
     meetings+"</div>"+
     '<p class="muted fw-foot"><span>Data as of '+escapeHtml(FEDWATCH.asOf)+
     ' · Source: CME Group</span>'+
     '<a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool" '+
-    'target="_blank" rel="noopener">CME FedWatch Tool ↗</a></p>';
+    'target="_blank" rel="noopener">CME FedWatch Tool ↗</a></p></div></div>';
   tickFwCountdown();
   if(!fwCountdownTimer) fwCountdownTimer=setInterval(tickFwCountdown,1000);
 }
