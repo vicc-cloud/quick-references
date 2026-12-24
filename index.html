@@ -639,6 +639,21 @@ a:hover{text-decoration:underline}
 .day.is-today .num{font-weight:700;color:var(--accent)}.day.is-selected{border:1px solid var(--text);background:rgba(255,255,255,.08)}
 #monthGrid .day{display:grid;place-items:center;padding-top:12px;padding-bottom:12px;position:relative}#monthGrid .day>span:last-child{position:absolute;bottom:8px;left:0;right:0}
 @media(max-width:700px){.content{padding:12px}.grid{gap:3px}#monthGrid .day{padding-top:8px;padding-bottom:14px;font-size:13px}.card{padding:12px}body{overflow-x:hidden}}
+
+.micro-label{position:absolute;top:3px;right:4px;font-size:8px;font-weight:800;letter-spacing:.04em;color:#dc2626;line-height:1;z-index:2}
+@media(max-width:860px){
+  html{scrollbar-gutter:auto}
+  #monthChips,#weekChips{flex-wrap:wrap}
+  #monthChips button,#weekChips button{flex:none}
+  #earningsCard span{white-space:normal!important;max-width:100%}
+  .fw-row{grid-template-columns:84px 68px minmax(40px,1fr) 52px}
+  .ev-detail dl{gap:5px 10px}
+  .ev-detail dd{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:480px){
+  .tabs button{font-size:12px;padding:0 2px;min-width:0}
+  .micro-label{font-size:7.5px;top:2px;right:3px}
+}
 </style>
 </head>
 <body>
@@ -647,7 +662,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.48.2</p>
+        <p class="version-note">v2.48.4</p>
       </div>
     </div>
 
@@ -943,8 +958,18 @@ function renderMonth(){
   const now0=new Date(); if(!monthCursor2) monthCursor2={y:now0.getFullYear(),m:now0.getMonth()}; const y=monthCursor2.y,m=monthCursor2.m;
   const colors={macro:'#e03131',forex:'#f08c00',holidays:'#ced4da',earnings:'#9775fa'};
   const counts={};Object.keys(monthFilters).forEach(k=>counts[k]=MONTH_EVENTS.filter(e=>e.cat===k&&e.date.startsWith(y+'-'+String(m+1).padStart(2,'0'))).length);
-  chips.innerHTML=Object.keys(monthFilters).map(k=>'<button data-cat="'+k+'" style="color:'+(monthFilters[k]?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(monthFilters[k]?'var(--surface)':'transparent')+';opacity:'+(monthFilters[k]?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[k]+';margin-right:6px"></span>'+(k==='macro'?'indices':k)+'</button>').join('');
-  chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{monthFilters[b.dataset.cat]=!monthFilters[b.dataset.cat];saveFilters();renderMonth();});
+  const chipDefs=[
+    {key:'high',label:'high impact',color:'#e03131',on:monthImpact.high},
+    {key:'medlow',label:'medium/low impact',color:'#f08c00',on:monthImpact.medium||monthImpact.low},
+    {key:'holidays',label:'holidays',color:colors.holidays,on:monthFilters.holidays},
+    {key:'earnings',label:'earnings',color:colors.earnings,on:monthFilters.earnings}
+  ];
+  chips.innerHTML=chipDefs.map(c=>'<button data-chip="'+c.key+'" aria-pressed="'+c.on+'" style="color:'+(c.on?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:'+(c.on?'var(--surface)':'transparent')+';opacity:'+(c.on?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+c.color+';margin-right:6px"></span>'+c.label+'</button>').join('');
+  chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.chip;
+    if(k==='high')monthImpact.high=!monthImpact.high;
+    else if(k==='medlow'){const v=!(monthImpact.medium||monthImpact.low);monthImpact.medium=v;monthImpact.low=v;}
+    else monthFilters[k]=!monthFilters[k];
+    saveFilters();renderMonth();});
   document.getElementById('monthTitle').textContent=new Date(Date.UTC(y,m,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
   document.getElementById('prevMonth').onclick=()=>{monthCursor2.m--;if(monthCursor2.m<0){monthCursor2.m=11;monthCursor2.y--;}renderMonth();};
   document.getElementById('nextMonth').onclick=()=>{monthCursor2.m++;if(monthCursor2.m>11){monthCursor2.m=0;monthCursor2.y++;}renderMonth();};
@@ -954,17 +979,17 @@ function renderMonth(){
   const listEvents=[];
   for(let d=1;d<=days;d++){
     const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    const evs=MONTH_EVENTS.filter(e=>e.date===k&&monthFilters[e.cat]&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
+    const evs=MONTH_EVENTS.filter(e=>e.date===k&&(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
     evs.forEach(e=>listEvents.push(e));
     const cats=[...new Set(evs.map(e=>e.cat))];
     const todayK=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
     const micro=evs.some(e=>/FOMC|Federal Funds Rate/i.test(e.title))?'FOMC':evs.some(e=>/\bCPI\b/i.test(e.title))?'CPI':'';
-    html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative"><span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+colors[c]+'"></span>').join('')+'</span></div>';
+    html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative">'+(micro?'<span class="micro-label">'+micro+'</span>':'')+'<span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+colors[c]+'"></span>').join('')+'</span></div>';
   }
   const tail=(7-((start+days)%7))%7;for(let d=1;d<=tail;d++) html+='<div class="day" style="opacity:.35"><span class="num">'+d+'</span></div>';
   const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
   grid.querySelectorAll('.day').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;saveFilters();renderMonth();});
-  const selEvs=MONTH_EVENTS.filter(e=>e.date===selectedMonthDay&&monthFilters[e.cat]&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
+  const selEvs=MONTH_EVENTS.filter(e=>e.date===selectedMonthDay&&(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
   const pop0=document.getElementById('monthPopover'); pop0.hidden=false;
   pop0.innerHTML=selEvs.length?selEvs.map(e=>'<div><strong>'+e.title+'</strong> <span class="muted">'+e.cat+' · '+e.impact+' impact'+'</span></div>').join(''):(selectedMonthDay===new Date().toLocaleDateString('en-CA',{timeZone:TZ})?'No events today':'Select a day to view events');
   document.getElementById('monthList').innerHTML=listEvents.map(e=>'<div style="padding:7px 0;border-bottom:1px solid var(--border)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+colors[e.cat]+';margin-right:8px"></span><strong>'+e.date.slice(8)+' '+e.title+'</strong></div>').join('')||'<p class="muted">'+(Object.values(monthFilters).some(Boolean)?'No events':'No categories selected')+'</p>';
@@ -1428,7 +1453,7 @@ async function fetchNasdaqEarnings(){
 }
 let earningsLive=null; const earningsBatch={nasdaq:false,sp500:false};
 try{const saved=localStorage.getItem('earn-index');if(saved==='nasdaq'||saved==='sp500')earningsBatch[saved]=true;}catch(e){}
-function renderEarnings(){const _b=document.getElementById('earningsCard');if(!_b)return;_b.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px"><div class="card" id="earnNasdaq"></div><div class="card" id="earnSp"></div></div><p class="muted sess-foot">Source: Nasdaq, Slickcharts</p>';renderEarnCard('nasdaq','Nasdaq','earnNasdaq');renderEarnCard('sp500','S&P 500','earnSp');}
+function renderEarnings(){const _b=document.getElementById('earningsCard');if(!_b)return;_b.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px"><div class="card" id="earnNasdaq"></div><div class="card" id="earnSp"></div></div><p class="muted sess-foot">Source: Nasdaq, Slickcharts</p>';renderEarnCard('nasdaq','Nasdaq','earnNasdaq');renderEarnCard('sp500','S&P 500','earnSp');}
 function renderEarnCard(batch,label,boxId){
   const box=document.getElementById(boxId); if(!box) return; earningsBatch.nasdaq=batch==="nasdaq";earningsBatch.sp500=batch==="sp500";
   const merged=EARNINGS.map(e=>{const l=(earningsLive||[]).find(x=>x.t===e.t);return l?{...e,date:l.date||e.date,when:l.when||e.when}:e});
