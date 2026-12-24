@@ -652,7 +652,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Market Hub</h1>
-        <p class="version-note">v2.36.12</p>
+        <p class="version-note">v2.37.0</p>
       </div>
     </div>
 
@@ -1265,14 +1265,29 @@ function renderFedwatch(){
    9:00-18:00, Sydney 7:00-16:00). Segments are [startMin,endMin]
    in the session's own time zone; DST is handled by converting
    each segment through zonedToUtc. Exchange holidays not shown. */
-const SESSIONS=[
+const OVERNIGHT=[
   {name:"Sydney",   tz:"Australia/Sydney", color:"#14b8a6", segs:[[420,960]]},
   {name:"Tokyo",    tz:"Asia/Tokyo",       color:"#14b8a6", segs:[[540,1080]]},
-  {name:"Shanghai Gold",tz:"Asia/Shanghai", color:"#14b8a6", segs:[[540,930],[1200,1590]]},
+  {name:"Hong Kong",tz:"Asia/Hong_Kong",   color:"#14b8a6", segs:[[540,1080]]},
+  {name:"Shanghai Gold",tz:"Asia/Shanghai", color:"#14b8a6", segs:[[540,930],[1200,1590]]}
+];
+const SESSIONS=[
+  {name:"Overnight", subs:OVERNIGHT, color:"#14b8a6"},
   {name:"London",   tz:"Europe/London",    color:"#14b8a6", segs:[[480,1020]]},
   {name:"New York", tz:"America/New_York", color:"#14b8a6", segs:[[480,1020]]}
 ];
 function sessIntervals(sess,from,to){
+  if(sess.subs){
+    let all=sess.subs.flatMap(sub=>sessIntervals(sub,from,to))
+      .sort((x,y)=>x.a-y.a);
+    const merged=[];
+    all.forEach(iv=>{
+      const last=merged[merged.length-1];
+      if(last&&iv.a<=last.b){ if(iv.b>last.b) last.b=iv.b; }
+      else merged.push({a:iv.a,b:iv.b,day:iv.day});
+    });
+    return merged;
+  }
   /* All segment intervals (UTC Dates) intersecting [from,to]. */
   const out=[];
   const lp=parts(from,sess.tz);
@@ -1354,6 +1369,16 @@ function renderSessions(){
         ";opacity:"+op+'"></span>'+glow;
     }).join("");
     let tick="";
+    if(sess.subs){
+      sess.subs.forEach(sub=>{
+        sessIntervals(sub,dayStart,dayEnd).forEach(iv=>{
+          if(iv.a<dayStart||iv.a>=dayEnd) return;
+          const m=toMins(iv.a), pct=(m/1440*100).toFixed(2);
+          tick+='<span class="sess-tick" title="'+escapeHtml(sub.name)+' open '+fmtTime(iv.a,TZ)+'" style="left:'+pct+'%"></span>'+
+            '<span class="sess-tick-label" style="left:'+pct+'%">'+escapeHtml(sub.name)+" "+fmtTime(iv.a,TZ)+"</span>";
+        });
+      });
+    }
     if(sess.name==="New York"){
       /* NYSE ticks for the trading day(s) overlapping today in TZ:
          skip weekends/holidays; early close 13:00 ET day after
@@ -1386,7 +1411,7 @@ function renderSessions(){
     const ivsToday=sessIntervals(sess,dayStart,dayEnd);
     const local=ivsToday.length
       ? [...new Set(ivsToday.map(iv=>fmtTime(iv.a,TZ)+"\u2013"+fmtTime(iv.b,TZ)))].join(", ")
-      : sess.segs.map(seg=>hm(seg[0])+"\u2013"+hm(seg[1])).join(", ");
+      : (sess.segs||[]).map(seg=>hm(seg[0])+"\u2013"+hm(seg[1])).join(", ");
     const label=st.status==="open"?"Open":"Closed";
     const count=st.until
       ? (st.status==="open"?"closes in ":"opens in ")+fmtCountdown(st.until-now)
@@ -1398,8 +1423,8 @@ function renderSessions(){
       '<div class="sess-status">'+
       (count?'<div class="sess-count">'+count+"</div>":"")+"</div></div>";
   }).join("");
-  const openNames=SESSIONS.filter(s=>sessState(s,now).status==="open")
-    .map(s=>s.name).join(", ");
+  const openNames=SESSIONS.flatMap(s=>s.subs?s.subs:[s])
+    .filter(s=>sessState(s,now).status==="open").map(s=>s.name).join(", ");
   box.innerHTML='<div class="sess-head"><div>'+
     '<div class="sess-now-time">'+fmtTime(now,TZ)+"</div>"+
     '<div class="sess-now-tz">'+escapeHtml(TZ.replace(/_/g," "))+"</div></div>"+
