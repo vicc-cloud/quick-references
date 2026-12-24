@@ -127,7 +127,6 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-axis-row,.sess-tl-row{display:grid;
   grid-template-columns:var(--sess-name) minmax(0,1fr) var(--sess-status);
   column-gap:12px;align-items:center}
-.sess-vol{position:relative;height:52px;margin-top:4px;border-bottom:1px solid var(--border);overflow:hidden}
 .sess-axis{position:relative;height:38px;color:var(--muted);background-image:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px 4.1667%);background-size:100% 5px;background-repeat:no-repeat;background-position:bottom;
   font-size:11px;font-weight:600}
 .sess-axis span{position:absolute;top:15px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -148,7 +147,6 @@ body:has(#panel-week.active) .view-title-month{display:none}
 .sess-name-cell{min-width:0}
 .sess-name{display:flex;align-items:center;gap:8px;font-weight:600;
   font-size:14.5px;letter-spacing:-.01em;white-space:nowrap}
-.sess-swatch{width:14px;height:14px;border-radius:4px;flex:none}
 .sess-hours{color:var(--muted);font-size:12px;margin:1px 0 0 22px;text-align:right;font-variant-numeric:tabular-nums;
   white-space:nowrap}
 .sess-track{position:relative;height:24px;border-radius:6px;
@@ -167,10 +165,6 @@ body:has(#panel-week.active) .view-title-month{display:none}
     (100% - var(--sess-name) - var(--sess-status) - 24px) * var(--now-frac,0))}
 
 .sess-status{text-align:right;min-width:0}
-.sess-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;
-  font-weight:600;border:1px solid var(--border);color:var(--muted)}
-.sess-pill.open{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);
-  background:var(--accent-soft)}
 .sess-count{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap}
 .sess-foot{margin:14px 0 0}
 
@@ -384,12 +378,6 @@ a:hover{text-decoration:underline}
 .fw-current{border:1px solid var(--border);background:var(--surface2);border-radius:10px;
   padding:8px 12px;font-size:13px;color:var(--muted);white-space:nowrap}
 .fw-current strong{color:var(--text);font-size:15px}
-.fw-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
-.fw-chip{border:1px solid var(--border);border-radius:999px;padding:5px 12px;
-  font-size:13px;color:var(--muted);background:var(--surface)}
-.fw-chip strong{color:var(--text)}
-.fw-chip.hike{border-color:color-mix(in srgb,var(--accent) 45%,transparent);
-  background:var(--accent-soft);color:var(--text)}
 .fw-chart{display:flex;align-items:flex-end;justify-content:center;gap:clamp(24px,8vw,72px);
   height:260px;padding:28px 12px 0;border-bottom:1px solid var(--border)}
 .fw-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
@@ -554,8 +542,7 @@ a:hover{text-decoration:underline}
   .sess-now-time{font-size:24px}
   .sess-open-now{font-size:12px}
   .sess-name{font-size:13px;gap:6px}
-  .sess-swatch{width:11px;height:11px}
-  .sess-hours{font-size:11px;margin-left:auto;text-align:right}
+    .sess-hours{font-size:11px;margin-left:auto;text-align:right}
   .sess-track{height:20px}
   /* Early-close days: NYSE and Power Hour labels are only 2.5h
      apart and collide on narrow tracks, so stagger Power Hour. */
@@ -568,8 +555,7 @@ a:hover{text-decoration:underline}
   .fw-head{flex-direction:column;align-items:flex-start;gap:12px}
   .fw-head-left{display:contents}
   .fw-head .fw-sub{order:3}
-  .fw-chips{justify-content:flex-start;margin-left:0;order:2}
-
+  
   /* Time zone prompt */
   .tz-overlay{padding:12px}
   .tz-dialog{width:min(440px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;
@@ -652,7 +638,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.37.4</p>
+        <p class="version-note">v2.37.5</p>
       </div>
     </div>
 
@@ -1243,7 +1229,7 @@ function renderFedwatch(){
     '<div class="fw-head"><div class="fw-head-left">'+
     '<div class="fw-current">Current target <strong>'+
     escapeHtml(FEDWATCH.current)+" bps</strong></div>"+
-    '<p class="fw-sub">Target rate probabilities (CME FedWatch)</p></div>'+
+    '<p class="fw-sub">Target rate probabilities</p></div>'+
     '</div></div>'+
     '<div class="fw-chart">'+cols+"</div>"+
     '<div class="fw-labels">'+labels+"</div>"+
@@ -1410,7 +1396,7 @@ function renderSessions(){
     '<div class="sess-axis-row"><span></span><div class="sess-axis">'+axis+
     "</div><span></span></div>"+rows+
     '<div class="sess-nowline"></div></div>'+
-    '<p class="muted sess-foot">Forex session hours, Mon\u2013Fri local time. '+
+    '<p class="muted sess-foot">Session hours, Mon\u2013Fri local time. '+
     "Bars show today in your selected time zone; exchange holidays not shown.</p>";
 }
 
