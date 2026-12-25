@@ -662,7 +662,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.51.5</p>
+        <p class="version-note">v2.51.6</p>
       </div>
     </div>
 
@@ -1091,20 +1091,20 @@ fetchFeed("https://nfs.faireconomy.media/ff_calendar_thisweek.json")
 
 /* ---------- FedWatch (CME) ----------
    Weekday refresh: edit only this const. */
-const FEDWATCH = {asOf:"24 Dec 2026", current:"400-425",
+const FEDWATCH = {asOf:"25 Dec 2026", current:"400-425",
   next:{date:"27 Jan 2027", rows:[
+    {range:"375-400",prob:0},
     {range:"400-425",prob:15,current:true},
-    {range:"425-450",prob:85},
-    {range:"450-475",prob:0}]},
-  history:{cols:[{label:"Now"},{label:"1 day",date:"23 Dec 2026"},
-      {label:"1 week",date:"17 Dec 2026"},{label:"1 month",date:"24 Nov 2026"}],
-    rows:[{range:"400-425",current:true,vals:[15,15,15,32.6]},
-      {range:"425-450",vals:[85,85,85,65.8]},
-      {range:"450-475",vals:[0,0,0,1.6]}]},
+    {range:"425-450",prob:85}]},
+  history:{cols:[{label:"Now"},{label:"1 day",date:"24 Dec 2026"},
+      {label:"1 week",date:"18 Dec 2026"},{label:"1 month",date:"25 Nov 2026"}],
+    rows:[{range:"375-400",vals:[0,0,0,1.1]},
+      {range:"400-425",current:true,vals:[15,15,15,38.7]},
+      {range:"425-450",vals:[85,85,85,60.1]}]},
   meetings:[
-    {date:"17 Mar 2027",range:"450-475",prob:62.4},
-    {date:"28 Apr 2027",range:"450-475",prob:51.6},
-    {date:"9 Jun 2027",range:"450-475",prob:40}]};
+    {date:"17 Mar 2027",range:"450-475",prob:62.5},
+    {date:"28 Apr 2027",range:"450-475",prob:51.9},
+    {date:"9 Jun 2027",range:"450-475",prob:40.6}]};
 /* Countdown target: FEDWATCH.next.date at 14:00 ET (decision time),
    converted via zonedToUtc so DST is handled for any meeting month. */
 const FW_MONTHS={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
