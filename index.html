@@ -658,7 +658,7 @@ a:hover{text-decoration:underline}
 /* v2.52: unified Calendar tab (month + selected day stacked) */
 #tab-month,#tab-week{display:none!important}
 .tabs #tab-calendar{display:flex!important;order:1}.tabs #tab-sessions{order:2}.tabs #tab-fedwatch{order:3}.tabs #tab-earnings{order:4}
-/* desktop keeps month + selected day side by side (v2.52.1) */
+/* desktop keeps month + selected day side by side (v2.52.2) */
 @media(max-width:860px){
  #panel-month.active + #panel-week{display:block;margin-top:16px}
 }
@@ -1072,7 +1072,7 @@ function renderWeek(){
   const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
   const pass=e=>(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]);
   const upcoming=MONTH_EVENTS.filter(e=>e.date>=today&&pass(e)).sort((a,b)=>a.date<b.date?-1:1)[0];
-  if(nextEl){nextEl.hidden=false;nextEl.className="next-up";nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+upcoming.date+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news</span>';}
+  if(nextEl){nextEl.hidden=false;nextEl.className="next-up"+(upcoming?" "+upcoming.impact.charAt(0).toUpperCase()+upcoming.impact.slice(1):"");nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+upcoming.date+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news</span>';}
   const impColor={high:'#e03131',medium:'#f08c00',low:'#fab005'};
   const tmins=t=>{const m=/^(\d+):(\d+)(am|pm)$/i.exec(t||'');if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2];};
   const k=selectedMonthDay||today, d=new Date(k+'T12:00:00Z');
