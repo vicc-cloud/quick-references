@@ -658,7 +658,7 @@ a:hover{text-decoration:underline}
 /* v2.52: unified Calendar tab (month + selected day stacked) */
 #tab-month,#tab-week{display:none!important}
 .tabs #tab-calendar{display:flex!important;order:1}.tabs #tab-sessions{order:2}.tabs #tab-fedwatch{order:3}.tabs #tab-earnings{order:4}
-/* desktop keeps month + selected day side by side (v2.53.6) */
+/* desktop keeps month + selected day side by side (v2.53.7) */
 @media(max-width:860px){
  #panel-month.active + #panel-week{display:block;margin-top:16px}
 }
@@ -668,6 +668,7 @@ a:hover{text-decoration:underline}
  #monthChips{order:1}#monthOptions{order:2}
 }
 @media(min-width:861px){.section-head{display:none!important}}
+@media(min-width:1200px){.content{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
 </style>
 </head>
 <body>
