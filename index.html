@@ -658,11 +658,7 @@ a:hover{text-decoration:underline}
 /* v2.52: unified Calendar tab (month + selected day stacked) */
 #tab-month,#tab-week{display:none!important}
 .tabs #tab-calendar{display:flex!important;order:1}.tabs #tab-sessions{order:2}.tabs #tab-fedwatch{order:3}.tabs #tab-earnings{order:4}
-@media(min-width:861px){
- .content{display:block;max-width:880px;margin:0 auto;width:100%}
- body.fw-view .content,body.sess-view .content,body.earn-view .content{max-width:1280px}
- #panel-week{margin-top:24px}
-}
+/* desktop keeps month + selected day side by side (v2.52.1) */
 @media(max-width:860px){
  #panel-month.active + #panel-week{display:block;margin-top:16px}
 }
@@ -674,7 +670,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.52.0</p>
+        <p class="version-note">v2.52.1</p>
       </div>
     </div>
 
