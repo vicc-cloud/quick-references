@@ -658,10 +658,25 @@ a:hover{text-decoration:underline}
 /* v2.52: unified Calendar tab (month + selected day stacked) */
 #tab-month,#tab-week{display:none!important}
 .tabs #tab-calendar{display:flex!important;order:1}.tabs #tab-sessions{order:2}.tabs #tab-fedwatch{order:3}.tabs #tab-earnings{order:4}
-/* desktop keeps month + selected day side by side (v2.52.3) */
+/* desktop keeps month + selected day side by side (v2.53.0) */
 @media(max-width:860px){
  #panel-month.active + #panel-week{display:block;margin-top:16px}
 }
+
+/* v2.53 desktop calendar review fixes */
+@media(min-width:861px){
+ .section-head{display:none!important}
+ .content{grid-template-columns:minmax(0,560px) minmax(0,1fr)}
+ #monthControls{flex-wrap:nowrap}
+ #monthHead{margin:0;gap:6px;justify-content:flex-start}
+ #monthChips{margin-left:auto}
+}
+@media(max-width:860px){
+ #monthHead{order:3;flex-basis:100%;margin:8px 0 0}
+ #monthChips{order:1}#monthOptions{order:2}
+}
+.day.is-today .num{position:relative}
+.day.is-today .num::after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:var(--accent);margin:1px auto 0}
 </style>
 </head>
 <body>
@@ -728,16 +743,13 @@ a:hover{text-decoration:underline}
       <section class="panel active" id="panel-month">
         <h2 class="section-head">Monthly calendar</h2>
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div id="monthControls" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="monthhead" id="monthHead"><button class="navbtn" id="prevMonth">‹</button><h2 id="monthTitle"></h2><button class="navbtn" id="nextMonth">›</button></div>
             <div style="display:flex;gap:6px" id="monthChips"></div>
             <button class="navbtn" id="monthOptions" style="width:auto;padding:5px 12px;height:auto;margin-left:auto">Filter ▾</button>
           </div>
           <div id="monthOptionsPop" hidden style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px"></div>
-          <div class="monthhead" style="margin-top:12px">
-            <button class="navbtn" id="prevMonth">‹</button><h2 id="monthTitle"></h2><button class="navbtn" id="nextMonth">›</button>
-          </div>
           <div class="grid" id="monthGrid"></div>
-          <p class="muted sess-foot">As of 23 Dec 2026</p>
         </div>
       </section>
 
@@ -1072,7 +1084,7 @@ function renderWeek(){
   const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
   const pass=e=>(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]);
   const upcoming=MONTH_EVENTS.filter(e=>e.date>=today&&pass(e)).sort((a,b)=>a.date<b.date?-1:1)[0];
-  if(nextEl){nextEl.hidden=false;nextEl.className="next-up"+(upcoming?" "+upcoming.impact.charAt(0).toUpperCase()+upcoming.impact.slice(1):"");nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+(upcoming.time||'')+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news</span>';}
+  if(nextEl){nextEl.hidden=(selectedMonthDay===today);nextEl.className="next-up"+(upcoming?" "+upcoming.impact.charAt(0).toUpperCase()+upcoming.impact.slice(1):"");nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+(upcoming.time||'')+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news</span>';}
   const impColor={high:'#e03131',medium:'#f08c00',low:'#fab005'};
   const tmins=t=>{const m=/^(\d+):(\d+)(am|pm)$/i.exec(t||'');if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2];};
   const k=selectedMonthDay||today, d=new Date(k+'T12:00:00Z');
