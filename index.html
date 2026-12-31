@@ -528,7 +528,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.14</p>
+        <p class="version-note">v2.55.15</p>
       </div>
     </div>
 
@@ -765,7 +765,9 @@ const monthType={Inflation:true,Employment:true,'Central Bank':true,Growth:true,
 const monthCurr={USD:true,EUR:true,GBP:true,JPY:true,AUD:true,NZD:true,CAD:true,CHF:true,CNY:true,All:true};
 const monthImpact={low:true,medium:true,high:true};
 const monthAssets={indices:true,forex:true,commodities:true};
-try{const _f=JSON.parse(localStorage.getItem('month-filters')||'{}');Object.assign(monthFilters,_f.f||{});Object.assign(monthImpact,_f.i||{});Object.assign(monthCurr,_f.c||{});Object.assign(monthType,_f.t||{});Object.assign(monthAssets,_f.a||{});}catch(e){}
+try{const _f=JSON.parse(localStorage.getItem('month-filters')||'{}');
+  const _merge=(dst,src)=>{if(src&&typeof src==='object')Object.keys(dst).forEach(k=>{if(typeof src[k]==='boolean')dst[k]=src[k];});};
+  _merge(monthFilters,_f.f);_merge(monthImpact,_f.i);_merge(monthCurr,_f.c);_merge(monthType,_f.t);_merge(monthAssets,_f.a);}catch(e){}
 function saveFilters(){try{localStorage.setItem('month-filters',JSON.stringify({f:monthFilters,i:monthImpact,c:monthCurr,t:monthType,a:monthAssets}))}catch(e){}}
 function assetPass(e){if(/\b(oil|gold|silver|copper|natural gas|crude|wheat|corn)\b/i.test(e.title)&&!monthAssets.commodities)return false;if(e.cat==='forex')return monthAssets.forex;if(e.cat==='macro'||e.cat==='earnings')return monthAssets.indices;return true;}
 let _evGroupCache=null;
