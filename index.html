@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.2</p>
+        <p class="version-note">v2.55.3</p>
       </div>
     </div>
 
@@ -972,8 +972,10 @@ const monthType={Inflation:true,Employment:true,'Central Bank':true,Growth:true,
 const monthCurr={USD:true,EUR:true,GBP:true,JPY:true,AUD:true,NZD:true,CAD:true,CHF:true,CNY:true,All:true};
 const monthImpact={low:true,medium:true,high:true};
 const monthAssets={indices:true,forex:true,commodities:true};
-try{const _f=JSON.parse(localStorage.getItem('month-filters')||'{}');Object.assign(monthFilters,_f.f||{});Object.assign(monthImpact,_f.i||{});Object.assign(monthCurr,_f.c||{});Object.assign(monthType,_f.t||{});}catch(e){}
-function saveFilters(){try{localStorage.setItem('month-filters',JSON.stringify({f:monthFilters,i:monthImpact,c:monthCurr,t:monthType}))}catch(e){}}
+try{const _f=JSON.parse(localStorage.getItem('month-filters')||'{}');Object.assign(monthFilters,_f.f||{});Object.assign(monthImpact,_f.i||{});Object.assign(monthCurr,_f.c||{});Object.assign(monthType,_f.t||{});Object.assign(monthAssets,_f.a||{});}catch(e){}
+function saveFilters(){try{localStorage.setItem('month-filters',JSON.stringify({f:monthFilters,i:monthImpact,c:monthCurr,t:monthType,a:monthAssets}))}catch(e){}}
+function assetPass(e){if(/\b(oil|gold|silver|copper|natural gas|crude|wheat|corn)\b/i.test(e.title)&&!monthAssets.commodities)return false;if(e.cat==='forex')return monthAssets.forex;if(e.cat==='macro'||e.cat==='earnings')return monthAssets.indices;return true;}
+function evPass(e){return monthFilters[e.cat]&&assetPass(e)&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]);}
 let monthCursor2=null, selectedMonthDay=todayKey();
 function renderMonth(){
   const chips=document.getElementById('monthChips'); if(!chips) return;
@@ -1001,7 +1003,7 @@ function renderMonth(){
   const listEvents=[];
   for(let d=1;d<=days;d++){
     const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    const evs=MONTH_EVENTS.filter(e=>evDay(e)===k&&(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
+    const evs=MONTH_EVENTS.filter(e=>evDay(e)===k&&evPass(e));
     evs.forEach(e=>listEvents.push(e));
     const impC={high:'#e03131',medium:'#f08c00',low:'#fab005'};const cats=[...new Set(evs.map(e=>e.cat==='holidays'?colors.holidays:e.cat==='earnings'?colors.earnings:impC[e.impact]))];
     const todayK=todayKey();
@@ -1090,7 +1092,7 @@ function renderWeek(){
     if(wf)wf.onclick=()=>{document.getElementById("monthOptions").click();};}
   const box=document.getElementById("weekEvents"), nextEl=document.getElementById("nextUp");
   const today=todayKey();
-  const pass=e=>(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]);
+  const pass=evPass;
   const _now=Date.now();
   const upcoming=MONTH_EVENTS.filter(e=>pass(e)&&(evInstant(e)?evInstant(e).getTime()>_now:evDay(e)>today))
     .sort((a,b)=>{const ai=evInstant(a),bi=evInstant(b);if(ai&&bi)return ai-bi;if(ai)return evDay(a)===evDay(b)?-1:(evDay(a)<evDay(b)?-1:1);if(bi)return evDay(a)===evDay(b)?1:(evDay(a)<evDay(b)?-1:1);return evDay(a)<evDay(b)?-1:1;})[0];
