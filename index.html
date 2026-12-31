@@ -528,7 +528,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.16</p>
+        <p class="version-note">v2.55.17</p>
       </div>
     </div>
 
@@ -800,7 +800,7 @@ function renderMonth(){
   document.getElementById('nextMonth').onclick=()=>{monthCursor2.m++;if(monthCursor2.m>11){monthCursor2.m=0;monthCursor2.y++;}renderMonth();};
   const first=new Date(Date.UTC(y,m,1)), start=(first.getUTCDay()+6)%7, days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
   let html=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<div class="muted" style="text-align:center;font-size:12px">'+d+'</div>').join('');
-  const prevDays=new Date(Date.UTC(y,m,0)).getUTCDate();const pm=m===0?{y:y-1,m:11}:{y:y,m:m-1},nm=m===11?{y:y+1,m:0}:{y:y,m:m+1};const dk=(yy,mm,dd)=>yy+'-'+String(mm+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');for(let i=start-1;i>=0;i--) html+='<div class="day" data-k="'+dk(pm.y,pm.m,prevDays-i)+'" style="opacity:.35;cursor:pointer"><span class="num">'+(prevDays-i)+'</span></div>';
+  const prevDays=new Date(Date.UTC(y,m,0)).getUTCDate();const pm=m===0?{y:y-1,m:11}:{y:y,m:m-1},nm=m===11?{y:y+1,m:0}:{y:y,m:m+1};const dk=(yy,mm,dd)=>yy+'-'+String(mm+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');for(let i=start-1;i>=0;i--) html+='<div class="day" data-k="'+dk(pm.y,pm.m,prevDays-i)+'" tabindex="0" role="button" aria-label="'+dk(pm.y,pm.m,prevDays-i)+'" style="opacity:.35;cursor:pointer"><span class="num">'+(prevDays-i)+'</span></div>';
   const listEvents=[];
   for(let d=1;d<=days;d++){
     const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
@@ -809,11 +809,11 @@ function renderMonth(){
     const impC={high:'#e03131',medium:'#f08c00',low:'#fab005'};const cats=[...new Set(evs.map(e=>e.cat==='holidays'?colors.holidays:e.cat==='earnings'?colors.earnings:impC[e.impact]))];
     const todayK=todayKey();
     const micro=evs.some(e=>/Federal Funds Rate|^USD FOMC Statement$/i.test(e.title))?'FOMC':evs.some(e=>/^USD (Core )?CPI\b/i.test(e.title))?'CPI':'';
-    html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative">'+(micro?'<span class="micro-label">'+micro+'</span>':'')+'<span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+c+'"></span>').join('')+'</span></div>';
+    html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" tabindex="0" role="button" aria-label="'+k+(k===todayK?', today':'')+'" style="cursor:pointer;position:relative">'+(micro?'<span class="micro-label">'+micro+'</span>':'')+'<span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+c+'"></span>').join('')+'</span></div>';
   }
-  const tail=(7-((start+days)%7))%7;for(let d=1;d<=tail;d++) html+='<div class="day" data-k="'+dk(nm.y,nm.m,d)+'" style="opacity:.35;cursor:pointer"><span class="num">'+d+'</span></div>';
+  const tail=(7-((start+days)%7))%7;for(let d=1;d<=tail;d++) html+='<div class="day" data-k="'+dk(nm.y,nm.m,d)+'" tabindex="0" role="button" aria-label="'+dk(nm.y,nm.m,d)+'" style="opacity:.35;cursor:pointer"><span class="num">'+d+'</span></div>';
   const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
-  grid.querySelectorAll('.day[data-k]').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;const p=selectedMonthDay.split('-');monthCursor2={y:+p[0],m:+p[1]-1};saveFilters();renderMonth();});
+  grid.querySelectorAll('.day[data-k]').forEach(el=>{const pick=()=>{selectedMonthDay=el.dataset.k;const p=selectedMonthDay.split('-');monthCursor2={y:+p[0],m:+p[1]-1};saveFilters();renderMonth();const n=grid.querySelector('.day[data-k="'+selectedMonthDay+'"]');if(n&&document.activeElement&&document.activeElement.classList.contains('day'))n.focus();};el.onclick=pick;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}};});
   const opt=document.getElementById('monthOptions'), pop2=document.getElementById('monthOptionsPop');
   opt.onclick=()=>{pop2.hidden=!pop2.hidden;pop2.innerHTML='<div class="muted" style="font-weight:600">Assets <button data-sec="assets" data-v="1" style="margin-left:8px">All</button><button data-sec="assets" data-v="0">None</button></div>'+['indices','forex','commodities'].map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-asset="'+k+'" '+(monthAssets[k]?'checked':'')+'> '+k+'</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Currency <button data-sec="curr" data-v="1" style="margin-left:8px">All</button><button data-sec="curr" data-v="0">None</button></div>'+Object.keys(monthCurr).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-curr="'+k+'" '+(monthCurr[k]?'checked':'')+'> '+k+'</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Event type <button data-sec="type" data-v="1" style="margin-left:8px">All</button><button data-sec="type" data-v="0">None</button></div>'+Object.keys(monthType).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-type="'+k+'" '+(monthType[k]?'checked':'')+'> '+k+'</label>').join('');
     pop2.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const map={impact:monthImpact,assets:monthAssets,curr:monthCurr,type:monthType}[b.dataset.sec];Object.keys(map).forEach(k=>map[k]=b.dataset.v==='1');saveFilters();renderMonth();const o=document.getElementById('monthOptions');o.click();document.getElementById('monthOptionsPop').hidden=false;});pop2.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(i.dataset.cat)monthFilters[i.dataset.cat]=i.checked;if(i.dataset.impact)monthImpact[i.dataset.impact]=i.checked;if(i.dataset.asset)monthAssets[i.dataset.asset]=i.checked;if(i.dataset.curr)monthCurr[i.dataset.curr]=i.checked;if(i.dataset.type)monthType[i.dataset.type]=i.checked;saveFilters();renderMonth();document.getElementById('monthOptionsPop').hidden=false;});};
@@ -1080,7 +1080,7 @@ function renderSessions(){
       ? (st.status==="open"?"closes in ":"opens in ")+fmtCountdown(st.until-now)
       : "";
     return '<div class="sess-tl-row"><div class="sess-name-cell">'+
-      '<div class="sess-name" data-sess="'+escapeHtml(sess.name)+'" style="cursor:pointer" title="Session info">'+escapeHtml(sess.name)+(selSess===sess.name?" \u25be":" \u25b8")+"</div>"+
+      '<div class="sess-name" data-sess="'+escapeHtml(sess.name)+'" tabindex="0" role="button" aria-expanded="'+(selSess===sess.name)+'" style="cursor:pointer" title="Session info">'+escapeHtml(sess.name)+(selSess===sess.name?" \u25be":" \u25b8")+"</div>"+
       '<div class="sess-hours">'+local+"</div></div>"+
       '<div class="sess-track">'+bars+tick+"</div>"+
       '<div class="sess-status">'+
@@ -1135,9 +1135,14 @@ document.addEventListener("pointerdown",e=>{
   document.addEventListener("pointerup",up);
 });
 document.addEventListener("click",e=>{
-  const lg=e.target.closest("#monthLegend [data-marker]"); if(lg){lg.classList.toggle("open");return;}
   const n=e.target.closest("[data-sess]"); if(!n) return;
   selSess=selSess===n.dataset.sess?null:n.dataset.sess; renderSessions();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const n=e.target.closest&&e.target.closest("[data-sess]"); if(!n)return;
+  e.preventDefault(); selSess=selSess===n.dataset.sess?null:n.dataset.sess; renderSessions();
+  const n2=document.querySelector('[data-sess="'+CSS.escape(n.dataset.sess)+'"]'); if(n2)n2.focus();
 });
 document.addEventListener("dblclick",e=>{
   if(e.target.closest(".sess-nowline")){ scrubFrac=null; renderSessions(); }});
@@ -1330,15 +1335,21 @@ function setView(name){ /* name: month | week | fedwatch | sessions | calendar *
   document.body.classList.toggle("earn-view",earn);
   const cal=!fw&&!sess&&!earn;
   ["month","week","fedwatch","sessions","earnings"].forEach(n=>{
-    document.getElementById("tab-"+n).classList.toggle("active",cal?(n==="month"):n===name);
-    document.getElementById("panel-"+n).classList.toggle("active",cal?(n==="month"||n==="week"):n===name);
+    const t=document.getElementById("tab-"+n),pn=document.getElementById("panel-"+n);
+    const on=cal?(n==="month"):n===name;
+    t.classList.toggle("active",on);t.setAttribute("role","tab");t.setAttribute("aria-selected",on);
+    t.setAttribute("aria-controls","panel-"+n);
+    pn.classList.toggle("active",cal?(n==="month"||n==="week"):n===name);
+    pn.setAttribute("role","tabpanel");pn.setAttribute("aria-labelledby","tab-"+n);
   });
   if(cal) renderWeek();
-  document.getElementById("tab-calendar").classList.toggle("active",!fw&&!sess&&!earn);
+  const tc=document.getElementById("tab-calendar");tc.classList.toggle("active",cal);
+  tc.setAttribute("role","tab");tc.setAttribute("aria-selected",cal);tc.setAttribute("aria-controls","panel-month");
   if(name==="week") renderWeek();
   if(sess) renderSessions();
   requestAnimationFrame(()=>window.scrollTo(0,0));
 }
+setView("calendar");
 ["month","week","fedwatch","sessions","earnings","calendar"].forEach(name=>{
   document.getElementById("tab-"+name).addEventListener("click",()=>setView(name));
 });
