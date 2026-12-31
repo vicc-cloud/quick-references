@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.54.8</p>
+        <p class="version-note">v2.55.0</p>
       </div>
     </div>
 
@@ -961,6 +961,11 @@ const MONTH_EVENTS=[
  {date:'2027-01-27',title:'MSFT, META, TSLA earnings AMC',cat:'earnings',impact:'high'},
  {date:'2027-01-28',title:'AAPL earnings AMC',cat:'earnings',impact:'high'}
 ];
+/* Event instant helpers: ff rows carry utc (ISO); date/time are Sao Paulo
+   wall-clock. Display + day bucketing follow the selected TZ. */
+function evInstant(e){return e.utc?new Date(e.utc):null;}
+function evDay(e){const d=evInstant(e);if(!d)return e.date;const p=parts(d,TZ);return key(p.y,p.m,p.d);}
+function evTimeLabel(e){const d=evInstant(e);if(!d)return e.time||'';return dtf(TZ,{hour:'numeric',minute:'2-digit',hourCycle:'h12'}).format(d).toLowerCase().replace(/\s/g,'');}
 const monthFilters={macro:true,forex:true,holidays:true,earnings:true};
 const monthType={Inflation:true,Employment:true,'Central Bank':true,Growth:true,Surveys:true,Housing:true,Bonds:true,Speeches:true,Misc:true,Holiday:true};
 const monthCurr={USD:true,EUR:true,GBP:true,JPY:true,AUD:true,NZD:true,CAD:true,CHF:true,CNY:true,All:true};
@@ -973,7 +978,7 @@ function renderMonth(){
   const chips=document.getElementById('monthChips'); if(!chips) return;
   const now0=new Date(); if(!monthCursor2) monthCursor2={y:now0.getFullYear(),m:now0.getMonth()}; const y=monthCursor2.y,m=monthCursor2.m;
   const colors={macro:'#e03131',forex:'#f08c00',holidays:'#ced4da',earnings:'#9775fa'};
-  const counts={};Object.keys(monthFilters).forEach(k=>counts[k]=MONTH_EVENTS.filter(e=>e.cat===k&&e.date.startsWith(y+'-'+String(m+1).padStart(2,'0'))).length);
+  const counts={};Object.keys(monthFilters).forEach(k=>counts[k]=MONTH_EVENTS.filter(e=>e.cat===k&&evDay(e).startsWith(y+'-'+String(m+1).padStart(2,'0'))).length);
   const chipDefs=[
     {key:'high',label:'high impact',color:'#e03131',on:monthImpact.high},
     {key:'medlow',label:'mid/low',color:'#f08c00',on:monthImpact.medium||monthImpact.low},
@@ -995,7 +1000,7 @@ function renderMonth(){
   const listEvents=[];
   for(let d=1;d<=days;d++){
     const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    const evs=MONTH_EVENTS.filter(e=>e.date===k&&(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
+    const evs=MONTH_EVENTS.filter(e=>evDay(e)===k&&(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
     evs.forEach(e=>listEvents.push(e));
     const impC={high:'#e03131',medium:'#f08c00',low:'#fab005'};const cats=[...new Set(evs.map(e=>e.cat==='holidays'?colors.holidays:e.cat==='earnings'?colors.earnings:impC[e.impact]))];
     const todayK=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
@@ -1085,12 +1090,12 @@ function renderWeek(){
   const box=document.getElementById("weekEvents"), nextEl=document.getElementById("nextUp");
   const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
   const pass=e=>(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]);
-  const upcoming=MONTH_EVENTS.filter(e=>e.date>=today&&pass(e)).sort((a,b)=>a.date<b.date?-1:1)[0];
+  const upcoming=MONTH_EVENTS.filter(e=>evDay(e)>=today&&pass(e)).sort((a,b)=>evDay(a)<evDay(b)?-1:1)[0];
   if(nextEl){nextEl.hidden=(selectedMonthDay===today);nextEl.className="next-up"+(upcoming?" "+upcoming.impact.charAt(0).toUpperCase()+upcoming.impact.slice(1):"");nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+(upcoming.time||'')+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news</span>';}
   const impColor={high:'#e03131',medium:'#f08c00',low:'#fab005'};
   const tmins=t=>{const m=/^(\d+):(\d+)(am|pm)$/i.exec(t||'');if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2];};
   const k=selectedMonthDay||today, d=new Date(k+'T12:00:00Z');
-  const dayEvs=MONTH_EVENTS.filter(e=>e.date===k&&pass(e)).sort((a,b)=>tmins(a.time)-tmins(b.time));
+  const dayEvs=MONTH_EVENTS.filter(e=>evDay(e)===k&&pass(e)).sort((a,b)=>tmins(evTimeLabel(a))-tmins(evTimeLabel(b)));
   const head='<div style="display:flex;align-items:baseline;gap:8px;margin:14px 0 4px"><strong>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(d.getUTCDay()+6)%7]+' '+d.getUTCDate()+' '+d.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+'</strong>'+(k===today?'<span class="muted" style="font-size:12px">today</span>':'')+'</div>';
   const ffDay='https://www.forexfactory.com/calendar?day='+['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][d.getUTCMonth()]+d.getUTCDate()+'.'+d.getUTCFullYear();
   const mag='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
@@ -1608,7 +1613,7 @@ function setView(name){ /* name: month | week | fedwatch | sessions | calendar *
 ["month","week","fedwatch","sessions","earnings","calendar"].forEach(name=>{
   document.getElementById("tab-"+name).addEventListener("click",()=>setView(name));
 });
-fetch('ff_monthly.json').then(r=>r.json()).then(a=>{a.forEach(x=>MONTH_EVENTS.push({date:x[0],country:x[1],title:x[1]+' '+x[2],impact:x[3],cat:x[4],time:x[5],type:x[6],detail:x[7]||''}));renderMonth();}).catch(()=>{});
+fetch('ff_monthly.json').then(r=>r.json()).then(a=>{a.forEach(x=>MONTH_EVENTS.push({date:x[0],country:x[1],title:x[1]+' '+x[2],impact:x[3],cat:x[4],time:x[5],type:x[6],detail:x[7]||'',utc:x[8]||''}));renderMonth();}).catch(()=>{});
 renderNow(); renderMonth(); renderWeek(); renderFedwatch(); renderSessions(); renderEarnings(); fetchNasdaqEarnings().then(f=>{if(f.length){earningsLive=f;renderEarnings();renderMonth();}});
 setInterval(()=>{ renderNow(); renderWeek(); renderSessions(); },30000);
 </script>
