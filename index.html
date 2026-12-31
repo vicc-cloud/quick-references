@@ -528,7 +528,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.15</p>
+        <p class="version-note">v2.55.16</p>
       </div>
     </div>
 
@@ -1342,7 +1342,8 @@ function setView(name){ /* name: month | week | fedwatch | sessions | calendar *
 ["month","week","fedwatch","sessions","earnings","calendar"].forEach(name=>{
   document.getElementById("tab-"+name).addEventListener("click",()=>setView(name));
 });
-fetch('ff_monthly.json').then(r=>r.json()).then(a=>{a.forEach(x=>MONTH_EVENTS.push({date:x[0],country:x[1],title:x[1]+' '+x[2],impact:x[3],cat:x[4],time:x[5],type:x[6],detail:x[7]||'',utc:x[8]||''}));renderMonth();}).catch(()=>{});
+fetch('ff_monthly.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(a=>{a.forEach(x=>MONTH_EVENTS.push({date:x[0],country:x[1],title:x[1]+' '+x[2],impact:x[3],cat:x[4],time:x[5],type:x[6],detail:x[7]||'',utc:x[8]||''}));renderMonth();}).catch(()=>{const g=document.getElementById('monthGrid');
+  if(g&&!document.getElementById('ffLoadError'))g.insertAdjacentHTML('afterend','<p class="muted" id="ffLoadError" style="margin:8px 0 0">Calendar data failed to load — showing earnings only.</p>');});
 renderNow(); renderMonth(); renderWeek(); renderFedwatch(); renderSessions(); renderEarnings(); fetchNasdaqEarnings().then(f=>{if(f.length){earningsLive=f;renderEarnings();renderMonth();}});
 setInterval(()=>{ if(document.hidden)return; renderNow(); renderWeek(); renderSessions(); },30000);
 </script>
