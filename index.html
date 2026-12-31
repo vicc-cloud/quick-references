@@ -528,7 +528,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.10</p>
+        <p class="version-note">v2.55.11</p>
       </div>
     </div>
 
@@ -1163,6 +1163,8 @@ const EARNINGS=[
 ];
 function earnDate(e){return e.date?new Date(e.date+'T12:00:00Z'):null;}
 async function fetchNasdaqEarnings(){
+  try{const c=JSON.parse(localStorage.getItem('nasdaq-earnings-cache')||'null');
+    if(c&&Date.now()-c.at<6*3600e3&&Array.isArray(c.rows))return c.rows;}catch(e){}
   const dates=[]; const now=new Date();
   for(let i=0;i<70;i++){const d=new Date(now.getTime()+i*864e5);const dow=d.getUTCDay();if(dow===0||dow===6)continue;dates.push(d.toISOString().slice(0,10));}
   const found=[];
@@ -1181,6 +1183,7 @@ async function fetchNasdaqEarnings(){
     }catch(e){}
   };
   for(let i=0;i<dates.length;i+=10){await Promise.all(dates.slice(i,i+10).map(checkDay));}
+  if(found.length)try{localStorage.setItem('nasdaq-earnings-cache',JSON.stringify({at:Date.now(),rows:found}));}catch(e){}
   return found;
 }
 let earningsLive=null;
