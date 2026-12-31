@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.5</p>
+        <p class="version-note">v2.55.6</p>
       </div>
     </div>
 
@@ -862,17 +862,6 @@ function addDays(y,m,d,n){ const t=new Date(Date.UTC(y,m-1,d+n));
   return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}; }
 function dowOf(y,m,d){ return new Date(Date.UTC(y,m-1,d)).getUTCDay(); } /* 0 Sun */
 
-/* ---------- embedded FOMC / CPI dates (decision / release day, ET) ---------- */
-/* FOMC: Federal Reserve calendar. Oct 26-27 2027 is a strategy meeting, no decision, omitted. */
-const FOMC = new Set(["2026-01-28","2026-03-18","2026-04-29","2026-06-17","2026-07-29",
-  "2026-09-16","2026-10-28","2026-12-09",
-  "2027-01-27","2027-03-17","2027-04-28","2027-06-09","2027-07-28","2027-09-15","2027-11-17"]);
-/* CPI: BLS release schedule, 08:30 ET. */
-const CPI = new Set(["2026-01-13","2026-02-13","2026-03-11","2026-04-10","2026-05-12",
-  "2026-06-10","2026-07-14","2026-08-12","2026-09-11","2026-10-14","2026-11-10","2026-12-10",
-  "2027-01-13","2027-02-11","2027-03-10","2027-04-13","2027-05-12","2027-06-10","2027-07-14",
-  "2027-08-11","2027-09-14","2027-10-14","2027-11-10","2027-12-10"]);
-
 /* ---------- NYSE holidays (computed) ---------- */
 function nthDow(y,m,dow,n){ let d=1; while(dowOf(y,m,d)!==dow) d++; return d+(n-1)*7; }
 function lastDow(y,m,dow){ let d=new Date(Date.UTC(y,m,0)).getUTCDate();
@@ -908,53 +897,7 @@ function holidayName(k){ const y=parseKey(k).y;
   if(!holCache[y]) holCache[y]=nyseHolidays(y);
   if(!holCache[y-1]) holCache[y-1]=nyseHolidays(y-1);
   return holCache[y].get(k) || holCache[y-1].get(k) || null; }
-/* Bank holidays (market open): Columbus Day, Veterans Day observed. */
-function bankHolidayName(k){ const p=parseKey(k);
-  if(k===key(p.y,10,nthDow(p.y,10,1,2))) return "Columbus Day";
-  const v=observed(p.y,11,11);
-  if(k===key(v.y,v.m,v.d)) return "Veterans Day";
-  return null; }
-/* OIC expiration calendar markings for a date key: "EXP" monthly
-   expiry, "QEXP" quarterly expiration, "AM" A.M.-settled cease
-   trading, or null. Monthly expiry is the 3rd Friday, shifted back
-   when that Friday is an exchange holiday (e.g. Thu Jun 18 2026,
-   Thu Jun 17 2027). A.M.-settled cease trading is the business day
-   before monthly expiry. Quarterly is the last trading day of
-   Mar/Jun/Sep/Dec. Precedence: monthly > quarterly > AM. */
-function monthlyExpiry(y,m){
-  let d={y:y,m:m,d:nthDow(y,m,5,3)};
-  while(holidayName(key(d.y,d.m,d.d))) d=addDays(d.y,d.m,d.d,-1);
-  return d;
-}
-function expiryTag(k){
-  const p=parseKey(k);
-  const me=monthlyExpiry(p.y,p.m);
-  if(me.d===p.d) return "EXP";
-  if([3,6,9,12].includes(p.m)){
-    let q={y:p.y,m:p.m,d:new Date(Date.UTC(p.y,p.m,0)).getUTCDate()};
-    while(dowOf(q.y,q.m,q.d)===0||dowOf(q.y,q.m,q.d)===6||
-          holidayName(key(q.y,q.m,q.d))) q=addDays(q.y,q.m,q.d,-1);
-    if(q.d===p.d) return "QEXP";
-  }
-  let am=addDays(me.y,me.m,me.d,-1);
-  while(dowOf(am.y,am.m,am.d)===0||dowOf(am.y,am.m,am.d)===6||
-        holidayName(key(am.y,am.m,am.d))) am=addDays(am.y,am.m,am.d,-1);
-  if(am.y===p.y&&am.m===p.m&&am.d===p.d) return "AM";
-  return null;
-}
-/* Triple witching: monthly expiry in Mar/Jun/Sep/Dec, when stock
-   options, index options and index futures expire together. */
-function isTripleWitching(k){ const p=parseKey(k);
-  return expiryTag(k)==="EXP" && [3,6,9,12].includes(p.m); }
-function etTimeInTz(k,H,Min){ const p=parseKey(k);
-  const utc=zonedToUtc(p.y,p.m,p.d,H,Min,"America/New_York");
-  const here=parts(utc,TZ);
-  const shift = key(here.y,here.m,here.d)!==k;
-  return fmtTime(utc,TZ) + (shift ? " ("+fmtDate(utc,TZ)+")" : "");
-}
-
 /* ---------- Month tab ---------- */
-let selectedDay=null, lastLegendHtml=null;
 
 const MONTH_EVENTS=[
  {date:'2027-01-14',title:'TSM earnings BMO',cat:'earnings',impact:'high'},
@@ -1019,61 +962,7 @@ function renderMonth(){
   try{renderWeek();}catch(e){}
 }
 
-/* Clicking anywhere outside the calendar grid and legend clears the
-   selected day (and its legend highlight). Month navigation and the
-   time-zone controls are exempt so using them keeps the selection. */
-document.addEventListener("click",e=>{
-  if(!selectedDay || !(e.target instanceof Element)) return;
-  if(e.target.closest("#monthGrid,#monthLegend,#dayExplain,#prevMonth,#nextMonth,.sidebar-foot,#tzModal")) return;
-  selectedDay=null; renderMonth();
-});
-
 /* ---------- This week tab (Forex Factory feed) ---------- */
-let ffEvents=null, ffError=false, weekDay=null;
-let impactFilter="red", currencyFilter="USD", expandedEv=null;
-function filteredEvents(){
-  if(!ffEvents) return [];
-  return ffEvents.filter(e=>{
-    if(currencyFilter==="USD" && e.country!=="USD") return false;
-    if(impactFilter==="red") return e.impact==="High";
-    return ["High","Medium","Low"].includes(e.impact);
-  });
-}
-function weekDays(){
-  const p=parts(new Date(),TZ);
-  const monday=addDays(p.y,p.m,p.d,-((dowOf(p.y,p.m,p.d)+6)%7));
-  return Array.from({length:7},(_,i)=>addDays(monday.y,monday.m,monday.d,i));
-}
-function evDayKey(e){ const p=parts(new Date(e.date),TZ); return key(p.y,p.m,p.d); }
-function evKey(e){ return e.date+"|"+e.country+"|"+e.title; }
-function countdownText(e){
-  const diff=new Date(e.date)-new Date(), past=diff<0, mins=Math.round(Math.abs(diff)/60000);
-  let span;
-  if(mins<1) span="<1m";
-  else if(mins<60) span=mins+"m";
-  else if(mins<1440) span=Math.floor(mins/60)+"h "+(mins%60)+"m";
-  else span=Math.floor(mins/1440)+"d "+Math.floor((mins%1440)/60)+"h";
-  return past ? "released "+span+" ago" : "in "+span;
-}
-function ffDayParam(e){
-  const p=parts(new Date(e.date),TZ);
-  const mon=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"][p.m-1];
-  return mon+p.d+"."+p.y;
-}
-function evDetailHtml(e){
-  const when=fmtDate(new Date(e.date),TZ)+" · "+fmtTime(new Date(e.date),TZ)+
-    " ("+TZ.replace(/_/g," ")+")";
-  const row=(k,v)=>"<dt>"+k+"</dt><dd>"+escapeHtml(v)+"</dd>";
-  return '<div class="ev-detail"><h4>'+escapeHtml(e.title)+"</h4><dl>"+
-    row("Currency",e.country)+
-    row("Date / time",when)+
-    row("Impact",e.impact+" impact")+
-    row("Forecast",e.forecast||"—")+
-    row("Previous",e.previous||"—")+
-    row("Status",countdownText(e))+
-    '</dl><a class="ff-link" href="https://www.forexfactory.com/calendar?day='+
-    ffDayParam(e)+'" target="_blank" rel="noopener">Open on Forex Factory ↗</a></div>';
-}
 function renderWeek(){
   const wc=document.getElementById("weekChips");
   const colors={macro:'#e03131',forex:'#f08c00',holidays:'#ced4da',earnings:'#9775fa'};
@@ -1471,7 +1360,6 @@ async function fetchNasdaqEarnings(){
   return found;
 }
 let earningsLive=null; const earningsBatch={nasdaq:false,sp500:false};
-try{const saved=localStorage.getItem('earn-index');if(saved==='nasdaq'||saved==='sp500')earningsBatch[saved]=true;}catch(e){}
 function renderEarnings(){const _b=document.getElementById('earningsCard');if(!_b)return;_b.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px"><div class="card" id="earnNasdaq"></div><div class="card" id="earnSp"></div></div><p class="muted sess-foot">Source: Nasdaq, Slickcharts</p>';renderEarnCard('nasdaq','Nasdaq','earnNasdaq');renderEarnCard('sp500','S&P 500','earnSp');}
 function renderEarnCard(batch,label,boxId){
   const box=document.getElementById(boxId); if(!box) return; earningsBatch.nasdaq=batch==="nasdaq";earningsBatch.sp500=batch==="sp500";
@@ -1536,7 +1424,7 @@ function renderNow(){
     "Now in "+TZ.replace(/_/g," ")+": "+fmtDate(now,TZ)+" · "+fmtTime(now,TZ);
 }
 function setTimeZone(zone){
-  TZ=zone; tzSelect.value=zone; weekDay=null; expandedEv=null;
+  TZ=zone; tzSelect.value=zone; 
   try{ localStorage.setItem(TZ_STORAGE_KEY,zone); }catch(e){}
   renderNow(); renderMonth(); renderWeek(); renderSessions();
 }
