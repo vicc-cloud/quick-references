@@ -528,7 +528,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.17</p>
+        <p class="version-note">v2.55.18</p>
       </div>
     </div>
 
@@ -1277,6 +1277,27 @@ document.addEventListener("change",e=>{
   renderNow(); renderWeek(); renderSessions(); });
 
 /* ---------- time zone prompt on first visit ---------- */
+let _modalReturnFocus=null;
+function openModal(el,focusEl){_modalReturnFocus=document.activeElement;el.hidden=false;
+  const f=focusEl||el.querySelector('select,button:not(.tz-close),button');if(f)f.focus();}
+function closeModal(el){el.hidden=true;
+  if(_modalReturnFocus&&document.contains(_modalReturnFocus))_modalReturnFocus.focus();
+  _modalReturnFocus=null;}
+document.addEventListener("keydown",e=>{
+  const open=[document.getElementById("tzModal"),document.getElementById("filterModal")]
+    .find(m=>m&&!m.hidden);
+  if(!open)return;
+  if(e.key==="Escape"){e.preventDefault();
+    if(open.id==="tzModal")closeTzModal();
+    else{saveFilters();closeModal(open);}return;}
+  if(e.key!=="Tab")return;
+  const f=Array.from(open.querySelectorAll('button,select,input,[tabindex]'))
+    .filter(x=>!x.disabled&&x.offsetParent!==null);
+  if(!f.length)return;
+  const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 const tzModal=document.getElementById("tzModal");
 const tzModalSelect=document.getElementById("tzModalSelect");
 tzModalSelect.innerHTML=tzOptions;
@@ -1288,18 +1309,14 @@ tzQuickBtns.forEach(b=>b.addEventListener("click",()=>{
   tzModalSelect.value=b.dataset.tz; syncQuickPicks();
 }));
 tzModalSelect.addEventListener("change",syncQuickPicks);
-function closeTzModal(){ tzModal.hidden=true; maybeShowFilterModal(); }
+function closeTzModal(){ closeModal(tzModal); maybeShowFilterModal(); }
 document.getElementById("tzModalConfirm").addEventListener("click",()=>{
   setTimeZone(tzModalSelect.value); closeTzModal();
 });
 document.getElementById("tzModalClose").addEventListener("click",closeTzModal);
 tzModal.addEventListener("click",e=>{ if(e.target===tzModal) closeTzModal(); });
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape" && !tzModal.hidden) closeTzModal();
-});
 if(!savedTZ){
-  tzModalSelect.value=TZ; syncQuickPicks(); tzModal.hidden=false;
-  tzModalSelect.focus();
+  tzModalSelect.value=TZ; syncQuickPicks(); openModal(tzModal,tzModalSelect);
 }
 
 /* ---------- calendar filter prompt on first visit ---------- */
@@ -1313,16 +1330,16 @@ filterModal.querySelectorAll("#filterCurrGroup button").forEach(b=>b.addEventLis
 filterModal.querySelectorAll("#filterImpactGroup button").forEach(b=>b.addEventListener("click",()=>{filterChoice.impact=b.dataset.impact;syncFilterPicks();}));
 function maybeShowFilterModal(){
   let seen=false; try{ seen=!!localStorage.getItem("month-filters"); }catch(e){}
-  if(!seen && tzModal.hidden){ syncFilterPicks(); filterModal.hidden=false; }
+  if(!seen && tzModal.hidden){ syncFilterPicks(); openModal(filterModal); }
 }
 document.getElementById("filterModalConfirm").addEventListener("click",()=>{
   Object.keys(monthCurr).forEach(k=>monthCurr[k]=filterChoice.curr==="all"||k==="USD"||k==="All");
   monthImpact.high=true;
   monthImpact.medium=monthImpact.low=filterChoice.impact==="all";
-  saveFilters(); renderMonth(); filterModal.hidden=true;
+  saveFilters(); renderMonth(); closeModal(filterModal);
 });
-document.getElementById("filterModalClose").addEventListener("click",()=>{ saveFilters(); filterModal.hidden=true; });
-filterModal.addEventListener("click",e=>{ if(e.target===filterModal){ saveFilters(); filterModal.hidden=true; } });
+document.getElementById("filterModalClose").addEventListener("click",()=>{ saveFilters(); closeModal(filterModal); });
+filterModal.addEventListener("click",e=>{ if(e.target===filterModal){ saveFilters(); closeModal(filterModal); } });
 maybeShowFilterModal();
 /* Nav: desktop sidebar = Calendar (Month + This week side by side) /
    FedWatch (replaces content). Mobile segmented = Month / This week /
