@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.0</p>
+        <p class="version-note">v2.55.1</p>
       </div>
     </div>
 
@@ -963,6 +963,7 @@ const MONTH_EVENTS=[
 ];
 /* Event instant helpers: ff rows carry utc (ISO); date/time are Sao Paulo
    wall-clock. Display + day bucketing follow the selected TZ. */
+function todayKey(){const p=parts(new Date(),TZ);return key(p.y,p.m,p.d);}
 function evInstant(e){return e.utc?new Date(e.utc):null;}
 function evDay(e){const d=evInstant(e);if(!d)return e.date;const p=parts(d,TZ);return key(p.y,p.m,p.d);}
 function evTimeLabel(e){const d=evInstant(e);if(!d)return e.time||'';return dtf(TZ,{hour:'numeric',minute:'2-digit',hourCycle:'h12'}).format(d).toLowerCase().replace(/\s/g,'');}
@@ -973,10 +974,10 @@ const monthImpact={low:true,medium:true,high:true};
 const monthAssets={indices:true,forex:true,commodities:true};
 try{const _f=JSON.parse(localStorage.getItem('month-filters')||'{}');Object.assign(monthFilters,_f.f||{});Object.assign(monthImpact,_f.i||{});Object.assign(monthCurr,_f.c||{});Object.assign(monthType,_f.t||{});}catch(e){}
 function saveFilters(){try{localStorage.setItem('month-filters',JSON.stringify({f:monthFilters,i:monthImpact,c:monthCurr,t:monthType}))}catch(e){}}
-let monthCursor2=null, selectedMonthDay=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+let monthCursor2=null, selectedMonthDay=todayKey();
 function renderMonth(){
   const chips=document.getElementById('monthChips'); if(!chips) return;
-  const now0=new Date(); if(!monthCursor2) monthCursor2={y:now0.getFullYear(),m:now0.getMonth()}; const y=monthCursor2.y,m=monthCursor2.m;
+  if(!monthCursor2){const _p=parts(new Date(),TZ);monthCursor2={y:_p.y,m:_p.m-1};} const y=monthCursor2.y,m=monthCursor2.m;
   const colors={macro:'#e03131',forex:'#f08c00',holidays:'#ced4da',earnings:'#9775fa'};
   const counts={};Object.keys(monthFilters).forEach(k=>counts[k]=MONTH_EVENTS.filter(e=>e.cat===k&&evDay(e).startsWith(y+'-'+String(m+1).padStart(2,'0'))).length);
   const chipDefs=[
@@ -1003,7 +1004,7 @@ function renderMonth(){
     const evs=MONTH_EVENTS.filter(e=>evDay(e)===k&&(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]));
     evs.forEach(e=>listEvents.push(e));
     const impC={high:'#e03131',medium:'#f08c00',low:'#fab005'};const cats=[...new Set(evs.map(e=>e.cat==='holidays'?colors.holidays:e.cat==='earnings'?colors.earnings:impC[e.impact]))];
-    const todayK=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+    const todayK=todayKey();
     const micro=evs.some(e=>/Federal Funds Rate|^USD FOMC Statement$/i.test(e.title))?'FOMC':evs.some(e=>/^USD (Core )?CPI\b/i.test(e.title))?'CPI':'';
     html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative">'+(micro?'<span class="micro-label">'+micro+'</span>':'')+'<span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+c+'"></span>').join('')+'</span></div>';
   }
@@ -1088,7 +1089,7 @@ function renderWeek(){
     const wf=document.getElementById("weekFilter"),wp=document.getElementById("weekFilterPop");
     if(wf)wf.onclick=()=>{document.getElementById("monthOptions").click();};}
   const box=document.getElementById("weekEvents"), nextEl=document.getElementById("nextUp");
-  const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+  const today=todayKey();
   const pass=e=>(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]);
   const upcoming=MONTH_EVENTS.filter(e=>evDay(e)>=today&&pass(e)).sort((a,b)=>evDay(a)<evDay(b)?-1:1)[0];
   if(nextEl){nextEl.hidden=(selectedMonthDay===today);nextEl.className="next-up"+(upcoming?" "+upcoming.impact.charAt(0).toUpperCase()+upcoming.impact.slice(1):"");nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+(upcoming.time||'')+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news</span>';}
