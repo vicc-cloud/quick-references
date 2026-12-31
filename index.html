@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.54.2</p>
+        <p class="version-note">v2.54.3</p>
       </div>
     </div>
 
@@ -1452,12 +1452,12 @@ const EARNINGS=[
 function earnDate(e){return e.date?new Date(e.date+'T12:00:00Z'):null;}
 async function fetchNasdaqEarnings(){
   const dates=[]; const now=new Date();
-  for(let i=0;i<70;i+=7){const d=new Date(now.getTime()+i*864e5);dates.push(d.toISOString().slice(0,10));}
+  for(let i=0;i<70;i++){const d=new Date(now.getTime()+i*864e5);const dow=d.getUTCDay();if(dow===0||dow===6)continue;dates.push(d.toISOString().slice(0,10));}
   const found=[];
-  for(const date of dates){
+  const checkDay=async date=>{
     try{
       const r=await fetch('https://api.nasdaq.com/api/calendar/earnings?date='+date,{headers:{'Accept':'application/json'}});
-      if(!r.ok) continue;
+      if(!r.ok) return;
       const j=await r.json();
       const rows=(j&&j.data&&j.data.rows)||[];
       rows.forEach(row=>{
@@ -1467,7 +1467,8 @@ async function fetchNasdaqEarnings(){
         found.push({t:t,name:row.name||t,bucket:['AVGO','MU','AMD','TSM'].includes(t)?'AI':'Core',date:date,when:when,eps:(row.epsForecast||'').replace('$',''),w:''});
       });
     }catch(e){}
-  }
+  };
+  for(let i=0;i<dates.length;i+=10){await Promise.all(dates.slice(i,i+10).map(checkDay));}
   return found;
 }
 let earningsLive=null; const earningsBatch={nasdaq:false,sp500:false};
