@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.1</p>
+        <p class="version-note">v2.55.2</p>
       </div>
     </div>
 
@@ -1091,8 +1091,10 @@ function renderWeek(){
   const box=document.getElementById("weekEvents"), nextEl=document.getElementById("nextUp");
   const today=todayKey();
   const pass=e=>(e.cat==='macro'||e.cat==='forex'||monthFilters[e.cat])&&monthImpact[e.impact]&&(!e.country||monthCurr[e.country])&&(!e.type||monthType[e.type]);
-  const upcoming=MONTH_EVENTS.filter(e=>evDay(e)>=today&&pass(e)).sort((a,b)=>evDay(a)<evDay(b)?-1:1)[0];
-  if(nextEl){nextEl.hidden=(selectedMonthDay===today);nextEl.className="next-up"+(upcoming?" "+upcoming.impact.charAt(0).toUpperCase()+upcoming.impact.slice(1):"");nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+(upcoming.time||'')+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news</span>';}
+  const _now=Date.now();
+  const upcoming=MONTH_EVENTS.filter(e=>pass(e)&&(evInstant(e)?evInstant(e).getTime()>_now:evDay(e)>today))
+    .sort((a,b)=>{const ai=evInstant(a),bi=evInstant(b);if(ai&&bi)return ai-bi;if(ai)return evDay(a)===evDay(b)?-1:(evDay(a)<evDay(b)?-1:1);if(bi)return evDay(a)===evDay(b)?1:(evDay(a)<evDay(b)?-1:1);return evDay(a)<evDay(b)?-1:1;})[0];
+  if(nextEl){nextEl.hidden=(selectedMonthDay===today);nextEl.className="next-up"+(upcoming?" "+upcoming.impact.charAt(0).toUpperCase()+upcoming.impact.slice(1):"");nextEl.innerHTML=upcoming?'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle"><b>'+escapeHtml(upcoming.title)+'</b></span><span class="nwhen">'+evTimeLabel(upcoming)+'</span>':'<span class="ndot"></span><span class="nmain">Next up</span><span class="ntitle">No more news</span>';}
   const impColor={high:'#e03131',medium:'#f08c00',low:'#fab005'};
   const tmins=t=>{const m=/^(\d+):(\d+)(am|pm)$/i.exec(t||'');if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2];};
   const k=selectedMonthDay||today, d=new Date(k+'T12:00:00Z');
