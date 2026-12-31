@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.54.4</p>
+        <p class="version-note">v2.54.5</p>
       </div>
     </div>
 
@@ -997,7 +997,7 @@ function renderMonth(){
   document.getElementById('nextMonth').onclick=()=>{monthCursor2.m++;if(monthCursor2.m>11){monthCursor2.m=0;monthCursor2.y++;}renderMonth();};
   const first=new Date(Date.UTC(y,m,1)), start=(first.getUTCDay()+6)%7, days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
   let html=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<div class="muted" style="text-align:center;font-size:12px">'+d+'</div>').join('');
-  const prevDays=new Date(Date.UTC(y,m,0)).getUTCDate();for(let i=start-1;i>=0;i--) html+='<div class="day" style="opacity:.35"><span class="num">'+(prevDays-i)+'</span></div>';
+  const prevDays=new Date(Date.UTC(y,m,0)).getUTCDate();const pm=m===0?{y:y-1,m:11}:{y:y,m:m-1},nm=m===11?{y:y+1,m:0}:{y:y,m:m+1};const dk=(yy,mm,dd)=>yy+'-'+String(mm+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');for(let i=start-1;i>=0;i--) html+='<div class="day" data-k="'+dk(pm.y,pm.m,prevDays-i)+'" style="opacity:.35;cursor:pointer"><span class="num">'+(prevDays-i)+'</span></div>';
   const listEvents=[];
   for(let d=1;d<=days;d++){
     const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
@@ -1008,9 +1008,9 @@ function renderMonth(){
     const micro=evs.some(e=>/Federal Funds Rate|^USD FOMC Statement$|^FOMC$/i.test(e.title))?'FOMC':evs.some(e=>/^USD (Core )?CPI\b|^CPI$/i.test(e.title))?'CPI':'';
     html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative">'+(micro?'<span class="micro-label">'+micro+'</span>':'')+'<span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+c+'"></span>').join('')+'</span></div>';
   }
-  const tail=(7-((start+days)%7))%7;for(let d=1;d<=tail;d++) html+='<div class="day" style="opacity:.35"><span class="num">'+d+'</span></div>';
+  const tail=(7-((start+days)%7))%7;for(let d=1;d<=tail;d++) html+='<div class="day" data-k="'+dk(nm.y,nm.m,d)+'" style="opacity:.35;cursor:pointer"><span class="num">'+d+'</span></div>';
   const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
-  grid.querySelectorAll('.day').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;saveFilters();renderMonth();});
+  grid.querySelectorAll('.day[data-k]').forEach(el=>el.onclick=()=>{selectedMonthDay=el.dataset.k;const p=selectedMonthDay.split('-');monthCursor2={y:+p[0],m:+p[1]-1};saveFilters();renderMonth();});
   const opt=document.getElementById('monthOptions'), pop2=document.getElementById('monthOptionsPop');
   opt.onclick=()=>{pop2.hidden=!pop2.hidden;pop2.innerHTML='<div class="muted" style="font-weight:600">Assets <button data-sec="assets" data-v="1" style="margin-left:8px">All</button><button data-sec="assets" data-v="0">None</button></div>'+['indices','forex','commodities'].map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-asset="'+k+'" '+(monthAssets[k]?'checked':'')+'> '+k+'</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Currency <button data-sec="curr" data-v="1" style="margin-left:8px">All</button><button data-sec="curr" data-v="0">None</button></div>'+Object.keys(monthCurr).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-curr="'+k+'" '+(monthCurr[k]?'checked':'')+'> '+k+'</label>').join('')+'<div class="muted" style="font-weight:600;margin-top:8px">Event type <button data-sec="type" data-v="1" style="margin-left:8px">All</button><button data-sec="type" data-v="0">None</button></div>'+Object.keys(monthType).map(k=>'<label style="display:block;padding:4px 0"><input type="checkbox" data-type="'+k+'" '+(monthType[k]?'checked':'')+'> '+k+'</label>').join('');
     pop2.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const map={impact:monthImpact,assets:monthAssets,curr:monthCurr,type:monthType}[b.dataset.sec];Object.keys(map).forEach(k=>map[k]=b.dataset.v==='1');saveFilters();renderMonth();const o=document.getElementById('monthOptions');o.click();document.getElementById('monthOptionsPop').hidden=false;});pop2.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(i.dataset.cat)monthFilters[i.dataset.cat]=i.checked;if(i.dataset.impact)monthImpact[i.dataset.impact]=i.checked;if(i.dataset.asset)monthAssets[i.dataset.asset]=i.checked;if(i.dataset.curr)monthCurr[i.dataset.curr]=i.checked;if(i.dataset.type)monthType[i.dataset.type]=i.checked;saveFilters();renderMonth();document.getElementById('monthOptionsPop').hidden=false;});};
