@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.3</p>
+        <p class="version-note">v2.55.4</p>
       </div>
     </div>
 
@@ -1384,27 +1384,26 @@ let scrubFrac=null;
 document.addEventListener("pointerdown",e=>{
   const line=e.target.closest(".sess-nowline"); if(!line) return;
   e.preventDefault();
-  const tl=line.parentElement, rect=tl.getBoundingClientRect();
-  const move=ev=>{ scrubFrac=Math.min(1,Math.max(0,(ev.clientX-rect.left)/rect.width));
+  const tl=line.parentElement;
+  const track=tl.querySelector(".sess-track"); if(!track) return;
+  const trect=track.getBoundingClientRect(), tlrect=tl.getBoundingClientRect();
+  const move=ev=>{ scrubFrac=Math.min(1,Math.max(0,(ev.clientX-trect.left)/trect.width));
     const nl=document.querySelector(".sess-nowline");
-    if(nl) nl.style.left=(scrubFrac*100)+"%"; };
+    if(nl) nl.style.left=((trect.left-tlrect.left+scrubFrac*trect.width))+"px"; };
   move(e);
   const up=()=>{ document.removeEventListener("pointermove",move);
     document.removeEventListener("pointerup",up);
     const from=scrubFrac; scrubFrac=null;
     const tlEl=document.querySelector(".sess-timeline");
-    let target=tlEl?parseFloat(tlEl.style.getPropertyValue("--now-frac"))||0:0;
-    if(window.innerWidth>860&&tlEl){const r2=tlEl.getBoundingClientRect();
-      const cs=getComputedStyle(tlEl);
-      const nameW=parseFloat(cs.getPropertyValue("--sess-name"))||150;
-      const statW=parseFloat(cs.getPropertyValue("--sess-status"))||110;
-      target=(nameW+12+(r2.width-nameW-statW-24)*target)/r2.width;}
+    const frac=tlEl?parseFloat(tlEl.style.getPropertyValue("--now-frac"))||0:0;
     const nl=document.querySelector(".sess-nowline");
     if(nl&&from!==null){
+      const fromPx=trect.left-tlrect.left+from*trect.width;
+      const toPx=trect.left-tlrect.left+frac*trect.width;
       const t0=performance.now(),dur=650;
       const step=t=>{const k=Math.min(1,(t-t0)/dur);
         const e2=1-Math.pow(1-k,3);
-        nl.style.left=((from+(target-from)*e2)*100)+"%";
+        nl.style.left=(fromPx+(toPx-fromPx)*e2)+"px";
         if(k<1) requestAnimationFrame(step);
         else renderSessions();};
       requestAnimationFrame(step);
