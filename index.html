@@ -496,8 +496,8 @@ a:hover{text-decoration:underline}
 .micro-label{position:absolute;top:3px;right:4px;font-size:8px;font-weight:800;letter-spacing:.04em;color:#dc2626;line-height:1;z-index:2}
 @media(max-width:860px){
   html{scrollbar-gutter:auto}
-  #monthChips,#weekChips{flex-wrap:wrap}
-  #monthChips button,#weekChips button{flex:none}
+  #monthChips{flex-wrap:wrap}
+  #monthChips button{flex:none}
   #earningsCard span{white-space:normal!important;max-width:100%}
   .fw-row{grid-template-columns:84px 68px minmax(40px,1fr) 52px}
 }
@@ -528,7 +528,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.8</p>
+        <p class="version-note">v2.55.9</p>
       </div>
     </div>
 
@@ -814,21 +814,7 @@ function renderMonth(){
 
 /* ---------- This week tab (Forex Factory feed) ---------- */
 function renderWeek(){
-  const wc=document.getElementById("weekChips");
   const colors={macro:'#e03131',forex:'#f08c00',holidays:'#ced4da',earnings:'#9775fa'};
-  if(wc){const chipDefs=[
-    {key:'high',label:'high impact',color:'#e03131',on:monthImpact.high},
-    {key:'medlow',label:'mid/low',color:'#f08c00',on:monthImpact.medium||monthImpact.low},
-    {key:'holidays',label:'holidays',color:colors.holidays,on:monthFilters.holidays},
-    {key:'earnings',label:'earnings',color:colors.earnings,on:monthFilters.earnings}];
-    wc.innerHTML=chipDefs.map(c=>'<button data-chip="'+c.key+'" aria-pressed="'+c.on+'" style="color:'+(c.on?'var(--text)':'var(--muted)')+';border:1px solid var(--border);border-radius:999px;padding:3px 9px;font-size:12px;background:'+(c.on?'var(--surface)':'transparent')+';opacity:'+(c.on?1:.45)+'"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+c.color+';margin-right:6px"></span>'+c.label+'</button>').join('');
-    wc.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.chip;
-      if(k==='high')monthImpact.high=!monthImpact.high;
-      else if(k==='medlow'){const v=!(monthImpact.medium||monthImpact.low);monthImpact.medium=v;monthImpact.low=v;}
-      else monthFilters[k]=!monthFilters[k];
-      saveFilters();renderWeek();renderMonth();});
-    const wf=document.getElementById("weekFilter"),wp=document.getElementById("weekFilterPop");
-    if(wf)wf.onclick=()=>{document.getElementById("monthOptions").click();};}
   const box=document.getElementById("weekEvents"), nextEl=document.getElementById("nextUp");
   const today=todayKey();
   const pass=evPass;
