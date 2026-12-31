@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.54.5</p>
+        <p class="version-note">v2.54.6</p>
       </div>
     </div>
 
@@ -957,13 +957,7 @@ function etTimeInTz(k,H,Min){ const p=parseKey(k);
 let selectedDay=null, lastLegendHtml=null;
 
 const MONTH_EVENTS=[
- {date:'2026-12-09',title:'FOMC',cat:'macro',impact:'high'},
- {date:'2026-12-10',title:'CPI',cat:'macro',impact:'high'},
- {date:'2026-12-25',title:'Exchange holiday',cat:'holidays',impact:'high'},
- {date:'2027-01-13',title:'CPI',cat:'macro',impact:'high'},
  {date:'2027-01-14',title:'TSM earnings BMO',cat:'earnings',impact:'high'},
- {date:'2027-01-18',title:'MLK holiday',cat:'holidays',impact:'high'},
- {date:'2027-01-27',title:'FOMC',cat:'macro',impact:'high'},
  {date:'2027-01-27',title:'MSFT, META, TSLA earnings AMC',cat:'earnings',impact:'high'},
  {date:'2027-01-28',title:'AAPL earnings AMC',cat:'earnings',impact:'high'}
 ];
@@ -1005,7 +999,7 @@ function renderMonth(){
     evs.forEach(e=>listEvents.push(e));
     const impC={high:'#e03131',medium:'#f08c00',low:'#fab005'};const cats=[...new Set(evs.map(e=>e.cat==='holidays'?colors.holidays:e.cat==='earnings'?colors.earnings:impC[e.impact]))];
     const todayK=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
-    const micro=evs.some(e=>/Federal Funds Rate|^USD FOMC Statement$|^FOMC$/i.test(e.title))?'FOMC':evs.some(e=>/^USD (Core )?CPI\b|^CPI$/i.test(e.title))?'CPI':'';
+    const micro=evs.some(e=>/Federal Funds Rate|^USD FOMC Statement$/i.test(e.title))?'FOMC':evs.some(e=>/^USD (Core )?CPI\b/i.test(e.title))?'CPI':'';
     html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" style="cursor:pointer;position:relative">'+(micro?'<span class="micro-label">'+micro+'</span>':'')+'<span class="num">'+d+'</span><span style="display:flex;gap:3px;justify-content:center;margin-top:3px">'+cats.map(c=>'<span style="width:7px;height:7px;border-radius:50%;background:'+c+'"></span>').join('')+'</span></div>';
   }
   const tail=(7-((start+days)%7))%7;for(let d=1;d<=tail;d++) html+='<div class="day" data-k="'+dk(nm.y,nm.m,d)+'" style="opacity:.35;cursor:pointer"><span class="num">'+d+'</span></div>';
