@@ -658,7 +658,7 @@ a:hover{text-decoration:underline}
 /* v2.52: unified Calendar tab (month + selected day stacked) */
 #tab-month,#tab-week{display:none!important}
 .tabs #tab-calendar{display:flex!important;order:1}.tabs #tab-sessions{order:2}.tabs #tab-fedwatch{order:3}.tabs #tab-earnings{order:4}
-/* desktop keeps month + selected day side by side (v2.53.9) */
+/* desktop keeps month + selected day side by side (v2.53.10) */
 @media(max-width:860px){
  #panel-month.active + #panel-week{display:block;margin-top:16px}
 }
@@ -954,7 +954,7 @@ function etTimeInTz(k,H,Min){ const p=parseKey(k);
 }
 
 /* ---------- Month tab ---------- */
-let monthCursor=null, selectedDay=null, lastLegendHtml=null;
+let selectedDay=null, lastLegendHtml=null;
 
 const MONTH_EVENTS=[
  {date:'2026-12-09',title:'FOMC',cat:'macro',impact:'high'},
@@ -1017,12 +1017,6 @@ function renderMonth(){
   try{renderWeek();}catch(e){}
 }
 
-document.getElementById("prevMonth").addEventListener("click",()=>{
-  monthCursor=monthCursor.m===1?{y:monthCursor.y-1,m:12}:{y:monthCursor.y,m:monthCursor.m-1};
-  renderMonth(); });
-document.getElementById("nextMonth").addEventListener("click",()=>{
-  monthCursor=monthCursor.m===12?{y:monthCursor.y+1,m:1}:{y:monthCursor.y,m:monthCursor.m+1};
-  renderMonth(); });
 /* Clicking anywhere outside the calendar grid and legend clears the
    selected day (and its legend highlight). Month navigation and the
    time-zone controls are exempt so using them keeps the selection. */
@@ -1536,7 +1530,7 @@ function renderNow(){
     "Now in "+TZ.replace(/_/g," ")+": "+fmtDate(now,TZ)+" · "+fmtTime(now,TZ);
 }
 function setTimeZone(zone){
-  TZ=zone; tzSelect.value=zone; monthCursor=null; weekDay=null; expandedEv=null;
+  TZ=zone; tzSelect.value=zone; weekDay=null; expandedEv=null;
   try{ localStorage.setItem(TZ_STORAGE_KEY,zone); }catch(e){}
   renderNow(); renderMonth(); renderWeek(); renderSessions();
 }
