@@ -678,7 +678,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.4</p>
+        <p class="version-note">v2.55.5</p>
       </div>
     </div>
 
@@ -1191,9 +1191,11 @@ function renderFedwatch(){
     '<span class="fw-prob">'+fmt(m.prob)+"</span></div>").join("");
   const cdBox=(id,label)=>'<div class="fw-count-box"><div class="fw-count-num" id="'+id+
     '">00</div><span class="fw-count-label">'+label+"</span></div>";
+  const fwStale=fomcTarget().getTime()<=Date.now();
   document.getElementById("fedwatchCard").innerHTML=
+    (fwStale?'<p class="muted" style="margin:0 0 12px">FedWatch awaiting refresh — probabilities below are as of '+escapeHtml(FEDWATCH.asOf)+' for the '+escapeHtml(FEDWATCH.next.date)+' meeting.</p>':'')+
     '<div class="fw-countdown" role="timer" aria-label="Countdown to the next FOMC meeting">'+
-    "<p>The next FOMC meeting is in:</p>"+
+    "<p>"+(fwStale?"The "+escapeHtml(FEDWATCH.next.date)+" FOMC meeting has passed.":"The next FOMC meeting is in:")+"</p>"+
     '<div class="fw-count-boxes">'+cdBox("fwCdDays","Days")+cdBox("fwCdHrs","Hrs")+
     cdBox("fwCdMin","Min")+cdBox("fwCdSec","Sec")+"</div></div>"+
     '<div class="fw-head"><div class="fw-head-left">'+
