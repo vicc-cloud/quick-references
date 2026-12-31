@@ -557,7 +557,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.21</p>
+        <p class="version-note">v2.55.22</p>
       </div>
     </div>
 
@@ -834,7 +834,8 @@ function renderMonth(){
     const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
     const evs=eventsOnDay(k).filter(evPass);
     evs.forEach(e=>listEvents.push(e));
-    const cats=[...new Set(evs.map(e=>e.cat==='holidays'?'holidays':e.cat==='earnings'?'earnings':e.impact))];
+    const _imp=['high','medium','low'].find(i=>evs.some(e=>e.cat!=='holidays'&&e.cat!=='earnings'&&e.impact===i));
+    const cats=[...(_imp?[_imp]:[]),...(evs.some(e=>e.cat==='earnings')?['earnings']:[]),...(evs.some(e=>e.cat==='holidays')?['holidays']:[])];
     const todayK=todayKey();
     const micro=evs.some(e=>/Federal Funds Rate|^USD FOMC Statement$/i.test(e.title))?'FOMC':evs.some(e=>/^USD (Core )?CPI\b/i.test(e.title))?'CPI':'';
     html+='<div class="day'+(k===todayK?' is-today':'')+(k===selectedMonthDay?' is-selected':'')+'" data-k="'+k+'" tabindex="0" role="button" aria-label="'+k+(k===todayK?', today':'')+'" style="cursor:pointer;position:relative">'+(micro?'<span class="micro-label">'+micro+'</span>':'')+'<span class="num">'+d+'</span><span class="day-dots">'+cats.map(c=>'<span class="day-dot" style="background:var(--'+({high:'imp-high',medium:'imp-med',low:'imp-low',holidays:'cat-hol',earnings:'cat-earn'}[c]||'muted')+')"></span>').join('')+'</span></div>';
