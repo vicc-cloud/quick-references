@@ -528,7 +528,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.55.9</p>
+        <p class="version-note">v2.55.10</p>
       </div>
     </div>
 
@@ -1183,13 +1183,13 @@ async function fetchNasdaqEarnings(){
   for(let i=0;i<dates.length;i+=10){await Promise.all(dates.slice(i,i+10).map(checkDay));}
   return found;
 }
-let earningsLive=null; const earningsBatch={nasdaq:false,sp500:false};
+let earningsLive=null;
 function renderEarnings(){const _b=document.getElementById('earningsCard');if(!_b)return;_b.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px"><div class="card" id="earnNasdaq"></div><div class="card" id="earnSp"></div></div><p class="muted sess-foot">Source: Nasdaq, Slickcharts</p>';renderEarnCard('nasdaq','Nasdaq','earnNasdaq');renderEarnCard('sp500','S&P 500','earnSp');}
 function renderEarnCard(batch,label,boxId){
-  const box=document.getElementById(boxId); if(!box) return; earningsBatch.nasdaq=batch==="nasdaq";earningsBatch.sp500=batch==="sp500";
+  const box=document.getElementById(boxId); if(!box) return;
   const merged=EARNINGS.map(e=>{const l=(earningsLive||[]).find(x=>x.t===e.t);return l?{...e,date:l.date||e.date,when:l.when||e.when}:e});
   const _tp=parts(new Date(),TZ),todayKey=key(_tp.y,_tp.m,_tp.d);
-  const list=merged.filter(e=>EARNINGS_FOCUS.includes(e.t)&&e.date&&e.date>=todayKey&&(!earningsBatch.nasdaq&&!earningsBatch.sp500||earningsBatch[e.batch||'nasdaq']))
+  const list=merged.filter(e=>EARNINGS_FOCUS.includes(e.t)&&e.date&&e.date>=todayKey&&(e.batch||'nasdaq')===batch)
     .sort((a,b)=>a.date<b.date?-1:1);
   const clusters={};
   list.forEach(e=>{const k=e.date+'|'+e.when;(clusters[k]=clusters[k]||[]).push(e);});
