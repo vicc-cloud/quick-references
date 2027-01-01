@@ -557,7 +557,7 @@ a:hover{text-decoration:underline}
     <div class="brand">
       <div>
         <h1>Intraday Hub</h1>
-        <p class="version-note">v2.56.2</p>
+        <p class="version-note">v2.56.3</p>
       </div>
     </div>
 
@@ -872,20 +872,20 @@ function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,
 renderWeek();
 /* ---------- FedWatch (CME) ----------
    Weekday refresh: edit only this const. */
-const FEDWATCH = {asOf:"31 Dec 2026", current:"400-425",
+const FEDWATCH = {asOf:"1 Jan 2027", current:"400-425",
   next:{date:"27 Jan 2027", rows:[
-    {range:"400-425",prob:12.7,current:true},
-    {range:"425-450",prob:87.3},
+    {range:"400-425",prob:10.4,current:true},
+    {range:"425-450",prob:89.6},
     {range:"450-475",prob:0}]},
-  history:{cols:[{label:"Now"},{label:"1 day",date:"30 Dec 2026"},
-      {label:"1 week",date:"24 Dec 2026"},{label:"1 month",date:"30 Nov 2026"}],
-    rows:[{range:"400-425",current:true,vals:[12.7,15,15,34]},
-      {range:"425-450",vals:[87.3,85,85,63]},
-      {range:"450-475",vals:[0,0,0,3]}]},
+  history:{cols:[{label:"Now"},{label:"1 day",date:"31 Dec 2026"},
+      {label:"1 week",date:"24 Dec 2026"},{label:"1 month",date:"1 Dec 2026"}],
+    rows:[{range:"400-425",current:true,vals:[10.4,10.4,15,29.9]},
+      {range:"425-450",vals:[89.6,89.6,85,63.1]},
+      {range:"450-475",vals:[0,0,0,6.9]}]},
   meetings:[
-    {date:"17 Mar 2027",range:"450-475",prob:72.2},
-    {date:"28 Apr 2027",range:"450-475",prob:49.2},
-    {date:"9 Jun 2027",range:"475-500",prob:42.4}]};
+    {date:"17 Mar 2027",range:"450-475",prob:72.3},
+    {date:"28 Apr 2027",range:"450-475",prob:49.3},
+    {date:"9 Jun 2027",range:"475-500",prob:42.7}]};
 /* Countdown target: FEDWATCH.next.date at 14:00 ET (decision time),
    converted via zonedToUtc so DST is handled for any meeting month. */
 const FW_MONTHS={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
